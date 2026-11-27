@@ -247,6 +247,13 @@ No admin rights needed: nothing is written next to the exe.
   never throws, a file that can't be read is skipped (problem text). The Defaults files
   `src/GrepWinUi.App/Defaults/*.css` must equal the built-in texts (test, line endings ignored).
   The App reads the CSS for every page, so a changed user copy shows with the next search.
+  Step 33: `Standard(folders, fileName)` (defaults file, else built-in; for "Reset to standard"),
+  `SaveUser(folders, fileName, text)` (temp file + move; text equal to the standard, line ends ignored,
+  removes the user copy instead, so later standard files apply again; throws IO exceptions).
+- `ResultCssInfo` (step 33): fixed info for the CSS pages: `FileList` / `MatchingLines` = `CssClassInfo(Selector,
+  Element, Meaning)` per selector the pages use; `Rules(css)` (simple parser: comments removed, selector lists
+  split, same selector merged) and `Text(fileName, standardCss)` (selector, element, meaning, standard values or
+  "(no standard rule)"). Tests keep the lists equal to the classes the generated HTML really uses.
 - `ResultPageHtml` (step 18, replaces the interim `ResultListHtml`): pages with the CSS text inside
   `<style>`, after a rule `body { background: … }` (window colour from the App, no WinForms in Core),
   so the CSS can override it. CSS class names from the old program:
@@ -433,6 +440,15 @@ program, Search string token, File name token, Folder name token. Works on `AppC
 - `TokenListPage(title, select)`: the four `TokenListOptions` numbers of one list; reused for the
   file name and folder name token pages.
 
+### Options/CssPage (step 33)
+- Settings pages "File list CSS" and "Matching lines CSS": `TextBox` editor (monospace, no wrap, tabs),
+  a line telling whether the user copy or the standard is shown (and its path), "Reset to standard"
+  (puts `ResultCss.Standard` into the editor), "Classes and standard values..." (`TextInfoForm`: read-only
+  window with `ResultCssInfo.Text` for the standard style sheet). `OptionsPage.SaveFiles()` (new, virtual, problem text or null):
+  writes with `ResultCss.SaveUser` only when the text was changed. `SettingsForm(config, cssFolders)` calls it on
+  Save; a problem keeps the dialog open. After Save `MainForm` calls `ResultForm.ShowPagesAgainAsync()` for all
+  result forms (both panes again from the shown result, no search).
+
 ### Options/TokenListForm (token list dialog)
 - `TokenListForm(title, rows, comparer, options)`: two `ListBox`es, **Standard entries** (used,
   newest first) on top and **Pre entries** (fixed) below, each about half the height. Only one entry
@@ -575,7 +591,6 @@ program, Search string token, File name token, Folder name token. Works on `AppC
 Taken from `netGrepWin.code.md`; details per step in the roadmap.
 
 - **File menu:** Open (select from last search queries), close this / all / all but this.
-- **Settings:** edit the two CSS files (step 33).
 - **MDI commands and keys** act on the active result form.
 - **Lists** are saved on each change.
 - **Result form:**

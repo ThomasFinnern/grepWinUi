@@ -170,7 +170,7 @@ See file doc\netGrepWin\netGrepWin.code.md and the other files in folder doc\net
 
 
 ## Roadmap
-One step = one session. Steps 1–32 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b) are done.
+One step = one session. Steps 1–33 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b) are done.
 1. [x] Choose language/toolchain: C# WinForms on .NET 10, VS Code (see Technology)
 2. [x] Install .NET SDK (11.0.100 installed)
 3. [x] Install VS Code "C#" extension
@@ -269,7 +269,7 @@ Second iteration: deepen step by step (each step removes the strike-through of t
 32b. [x] Replace, UI part: Search → Replace dialog (replace string with recent list, options, backup folder
        with recent list and "..."), one confirmation before writing, "Confirm each file" Yes / No / Cancel,
        runs in the background with status bar progress and Cancel Search, report at the end; no new search
-33. [ ] Settings: two pages "File list CSS" and "Matching lines CSS", each with a text editor
+33. [x] Settings: two pages "File list CSS" and "Matching lines CSS", each with a text editor
        control (fixed font) for its CSS file; Save writes the user copy, "Reset to standard"
        reloads the Defaults file
 34. [ ] `lib_CommandLine` library for command line parsing (program only defines its items)
@@ -286,5 +286,4 @@ fixed-width/delimited field search, import of old `*.Res` files, group configs.
 
 
 ## Current step
-Step 33: Settings: two pages "File list CSS" and "Matching lines CSS", each with a text editor
-control (fixed font) for its CSS file; Save writes the user copy, "Reset to standard" reloads the Defaults file.
+Step 34: `lib_CommandLine` library for command line parsing (program only defines its items).

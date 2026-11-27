@@ -1,31 +1,39 @@
 using GrepWinUi.Core.AppData.Config;
+using GrepWinUi.Core.Search;
+using SaveAndLoad;
 
 namespace GrepWinUi.App.Options;
 
 /// <summary>Dialog to edit the user settings. Works on a copy; <see cref="Result"/> is set on Save.</summary>
 internal sealed class SettingsForm : Form
 {
-    private readonly OptionsPage[] _pages =
-    [
-        new ResultViewPage(),
-        new WhileSearchingPage(),
-        new OnStartPage(),
-        new TokenListPage("Search string token", config => config.SearchStringTokens),
-        new TokenListPage("File name token", config => config.FileNameTokens),
-        new TokenListPage("Folder name token", config => config.FolderNameTokens),
-    ];
+    private readonly OptionsPage[] _pages;
     private readonly ListBox _pageList = new() { Dock = DockStyle.Left, Width = 180, IntegralHeight = false };
     private readonly Label _pageTitle = new() { Dock = DockStyle.Top, Height = 28, Font = new Font(SystemFonts.MessageBoxFont!, FontStyle.Bold) };
     private readonly Panel _pageHost = new() { Dock = DockStyle.Fill };
     private readonly AppConfig _edited;
 
     /// <summary>Creates the dialog for a copy of <paramref name="config"/>.</summary>
-    public SettingsForm(AppConfig config)
+    /// <param name="config">Settings to edit (a copy is edited).</param>
+    /// <param name="cssFolders">User and defaults folder of the result pane style sheets (pages "… CSS").</param>
+    public SettingsForm(AppConfig config, StorageFolders cssFolders)
     {
         _edited = config.Copy();
+        _pages =
+        [
+            new ResultViewPage(),
+            new WhileSearchingPage(),
+            new OnStartPage(),
+            new TokenListPage("Search string token", config => config.SearchStringTokens),
+            new TokenListPage("File name token", config => config.FileNameTokens),
+            new TokenListPage("Folder name token", config => config.FolderNameTokens),
+            new CssPage("File list CSS", ResultCss.FileListFileName, cssFolders),
+            new CssPage("Matching lines CSS", ResultCss.MatchingLinesFileName, cssFolders),
+        ];
 
         Text = "Settings";
-        Size = new Size(620, 460);
+        Size = new Size(800, 560);
+        MinimumSize = new Size(620, 460);
         StartPosition = FormStartPosition.CenterParent;
         MinimizeBox = false;
         MaximizeBox = false;
@@ -74,11 +82,21 @@ internal sealed class SettingsForm : Form
         _pageHost.Controls.Add(page);
     }
 
+    /// <summary>
+    /// Save: settings into the result copy, files of the pages (style sheets) to disk. A file that can't be
+    /// saved is reported and the dialog stays open, so no edit is lost.
+    /// </summary>
     private void OnSave()
     {
         foreach (OptionsPage page in _pages)
         {
             page.SaveTo(_edited);
+        }
+        List<string> problems = [.. _pages.Select(page => page.SaveFiles()).OfType<string>()];
+        if (problems.Count > 0)
+        {
+            MessageBox.Show(this, string.Join("\n\n", problems), "Settings", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
         }
         Result = _edited;
         DialogResult = DialogResult.OK;

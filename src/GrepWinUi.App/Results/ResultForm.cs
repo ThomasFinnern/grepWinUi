@@ -137,6 +137,20 @@ internal sealed class ResultForm : Form
         _matchingLinesPane.NavigateToString(MatchingLinesPage(result));
     }
 
+    /// <summary>
+    /// Style sheets changed (Settings "… CSS"): builds both panes again from the shown result, without searching
+    /// (nothing while searching or without a result).
+    /// </summary>
+    public async Task ShowPagesAgainAsync()
+    {
+        if (Result is not SearchResult result || IsSearching || !await _panesReady || IsDisposed)
+        {
+            return;
+        }
+        _fileListPane.NavigateToString(FileListPage(result));
+        _matchingLinesPane.NavigateToString(MatchingLinesPage(result));
+    }
+
     private void UpdateTitle() => Text = $"[{_number}] {SearchQueryText.Title(Query)}";
 
     /// <summary>Result pane; background like the form (no white flash before the page is shown).</summary>

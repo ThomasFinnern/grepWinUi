@@ -14,6 +14,9 @@ internal abstract class OptionsPage : UserControl
     /// <summary>Writes the control values into the config.</summary>
     public abstract void SaveTo(AppConfig config);
 
+    /// <summary>Saves files the page edits besides the config (e.g. a style sheet) on Save; problem text or null.</summary>
+    public virtual string? SaveFiles() => null;
+
     /// <summary>Vertical list of controls, used as page body.</summary>
     protected static FlowLayoutPanel Column(params Control[] controls)
     {

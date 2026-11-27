@@ -47,6 +47,56 @@ public static class ResultCss
         return new CssText(BuiltIn(fileName), LoadSource.NewObject, problem);
     }
 
+    /// <summary>
+    /// Standard CSS of <paramref name="fileName"/> (Settings "Reset to standard"): the defaults file, else the
+    /// built-in text. Never throws.
+    /// </summary>
+    public static string Standard(StorageFolders folders, string fileName)
+    {
+        try
+        {
+            string path = Path.Combine(folders.DefaultsFolder, fileName);
+            if (File.Exists(path))
+            {
+                return File.ReadAllText(path);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Fall back to the built-in text.
+        }
+        return BuiltIn(fileName);
+    }
+
+    /// <summary>
+    /// Saves <paramref name="text"/> as the user's copy of <paramref name="fileName"/> (temp file, then replace).
+    /// Text equal to the standard (<see cref="Standard"/>, line ends ignored) removes the user's copy instead,
+    /// so later standard files are used again. True when a user copy was written.
+    /// </summary>
+    /// <exception cref="IOException">The file can't be written or removed.</exception>
+    /// <exception cref="UnauthorizedAccessException">No write access.</exception>
+    public static bool SaveUser(StorageFolders folders, string fileName, string text)
+    {
+        string path = Path.Combine(folders.UserFolder, fileName);
+        if (SameText(text, Standard(folders, fileName)))
+        {
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+            return false;
+        }
+
+        Directory.CreateDirectory(folders.UserFolder);
+        string temp = path + ".tmp";
+        File.WriteAllText(temp, text);
+        File.Move(temp, path, overwrite: true);
+        return true;
+    }
+
+    private static bool SameText(string a, string b) =>
+        string.Equals(a.ReplaceLineEndings("\n"), b.ReplaceLineEndings("\n"), StringComparison.Ordinal);
+
     /// <summary>Built-in CSS of <paramref name="fileName"/> (empty for unknown names).</summary>
     public static string BuiltIn(string fileName) => fileName switch
     {

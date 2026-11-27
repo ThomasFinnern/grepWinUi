@@ -36,6 +36,10 @@ Notes from reading the old code (read only), for step 18 of grepWinUi.
 - `FileNameTitle`: blue, bold, 10pt, line height 25px, blue top border.
 - `LineNumber`: `#00007F`, bold. `Token`: green, bold. `tr.highlight td`: background `#DCDCDC`.
 
+## Editing the CSS (step 33)
+- The old program has no editor for the style sheets: the user edits `FileList.css` / `TokenList.css` in the
+  user config folder with any text editor (copied there from `Install\` on the first start).
+
 ## Cancel Search
 - Search → Cancel Search (`cancelSearchToolStripMenuItem_Click`) takes the active result form
   (`SearchActiveMdiFormOfTypeDoSearch`) and calls `frmSearchResultView.DoCancelSearch()`, which

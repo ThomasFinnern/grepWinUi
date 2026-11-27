@@ -469,10 +469,15 @@ public sealed partial class MainForm : Form
     /// <summary>Options → Settings: edit and save the settings.</summary>
     private void OpenSettings()
     {
-        using SettingsForm dialog = new(Config);
+        using SettingsForm dialog = new(Config, _store.Folders);
         if (dialog.ShowDialog(this) != DialogResult.OK || dialog.Result is null)
         {
             return;
+        }
+        foreach (ResultForm form in MdiChildren.OfType<ResultForm>())
+        {
+            // Shows changed style sheets at once.
+            _ = form.ShowPagesAgainAsync();
         }
 
         try

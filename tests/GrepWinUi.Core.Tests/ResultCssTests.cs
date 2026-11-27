@@ -104,6 +104,48 @@ public sealed class ResultCssTests : IDisposable
         Assert.Equal(Normalize(ResultCss.BuiltIn(fileName)), Normalize(File.ReadAllText(defaultsFile)));
     }
 
+    [Fact]
+    public void Standard_DefaultsFileElseBuiltIn_UserFileIgnored()
+    {
+        Write(_folders.UserFolder, ResultCss.FileListFileName, ".user {}");
+        Assert.Equal(ResultCss.FileList, ResultCss.Standard(_folders, ResultCss.FileListFileName));
+
+        Write(_folders.DefaultsFolder, ResultCss.FileListFileName, ".defaults {}");
+        Assert.Equal(".defaults {}", ResultCss.Standard(_folders, ResultCss.FileListFileName));
+    }
+
+    [Fact]
+    public void SaveUser_WritesUserCopyThatLoadUses()
+    {
+        bool written = ResultCss.SaveUser(_folders, ResultCss.MatchingLinesFileName, ".mine { color: red; }");
+
+        Assert.True(written);
+        CssText css = ResultCss.Load(_folders, ResultCss.MatchingLinesFileName);
+        Assert.Equal(".mine { color: red; }", css.Text);
+        Assert.Equal(LoadSource.UserFile, css.Source);
+        Assert.False(File.Exists(Path.Combine(_folders.UserFolder, ResultCss.MatchingLinesFileName + ".tmp")));
+    }
+
+    [Fact]
+    public void SaveUser_StandardText_RemovesUserCopy()
+    {
+        Write(_folders.DefaultsFolder, ResultCss.FileListFileName, ".a {}\n.b {}");
+        string userFile = Write(_folders.UserFolder, ResultCss.FileListFileName, ".user {}");
+
+        bool written = ResultCss.SaveUser(_folders, ResultCss.FileListFileName, ".a {}\r\n.b {}");
+
+        Assert.False(written);
+        Assert.False(File.Exists(userFile));
+        Assert.Equal(LoadSource.DefaultsFile, ResultCss.Load(_folders, ResultCss.FileListFileName).Source);
+    }
+
+    [Fact]
+    public void SaveUser_StandardTextWithoutUserCopy_WritesNothing()
+    {
+        Assert.False(ResultCss.SaveUser(_folders, ResultCss.FileListFileName, ResultCss.FileList));
+        Assert.False(File.Exists(Path.Combine(_folders.UserFolder, ResultCss.FileListFileName)));
+    }
+
     private static string Normalize(string text) => text.Replace("\r\n", "\n").Trim();
 
     private static string Write(string folder, string fileName, string text)

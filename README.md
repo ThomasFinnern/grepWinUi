@@ -39,6 +39,12 @@ redesign from start with the help of AI
   Pre. / Post. lines shows the result again at once, without searching. Each line is shown once; groups
   of lines that don't follow each other get a small space between them. A bigger "keep" value takes
   effect with the next search. Saved results (`*.result.json`) include the kept lines.
+- **Result styles (Settings → File list CSS / Matching lines CSS):** edit the style sheet of each result pane
+  in a text editor. Save writes your own copy (`%AppData%\GrepWinUi\FileList.css` / `MatchingLines.css`) and the
+  open result windows show the change at once. **Reset to standard** puts the standard style sheet into the
+  editor; saving the standard text removes your copy, so future standard changes apply again.
+  **Classes and standard values...** shows which CSS classes the pane uses, what each one marks (and which view
+  option shows it) and its standard values.
 - **Click on a file** in the file list: the matching lines pane scrolls to that file's lines, and the
   file's row stays marked (light blue).
 - **View options** (header line of a result window, standard values in Settings → Search result view):
