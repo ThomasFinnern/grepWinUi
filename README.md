@@ -64,6 +64,15 @@ redesign from start with the help of AI
   shows each file's path, then its lines (`000012: text`, hits in green). Problems (missing folder,
   unreadable file) are listed too. The other search options follow step by step (their names are
   still struck through).
+- **Search → Replace:** replaces the hits shown in the active window (its current result, no new search)
+  by a replace string, in the files of that result. The dialog has the replace string (with a list of the last
+  used ones) and these options: **Confirm each file** (Yes / No / Cancel before each file), **Replace original
+  file** (else a new file `name.New.ext` is written next to it), **Create backup** (`name.ext.bk!` next to the
+  file, or in a **backup folder**). Before anything is written you confirm once (shows hits, files and where the
+  backups go). The replace runs in the background (progress in the status bar, Search → Cancel Search stops it
+  after the current file) and ends with a report. Files that changed since the search, binary files and
+  read-only files are not touched; encoding and line ends stay as they are. The window still shows the old
+  result: Search → Restart search (Alt+R) shows the new state. Exit keeps the replace values without replacing.
 - **Search in found files:** tick **Only in files of current result** in the search properties dialog, or use
   **Search → Search in Files** (it ticks the option and opens the dialog; greyed out while the active window
   has no result with files). The next search reads only the files of the window's current result: folder,

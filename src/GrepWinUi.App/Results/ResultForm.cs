@@ -1,5 +1,6 @@
 using GrepWinUi.Core.AppData.Config;
 using GrepWinUi.Core.AppData.Search;
+using GrepWinUi.Core.Replace;
 using GrepWinUi.Core.Search;
 using System.Diagnostics;
 using Microsoft.Web.WebView2.Core;
@@ -23,6 +24,7 @@ internal sealed class ResultForm : Form
     private readonly StorageFolders _cssFolders;
     private Task<bool> _panesReady = Task.FromResult(false);
     private CancellationTokenSource? _search;
+    private CancellationTokenSource? _replace;
     private readonly System.Windows.Forms.Timer _statusTimer = new() { Interval = 250 };
     private Action? _updateRunningStatus;
 
@@ -149,6 +151,11 @@ internal sealed class ResultForm : Form
     /// <param name="showFileNames">Settings "Show file names in status bar": Info shows the file being read.</param>
     public async Task RunSearchAsync(bool showFileNames)
     {
+        if (IsReplacing)
+        {
+            // The replace works on the files of the shown result; search after it has finished.
+            return;
+        }
         _search?.Cancel();
         using CancellationTokenSource search = new();
         _search = search;
@@ -215,11 +222,66 @@ internal sealed class ResultForm : Form
     /// <summary>True while a search of this form runs.</summary>
     public bool IsSearching => _search is not null;
 
+    /// <summary>True while a replace in the files of this form's result runs.</summary>
+    public bool IsReplacing => _replace is not null;
+
     /// <summary>
-    /// Search → Cancel Search: stops the running search of this form; the panes then show what was
-    /// found until then, marked as cancelled. Does nothing when no search runs.
+    /// Search → Cancel Search: stops the running search of this form (the panes then show what was
+    /// found until then, marked as cancelled) or its running replace (after the current file).
+    /// Does nothing when nothing runs.
     /// </summary>
-    public void CancelSearch() => _search?.Cancel();
+    public void CancelSearch()
+    {
+        _search?.Cancel();
+        _replace?.Cancel();
+    }
+
+    /// <summary>
+    /// Search → Replace: replaces the stored hits of <see cref="Result"/> with the replace options of
+    /// <paramref name="query"/> in the background (<see cref="Replacer.ReplaceAll"/>); the status bar shows the
+    /// progress, <see cref="CancelSearch"/> stops after the current file. The result and the panes stay as they
+    /// are (no new search). <paramref name="confirm"/> is called on a background thread ("Confirm each file").
+    /// Null when there is no result or a search or replace runs.
+    /// </summary>
+    public async Task<ReplaceReport?> RunReplaceAsync(SearchQuery query, Func<FileResult, ReplaceAnswer> confirm)
+    {
+        if (Result is not SearchResult result || IsSearching || IsReplacing)
+        {
+            return null;
+        }
+
+        using CancellationTokenSource replace = new();
+        _replace = replace;
+        ResultChanged?.Invoke(this, EventArgs.Empty);
+        IReadOnlyList<FileResult> files = result.Files;
+        SearchQuery options = query.Copy();
+        Stopwatch time = Stopwatch.StartNew();
+        int done = 0;
+        void UpdateRunningStatus() => SetStatus(ReplaceText.Running(result.Query.SearchString, done, files, time.Elapsed));
+        Progress<int> progress = new(count =>
+        {
+            done = count;
+            UpdateRunningStatus();
+        });
+        _updateRunningStatus = UpdateRunningStatus;
+        _statusTimer.Start();
+        UpdateRunningStatus();
+        try
+        {
+            ReplaceReport report = await Task.Run(() => Replacer.ReplaceAll(files, options, confirm, replace.Token, progress));
+            SetStatus(ReplaceText.Done(report, files.Count, time.Elapsed));
+            return report;
+        }
+        finally
+        {
+            _replace = null;
+            StopStatusTimer();
+            if (!IsDisposed)
+            {
+                ResultChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+    }
 
     /// <summary>Last finished (or loaded) search result of this form; null before the first one or while searching.</summary>
     public SearchResult? Result { get; private set; }
@@ -272,6 +334,7 @@ internal sealed class ResultForm : Form
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
         _search?.Cancel();
+        _replace?.Cancel();
         StopStatusTimer();
         _statusTimer.Dispose();
         base.OnFormClosed(e);

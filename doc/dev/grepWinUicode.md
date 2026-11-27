@@ -44,6 +44,8 @@ No admin rights needed: nothing is written next to the exe.
 | `FileNamesList` | `FileNames.json` (`Items` = used, `Fixed` = fixed tokens) |
 | `FolderNameList` | `FolderNames.json` (`Items` = used, `Fixed` = fixed tokens) |
 | `SearchQueryList` | `SearchQueries.json` |
+| `ReplaceStringList` | `ReplaceStrings.json` (replace dialog, 30) |
+| `BackupFolderList` | `BackupFolders.json` (replace dialog, 15) |
 | `SearchQuery` (File → Save search query) | any `*.json` the user picks; header `Kind` = "grepWinUi search query", `Version` = 1, then `Query` |
 | `SearchResult` (File → Save search result) | `*.result.json` the user picks; header `Kind` = "grepWinUi search result", `Version` = 1, `Saved` (date), then `Result` (query, files, lines with hits, counts, problems) |
 
@@ -315,6 +317,12 @@ No admin rights needed: nothing is written next to the exe.
   `ReplaceOriginalFile` + `CreateBackup` first `File.Copy` to `BackupPath` (`name.ext.bk!` next to the file
   or in the backup folder, overwritten; a name used twice in one run gets `name.ext.2.bk!`), then the new
   text goes to `target.grepWinUi.tmp` and is moved over the target.
+- `ReplaceText` (step 32b): `Confirmation(query, result)` (what by what, hits and files, where the result
+  and the backups go, "asked again before each file"), `FileQuestion(file)`, `Report(report, totalFiles)`
+  (counts, skipped, cancelled, at most `MaxListedProblems` problems, hint "Restart search (Alt+R) shows the new
+  state"), status bar `Running(searchString, done, files, elapsed)` / `Done(report, totalFiles, elapsed)`.
+- Lists (in `SearchLists`, loaded and saved with the others): `ReplaceStrings` (`ReplaceStringList`) and
+  `BackupFolders` (`BackupFolderList`); `RememberReplace(query)` (backup folder only with "Use backup folder").
 - `CannotReplaceReason(query)`: result modes without hits (Non matching lines, List files without match,
   File names only). `ReplaceInLine(line, text)`, `NewFilePath(path)`.
 - Old program differences: ANSI + CRLF for every file, backup name without extension, no check that the
@@ -379,6 +387,13 @@ problems are ignored.
   active form's result has files, set in `UpdateMenuState`): `ShowSearchProperties(form, copy of the query
   with OnlyInFilesOfCurrentResult = true)`; the tick is kept only on Exit / Start search (old program: set
   before the dialog, kept on Cancel; without a form a message + New search).
+- `Replace()` / `ReplaceAsync()` (Search → Replace, step 32b, `MainForm.Replace.cs`, `MainMenu.ReplaceName`,
+  enabled when the active form has a result with files and nothing runs): `Replacer.CannotReplaceReason`
+  → message; `ReplacePropertiesForm` (search string read-only, replace string with recent list, Confirm each
+  file, Replace original file, Create backup, Use backup folder + folder with recent list and "..."; Replace /
+  Exit / Cancel) → Exit and Replace keep the values in the form's query (`ApplySearch`) and the lists; Replace
+  → `ReplaceText.Confirmation` (Yes / No, default No) → `RunReplaceAsync` with `AskFile` (Yes / No / Cancel
+  on the UI thread via `Invoke`) → report box. Old program: no confirmation, no report.
 - `SaveSearchQuery()` (File → Save search query, Alt+S): active form's `Query` → file.
   Greyed out without an active result form (`UpdateMenuState` on `MdiChildActivate` and after a
   result form closes).
@@ -459,6 +474,11 @@ program, Search string token, File name token, Folder name token. Works on `AppC
   returns what it found so far (`Cancelled = true`) and the panes show it, marked "cancelled".
   `ResultChanged` is raised at search start and end, so `MainForm.UpdateMenuState` enables
   Search → Cancel Search (`MainMenu.CancelSearchName`) only while the active form searches.
+- **Replace** (step 32b): `RunReplaceAsync(query, confirm)` → `Replacer.ReplaceAll` on a background thread
+  with the stored hits of `Result` and the replace options of `query`; `IsReplacing`, status bar via
+  `ReplaceText.Running` / `Done` (timer like the search), `CancelSearch` also stops the replace (after the
+  current file), closing the form too. `Result` and the panes stay (no new search); `RunSearchAsync` does
+  nothing while replacing.
 - **Search in found files** (step 31): `RunSearchAsync` takes `SearchScope.Of(Query, Result)` at its start
   (before `Result` is cleared), passes `OnlyFiles` to the engine and puts `Problem` first in the result's
   problems; the "Searching …" hint names "the files of the previous result".

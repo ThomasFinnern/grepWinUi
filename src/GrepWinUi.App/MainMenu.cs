@@ -20,6 +20,9 @@ internal static class MainMenu
     /// <summary>Name of Search → Search in Files (enabled only while the active result form has a result).</summary>
     public const string SearchInFilesName = "searchInFiles";
 
+    /// <summary>Name of Search → Replace (enabled only while the active result form has a result with files).</summary>
+    public const string ReplaceName = "replace";
+
     /// <summary>Name of Search → Cancel Search (enabled only while the active result form searches).</summary>
     public const string CancelSearchName = "cancelSearch";
 
@@ -84,7 +87,7 @@ internal static class MainMenu
         Item("Restart search", Keys.Alt | Keys.R, actions.RestartSearch),
         Named(Item("Search in Files", onClick: actions.SearchInFiles), SearchInFilesName),
         Separator(),
-        Item("Replace"),
+        Named(Item("Replace", onClick: actions.Replace), ReplaceName),
         Separator(),
         Item("Select all", Keys.Control | Keys.A),
         Named(Item("&Cancel Search", onClick: actions.CancelSearch), CancelSearchName));
@@ -178,6 +181,7 @@ internal static class MainMenu
 /// <param name="EditSearch">Search → Search: search properties of the active result form.</param>
 /// <param name="RestartSearch">Search → Restart search: the active form searches again without dialog.</param>
 /// <param name="SearchInFiles">Search → Search in Files: dialog with "Only in files of current result" ticked.</param>
+/// <param name="Replace">Search → Replace: replace dialog, then replace in the files of the active form's result.</param>
 /// <param name="OpenSearchQuery">File → Open search query: query file in a new result form.</param>
 /// <param name="LoadSearchQuery">File → Load search query: query file replaces the active form's query.</param>
 /// <param name="SaveSearchQuery">File → Save search query: active form's query to a file.</param>
@@ -195,6 +199,7 @@ internal sealed record MainMenuActions(
     Action EditSearch,
     Action RestartSearch,
     Action SearchInFiles,
+    Action Replace,
     Action OpenSearchQuery,
     Action LoadSearchQuery,
     Action SaveSearchQuery,

@@ -42,6 +42,26 @@ public sealed class FolderNameList : PinnedRecentList<string>, IStorable
     public FolderNameList() : base(maxCount: 40, maxFixedCount: 15, comparer: StringComparer.OrdinalIgnoreCase) { }
 }
 
+/// <summary>Last used replace strings (dropdown of the replace dialog). Case matters.</summary>
+public sealed class ReplaceStringList : RecentList<string>, IStorable
+{
+    /// <inheritdoc/>
+    public static string FileName => "ReplaceStrings.json";
+
+    /// <summary>Empty list, up to 30 items.</summary>
+    public ReplaceStringList() : base(maxCount: 30, comparer: StringComparer.Ordinal) { }
+}
+
+/// <summary>Last used backup folders (dropdown of the replace dialog). Case is ignored, as in Windows.</summary>
+public sealed class BackupFolderList : RecentList<string>, IStorable
+{
+    /// <inheritdoc/>
+    public static string FileName => "BackupFolders.json";
+
+    /// <summary>Empty list, up to 15 items.</summary>
+    public BackupFolderList() : base(comparer: StringComparer.OrdinalIgnoreCase) { }
+}
+
 /// <summary>Last used complete search queries (File → Last used search queries).</summary>
 public sealed class SearchQueryList : RecentList<SearchQuery>, IStorable
 {

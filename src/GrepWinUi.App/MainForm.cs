@@ -23,6 +23,7 @@ public sealed partial class MainForm : Form
     private readonly ToolStripItem _saveResultItem;
     private readonly ToolStripItem _cancelSearchItem;
     private readonly ToolStripItem _searchInFilesItem;
+    private readonly ToolStripItem _replaceItem;
     private readonly MainStatusBar _statusBar = new();
     private Task<CoreWebView2Environment>? _webViewEnvironment;
     private int _resultFormCount;
@@ -49,7 +50,7 @@ public sealed partial class MainForm : Form
         IsMdiContainer = true;
 
         MenuStrip menuStrip = MainMenu.Create(new MainMenuActions(
-            OpenSettings, ExitApp, NewSearch, EditSearch, RestartSearch, SearchInFiles, OpenSearchQuery, LoadSearchQuery, SaveSearchQuery,
+            OpenSettings, ExitApp, NewSearch, EditSearch, RestartSearch, SearchInFiles, Replace, OpenSearchQuery, LoadSearchQuery, SaveSearchQuery,
             OpenSearchResult, SaveSearchResult, CancelSearch,
             EditSearchStringTokens, EditFileNameTokens, EditFolderNameTokens, LayoutMdi));
         MainMenuStrip = menuStrip;
@@ -60,6 +61,7 @@ public sealed partial class MainForm : Form
         _saveResultItem = menuStrip.Items.Find(MainMenu.SaveSearchResultName, searchAllChildren: true).Single();
         _cancelSearchItem = menuStrip.Items.Find(MainMenu.CancelSearchName, searchAllChildren: true).Single();
         _searchInFilesItem = menuStrip.Items.Find(MainMenu.SearchInFilesName, searchAllChildren: true).Single();
+        _replaceItem = menuStrip.Items.Find(MainMenu.ReplaceName, searchAllChildren: true).Single();
         ToolStripMenuItem recentFilesMenu = (ToolStripMenuItem)menuStrip.Items.Find(MainMenu.RecentFilesName, searchAllChildren: true).Single();
         recentFilesMenu.DropDownOpening += (_, _) => FillRecentFilesMenu(recentFilesMenu);
         ToolStripMenuItem recentQueriesMenu = (ToolStripMenuItem)menuStrip.Items.Find(MainMenu.RecentQueriesName, searchAllChildren: true).Single();
@@ -78,7 +80,8 @@ public sealed partial class MainForm : Form
     {
         _saveQueryItem.Enabled = ActiveMdiChild is ResultForm;
         _saveResultItem.Enabled = ActiveMdiChild is ResultForm { Result: not null };
-        _cancelSearchItem.Enabled = ActiveMdiChild is ResultForm { IsSearching: true };
+        _cancelSearchItem.Enabled = ActiveMdiChild is ResultForm form && (form.IsSearching || form.IsReplacing);
+        _replaceItem.Enabled = ActiveMdiChild is ResultForm { Result.Files.Count: > 0, IsSearching: false, IsReplacing: false };
         _searchInFilesItem.Enabled = ActiveMdiChild is ResultForm { Result.Files.Count: > 0 };
     }
 

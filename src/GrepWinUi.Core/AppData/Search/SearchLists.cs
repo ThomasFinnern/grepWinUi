@@ -3,7 +3,7 @@ using SaveAndLoad;
 
 namespace GrepWinUi.Core.AppData.Search;
 
-/// <summary>The four recent-first lists of the search form, loaded and saved together.</summary>
+/// <summary>The recent-first lists of the search and replace dialogs, loaded and saved together.</summary>
 public sealed class SearchLists
 {
     /// <summary>Last used search strings.</summary>
@@ -18,6 +18,12 @@ public sealed class SearchLists
     /// <summary>Last used complete queries (newest on top).</summary>
     public SearchQueryList Queries { get; init; } = new();
 
+    /// <summary>Last used replace strings (replace dialog).</summary>
+    public ReplaceStringList ReplaceStrings { get; init; } = new();
+
+    /// <summary>Last used backup folders (replace dialog).</summary>
+    public BackupFolderList BackupFolders { get; init; } = new();
+
     /// <summary>Loads all lists; never throws. Problems (e.g. broken files) are collected in <paramref name="problems"/>.</summary>
     public static SearchLists Load(ObjectStore store, out IReadOnlyList<string> problems)
     {
@@ -28,6 +34,8 @@ public sealed class SearchLists
             FileNames = Value(store.Load<FileNamesList>(), found),
             FolderNames = Value(store.Load<FolderNameList>(), found),
             Queries = Value(store.Load<SearchQueryList>(), found),
+            ReplaceStrings = Value(store.Load<ReplaceStringList>(), found),
+            BackupFolders = Value(store.Load<BackupFolderList>(), found),
         };
         problems = found;
         return lists;
@@ -40,6 +48,21 @@ public sealed class SearchLists
         store.Save(FileNames);
         store.Save(FolderNames);
         store.Save(Queries);
+        store.Save(ReplaceStrings);
+        store.Save(BackupFolders);
+    }
+
+    /// <summary>
+    /// Replace dialog: puts the replace string (also an empty one is not stored) and, with "Use backup folder",
+    /// the backup folder on top of their lists.
+    /// </summary>
+    public void RememberReplace(SearchQuery query)
+    {
+        AddIfNotEmpty(ReplaceStrings, query.ReplaceString);
+        if (query.UseBackupFolder)
+        {
+            AddIfNotEmpty(BackupFolders, query.BackupFolder.Trim());
+        }
     }
 
     /// <summary>

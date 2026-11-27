@@ -170,7 +170,7 @@ See file doc\netGrepWin\netGrepWin.code.md and the other files in folder doc\net
 
 
 ## Roadmap
-One step = one session. Steps 1–32 (with 13a, 13b, 16b, 16c, 29b, 30b) are done.
+One step = one session. Steps 1–32 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b) are done.
 1. [x] Choose language/toolchain: C# WinForms on .NET 10, VS Code (see Technology)
 2. [x] Install .NET SDK (11.0.100 installed)
 3. [x] Install VS Code "C#" extension
@@ -266,7 +266,7 @@ Second iteration: deepen step by step (each step removes the strike-through of t
        "search again" key (Search → Restart search)
 32. [x] Replace, Core part: query fields, `Replacer` (stored hits as in the old program, checks that the
        file is unchanged, keeps encoding and line ends, backup, temp file), tests; no UI
-32b. [ ] Replace, UI part: Search → Replace dialog (replace string with recent list, options, backup folder
+32b. [x] Replace, UI part: Search → Replace dialog (replace string with recent list, options, backup folder
        with recent list and "..."), one confirmation before writing, "Confirm each file" Yes / No / Cancel,
        runs in the background with status bar progress and Cancel Search, report at the end; no new search
 33. [ ] Settings: two pages "File list CSS" and "Matching lines CSS", each with a text editor
@@ -286,4 +286,5 @@ fixed-width/delimited field search, import of old `*.Res` files, group configs.
 
 
 ## Current step
-Step 32b: Replace, UI part (dialog, menu, confirmations, report).
+Step 33: Settings: two pages "File list CSS" and "Matching lines CSS", each with a text editor
+control (fixed font) for its CSS file; Save writes the user copy, "Reset to standard" reloads the Defaults file.
