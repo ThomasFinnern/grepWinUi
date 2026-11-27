@@ -138,6 +138,26 @@ public sealed class SearchQuery
     /// <summary>Count the files before searching to show progress in %.</summary>
     public bool CountFilesFirst { get; set; } = false;
 
+    // --- Replace (Search → Replace; kept with the query, as in the old program) ---
+
+    /// <summary>Text put in place of each hit (literal, also with "Regular expression").</summary>
+    public string ReplaceString { get; set; } = "";
+
+    /// <summary>Ask before each file is changed.</summary>
+    public bool ConfirmEachFile { get; set; } = false;
+
+    /// <summary>Keep a copy of the original file ("name.ext.bk!") when the original file is replaced.</summary>
+    public bool CreateBackup { get; set; } = true;
+
+    /// <summary>Write into the original file; false: write a new file "name.New.ext" next to it.</summary>
+    public bool ReplaceOriginalFile { get; set; } = true;
+
+    /// <summary>Put the backups into <see cref="BackupFolder"/> instead of next to the files.</summary>
+    public bool UseBackupFolder { get; set; } = false;
+
+    /// <summary>Folder for the backups (with <see cref="UseBackupFolder"/>).</summary>
+    public string BackupFolder { get; set; } = "";
+
     /// <summary>New query with the defaults, "Count files first" taken from the settings.</summary>
     public static SearchQuery CreateDefault(AppConfig config) => new() { CountFilesFirst = config.ShowProgressInPercent };
 

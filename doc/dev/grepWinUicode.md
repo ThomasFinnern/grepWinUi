@@ -299,6 +299,27 @@ No admin rights needed: nothing is written next to the exe.
   `Failed(query, message, elapsed)`. Helpers `LastFolderName(folder)` (`e:\a\api_6x\` → `api_6x`, a
   drive root stays) and `TimeText(elapsed)` (`00:00:07`, hours beyond 24).
 
+### Replace (namespace `GrepWinUi.Core.Replace`, step 32; dialog and menu: step 32b)
+- Query fields (`SearchQuery`, saved with the query as in the old program): `ReplaceString` (literal, also with
+  RegEx), `ConfirmEachFile`, `CreateBackup` (default on), `ReplaceOriginalFile` (default on; off → `name.New.ext`),
+  `UseBackupFolder` + `BackupFolder`.
+- `Replacer.ReplaceAll(files, query, confirm, cancel, progress)` → `ReplaceReport(Files, Cancelled)`
+  (`FilesChanged`, `HitsReplaced`, `Problems`); per file `FileReplaceOutcome(Path, Replaced, WrittenFile,
+  BackupFile, Problem, Skipped)`. With `ConfirmEachFile` the `confirm` callback answers `ReplaceAnswer`
+  Yes / No (skipped) / Cancel (stop); the cancel token stops between files.
+- `ReplaceInFile(file, query, usedBackups)`: uses the **stored hits** of the result (old program, decided
+  in step 32), never throws, leaves the file unchanged on any problem. Checks: no hits; binary file
+  (`FileKind`); text can't be encoded back to the same bytes; a stored line differs from the file's line
+  (file changed since the search, or the stored line was cut by `LongLines`). Keeps encoding, byte order mark
+  and line ends (`SplitLines` splits like `StreamReader.ReadLine`, so line numbers fit). With
+  `ReplaceOriginalFile` + `CreateBackup` first `File.Copy` to `BackupPath` (`name.ext.bk!` next to the file
+  or in the backup folder, overwritten; a name used twice in one run gets `name.ext.2.bk!`), then the new
+  text goes to `target.grepWinUi.tmp` and is moved over the target.
+- `CannotReplaceReason(query)`: result modes without hits (Non matching lines, List files without match,
+  File names only). `ReplaceInLine(line, text)`, `NewFilePath(path)`.
+- Old program differences: ANSI + CRLF for every file, backup name without extension, no check that the
+  file is unchanged, no temp file.
+
 ### Other
 - `AppInfo`: product name, main window title (`grepWinUi 1.2.3`).
 - `MenuText.Display`: adds the `*` to menu items without a function. `MenuText.Literal`: text shown as is

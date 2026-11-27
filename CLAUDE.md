@@ -91,7 +91,7 @@ tests/lib_RecentList.Tests/  xUnit tests for lib_RecentList
     and `SearchQueryList` (past queries).
   - `AppData/CommandLine/`: command line item definitions.
 - The search itself lives in Core under `Search/` (`SearchEngine`, `FileFinder`, `LineMatcher`,
-  result records); details in `doc/dev/grepWinUicode.md`.
+  result records), the replace under `Replace/` (`Replacer`); details in `doc/dev/grepWinUicode.md`.
 - A new result form starts with a **copy** of the current config settings
   (`config.ResultView with { }`), incl. the Keep lines (prepared lines before/after a match).
   The reusable mechanics stay in the `lib_` projects. No global "main" object: `Program.cs` / `MainForm`
@@ -170,7 +170,7 @@ See file doc\netGrepWin\netGrepWin.code.md and the other files in folder doc\net
 
 
 ## Roadmap
-One step = one session. Steps 1–31 (with 13a, 13b, 16b, 16c, 29b, 30b) are done.
+One step = one session. Steps 1–32 (with 13a, 13b, 16b, 16c, 29b, 30b) are done.
 1. [x] Choose language/toolchain: C# WinForms on .NET 10, VS Code (see Technology)
 2. [x] Install .NET SDK (11.0.100 installed)
 3. [x] Install VS Code "C#" extension
@@ -264,7 +264,11 @@ Second iteration: deepen step by step (each step removes the strike-through of t
        again instead of opening the dialog; without one, a new form with the newest past query searches
 31. [x] Search in found files ("Only in files of current result", Search → Search in Files),
        "search again" key (Search → Restart search)
-32. [ ] Replace
+32. [x] Replace, Core part: query fields, `Replacer` (stored hits as in the old program, checks that the
+       file is unchanged, keeps encoding and line ends, backup, temp file), tests; no UI
+32b. [ ] Replace, UI part: Search → Replace dialog (replace string with recent list, options, backup folder
+       with recent list and "..."), one confirmation before writing, "Confirm each file" Yes / No / Cancel,
+       runs in the background with status bar progress and Cancel Search, report at the end; no new search
 33. [ ] Settings: two pages "File list CSS" and "Matching lines CSS", each with a text editor
        control (fixed font) for its CSS file; Save writes the user copy, "Reset to standard"
        reloads the Defaults file
@@ -282,4 +286,4 @@ fixed-width/delimited field search, import of old `*.Res` files, group configs.
 
 
 ## Current step
-Step 32: Replace.
+Step 32b: Replace, UI part (dialog, menu, confirmations, report).
