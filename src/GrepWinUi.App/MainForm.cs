@@ -58,7 +58,7 @@ public sealed partial class MainForm : Form
         MenuStrip menuStrip = MainMenu.Create(new MainMenuActions(
             OpenSettings, ExitApp, NewSearch, EditSearch, RestartSearch, SearchInFiles, Replace, OpenSearchQuery, LoadSearchQuery, SaveSearchQuery,
             OpenSearchResult, SaveSearchResult, CancelSearch,
-            EditSearchStringTokens, EditFileNameTokens, EditFolderNameTokens, LayoutMdi));
+            EditSearchStringTokens, EditFileNameTokens, EditFolderNameTokens, ShowCommandLineParameters, LayoutMdi));
         MainMenuStrip = menuStrip;
         Controls.Add(menuStrip);
         Controls.Add(_statusBar);

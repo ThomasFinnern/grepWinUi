@@ -41,6 +41,13 @@ public sealed partial class MainForm
         [AppCommandLine.CmdFileCommand] = (run, value, depth) => CommandFileAsync(run, value!, depth),
     };
 
+    /// <summary>Options → Command line search parameters: all options with their parameter and all commands.</summary>
+    private void ShowCommandLineParameters()
+    {
+        using Options.CommandLineInfoForm info = Options.CommandLineInfoForm.For<AppCommandLine>("Command line search parameters");
+        info.ShowDialog(this);
+    }
+
     /// <summary>Start values of a command line run: the standard query and a copy of the view settings.</summary>
     private CommandLineTarget NewCommandLineTarget() => new(SearchQuery.CreateDefault(Config), Config.ResultView with { });
 

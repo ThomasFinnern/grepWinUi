@@ -98,6 +98,22 @@ public sealed class CommandLineParserTests
     }
 
     [Fact]
+    public void HelpRows_OptionsWithParameterThenCommands()
+    {
+        IReadOnlyList<HelpRow> rows = CommandLineHelp.Rows<TestItems>();
+
+        Assert.Equal(new HelpRow(HelpRowKind.Option, "/?  /h  /help", "", "Show this help"), rows[0]);
+        Assert.Contains(new HelpRow(HelpRowKind.Option, "/SearchString", "=text", "Search text"), rows);
+        Assert.Contains(new HelpRow(HelpRowKind.Option, "/MatchCase", "[=true|false]", "Match case of the search string"), rows);
+        Assert.Contains(new HelpRow(HelpRowKind.Option, "/Folders", "=folders", "Folders to search"), rows);
+        Assert.Equal(
+            [new HelpRow(HelpRowKind.Command, "Search", "", "Run the search"),
+             new HelpRow(HelpRowKind.Command, "CmdFile", "=file", "Run the command lines of a file")],
+            rows.Where(row => row.Kind == HelpRowKind.Command));
+        Assert.True(rows.TakeWhile(row => row.Kind == HelpRowKind.Option).Count() == rows.Count(row => row.Kind == HelpRowKind.Option));
+    }
+
+    [Fact]
     public void Names_AndIsGiven()
     {
         Assert.Equal(["Search", "CmdFile"], CommandLineParser.CommandNames<TestItems>());

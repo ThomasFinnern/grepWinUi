@@ -71,7 +71,9 @@ No admin rights needed: nothing is written next to the exe.
   `--` alone → all following words are files; `/?`, `/h`, `/help` → `HelpRequested`. Unknown options and bad
   values → `Errors` (the other words are still parsed).
 - `CommandLineParser.OptionNames<T>()`, `CommandNames<T>()`, `IsGiven(items, name)` (for option tables).
-- `CommandLineHelp.Text<T>()`: help options, options (`/Name=value`, bool `/Name[=true|false]`), commands, note
+- `CommandLineHelp.Rows<T>()` (step 36): `HelpRow(Kind, Name, Parameter, Description)` for the help options, the
+  options ("/Name", "=text" / "[=true|false]") and the commands ("=file" only with a value); `SyntaxNote`.
+- `CommandLineHelp.Text<T>()` (built from the rows): help options, options (`/Name=value`, bool `/Name[=true|false]`), commands, note
   on files and `--`, in two aligned columns.
 - `CommandLineSplitter.Split(line)`: Windows quoting rules (for command files); `CommandFile.Lines(text)`:
   words per line, empty and `//` lines skipped. Running commands / command files: the program (step 35).
@@ -391,6 +393,10 @@ No admin rights needed: nothing is written next to the exe.
   A problem → message, the remaining commands stop. Top level: options without command → new form + dialog;
   then the file words (`OpenSearchFile`, shared with Last used search files); `/CloseAfterCommandsDone` →
   `Close()` without saving the reopen windows (`_closedByCommandLine`).
+
+- Options → Command line search parameters (step 36): `CommandLineInfoForm.For<AppCommandLine>()`: `ListView`
+  with groups Options / Commands, columns Name, Parameter, Description, the syntax note on top, Close.
+  Old program: menu item without function.
 
 ### Program start
 `Program.Main` loads `AppConfig`, the `SearchLists` (shows problem texts if any), `LastUsedFiles` and

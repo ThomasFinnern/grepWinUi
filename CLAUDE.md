@@ -166,6 +166,7 @@ See file doc\netGrepWin\netGrepWin.code.md and the other files in folder doc\net
 ## Tasks
 
 * Grasp functionality of old project and save to file there for further read. Update this file.
+* Give Claude a command text example from another project, so `lib_CommandLine` can be adjusted to match both.
 * 
 * 
 
@@ -179,7 +180,7 @@ See file doc\netGrepWin\netGrepWin.code.md and the other files in folder doc\net
 
 
 ## Roadmap
-One step = one session. Steps 1–35 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b) are done.
+One step = one session. Steps 1–36 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b) are done.
 1. [x] Choose language/toolchain: C# WinForms on .NET 10, VS Code (see Technology)
 2. [x] Install .NET SDK (11.0.100 installed)
 3. [x] Install VS Code "C#" extension
@@ -283,7 +284,7 @@ Second iteration: deepen step by step (each step removes the strike-through of t
        reloads the Defaults file
 34. [x] `lib_CommandLine` library for command line parsing (program only defines its items)
 35. [x] Command line
-36. [ ] Options menu: "Command line search parameters"
+36. [x] Options menu: "Command line search parameters" (list of all options with parameter and all commands)
 37. [ ] Single file view (double click on a file in the file list): discuss first. Old program: read-only
        "File content view" (whole file, hits marked, previous/next hit and file; Edit/Open without code).
        Options: A read-only viewer in WebView2, B own editor (RichTextBox), C1 Monaco editor in WebView2,
@@ -291,8 +292,10 @@ Second iteration: deepen step by step (each step removes the strike-through of t
 
 
 Ideas for later (not planned): ZIP search, printing, Explorer right-click entry,
-fixed-width/delimited field search, import of old `*.Res` files, group configs.
+fixed-width/delimited field search, import of old `*.Res` files, group configs,
+command line of the active search (window with "grepWinUi.exe /SearchString=… … Search" to copy; only options that
+differ from the standard values; each option table line then gets both directions, field ↔ option).
 
 
 ## Current step
-Step 36: Options menu "Command line search parameters".
+Step 37: Single file view (double click on a file in the file list): discuss the approach first (A–E).

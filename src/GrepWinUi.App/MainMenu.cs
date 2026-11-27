@@ -108,7 +108,7 @@ internal static class MainMenu
         Item("Search string token", onClick: actions.EditSearchStringTokens),
         Item("File name token", onClick: actions.EditFileNameTokens),
         Item("Folder name token", onClick: actions.EditFolderNameTokens),
-        Item("Command line search parameters"));
+        Item("Command line search parameters", onClick: actions.ShowCommandLineParameters));
 
     private static ToolStripMenuItem CreateToolsMenu() => Menu("&Tools",
         Item("Test Text Search"),
@@ -191,6 +191,7 @@ internal static class MainMenu
 /// <param name="EditSearchStringTokens">Options → Search string token: edit the search string list.</param>
 /// <param name="EditFileNameTokens">Options → File name token: edit the file names list.</param>
 /// <param name="EditFolderNameTokens">Options → Folder name token: edit the folder names list.</param>
+/// <param name="ShowCommandLineParameters">Options → Command line search parameters: list of all options and commands.</param>
 /// <param name="ArrangeWindows">Windows → Cascade / Tile / Arrange Icons.</param>
 internal sealed record MainMenuActions(
     Action OpenSettings,
@@ -209,4 +210,5 @@ internal sealed record MainMenuActions(
     Action EditSearchStringTokens,
     Action EditFileNameTokens,
     Action EditFolderNameTokens,
+    Action ShowCommandLineParameters,
     Action<MdiLayout> ArrangeWindows);

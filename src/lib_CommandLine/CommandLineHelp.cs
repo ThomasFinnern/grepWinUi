@@ -2,48 +2,75 @@ using System.Text;
 
 namespace CommandLine;
 
-/// <summary>Help text of an items class: options and commands in two aligned columns (as the old HelpCommands.txt).</summary>
+/// <summary>Kind of a help row.</summary>
+public enum HelpRowKind
+{
+    /// <summary>An option ("/Name").</summary>
+    Option,
+
+    /// <summary>A command (bare word).</summary>
+    Command,
+}
+
+/// <summary>One option or command for help lists and the help text.</summary>
+/// <param name="Kind">Option or command.</param>
+/// <param name="Name">"/Name" for an option, the word for a command; the help options as "/?  /h  /help".</param>
+/// <param name="Parameter">Value part as written after the name: "=text", "[=true|false]", "=file", or "" without value.</param>
+/// <param name="Description">Help text.</param>
+public sealed record HelpRow(HelpRowKind Kind, string Name, string Parameter, string Description);
+
+/// <summary>Help of an items class: rows for lists, and a text with options and commands in two aligned columns.</summary>
 public static class CommandLineHelp
 {
+    /// <summary>Note on the syntax shown with the help.</summary>
+    public const string SyntaxNote =
+        "Options start with / or - (also --), names ignore case, values with blanks in quotes. Commands run in the given order. "
+        + "Other words are file names; -- ends the options (all following words are file names).";
+
     /// <summary>
-    /// Help text: the help options, the options of <typeparamref name="T"/> ("/Name=value", a bool as
-    /// "/Name[=true|false]"), its commands, and a note about files and "--".
+    /// The help options, the options of <typeparamref name="T"/> ("=value", a bool as "[=true|false]") and its commands
+    /// ("=value" only when the command takes one), in declaration order.
     /// </summary>
+    public static IReadOnlyList<HelpRow> Rows<T>() =>
+    [
+        new HelpRow(HelpRowKind.Option, "/?  /h  /help", "", "Show this help"),
+        .. CommandLineParser.OptionItems(typeof(T)).Select(option => new HelpRow(
+            HelpRowKind.Option,
+            "/" + option.Name,
+            option.ValueType == typeof(bool)
+                ? $"[={CommandLineParser.HelpValueName(option)}]"
+                : $"={CommandLineParser.HelpValueName(option)}",
+            option.Attribute.Description)),
+        .. CommandLineParser.CommandItems(typeof(T)).Select(command => new HelpRow(
+            HelpRowKind.Command,
+            command.Name,
+            command.ValueName is null ? "" : $"={command.ValueName}",
+            command.Description)),
+    ];
+
+    /// <summary>Help text: options, commands (from <see cref="Rows{T}"/>) and the syntax note.</summary>
     public static string Text<T>()
     {
-        List<(string Left, string Right)> options =
-        [
-            ("/?  /h  /help", "Show this help"),
-            .. CommandLineParser.OptionItems(typeof(T)).Select(option =>
-                (option.ValueType == typeof(bool)
-                    ? $"/{option.Name}[={CommandLineParser.HelpValueName(option)}]"
-                    : $"/{option.Name}={CommandLineParser.HelpValueName(option)}",
-                 option.Attribute.Description)),
-        ];
-        List<(string Left, string Right)> commands =
-        [
-            .. CommandLineParser.CommandItems(typeof(T)).Select(command =>
-                (command.ValueName is null ? command.Name : $"{command.Name}={command.ValueName}", command.Description)),
-        ];
-        int width = options.Concat(commands).Max(row => row.Left.Length) + 2;
+        IReadOnlyList<HelpRow> rows = Rows<T>();
+        int width = rows.Max(row => row.Name.Length + row.Parameter.Length) + 2;
 
         StringBuilder text = new();
-        text.AppendLine("Options (start with / or -, names ignore case, values with blanks in quotes):");
-        AppendRows(text, options, width);
-        if (commands.Count > 0)
+        text.AppendLine("Options:");
+        AppendRows(text, rows.Where(row => row.Kind == HelpRowKind.Option), width);
+        if (rows.Any(row => row.Kind == HelpRowKind.Command))
         {
-            text.AppendLine("Commands (run in the given order):");
-            AppendRows(text, commands, width);
+            text.AppendLine("Commands:");
+            AppendRows(text, rows.Where(row => row.Kind == HelpRowKind.Command), width);
         }
-        text.Append("Other words are file names; -- ends the options (all following words are file names).");
+        text.Append(SyntaxNote);
         return text.ToString();
     }
 
-    private static void AppendRows(StringBuilder text, List<(string Left, string Right)> rows, int width)
+    private static void AppendRows(StringBuilder text, IEnumerable<HelpRow> rows, int width)
     {
-        foreach ((string left, string right) in rows)
+        foreach (HelpRow row in rows)
         {
-            text.Append("   ").Append(left.PadRight(width)).AppendLine(right);
+            text.Append("   ").Append((row.Name + row.Parameter).PadRight(width)).AppendLine(row.Description);
         }
     }
 }

@@ -28,3 +28,7 @@ Notes from reading the old code (read only), for steps 34 – 36 of grepWinUi.
   and prepared ones (folder lists, config files).
 - `Cmds\HelpCommands.txt`: generated help (two columns). `Cmds\*.cmd`: command files, e.g.
   `/SearchString="token" /FileSpecification="*.cs" /Folders="d:\…" Find … ShowResult` with `//` comment lines.
+
+## Options → "Command line search parameters" (step 36)
+- Only the menu item exists (`commandlineToolStripMenuItem` in `frmNetGrepWinProgram.Designer.cs`); no click
+  handler, no function.

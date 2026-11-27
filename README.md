@@ -198,7 +198,8 @@ redesign from start with the help of AI
   (e.g. `*.cs *.md`); upper and lower case count as the same.
 - **Options → Folder name token:** the same for the folders of the folder name dropdown;
   upper and lower case count as the same.
-- **Command line:** `grepWinUi.exe /?` shows all options and commands. Search options carry the names of the
+- **Command line:** `grepWinUi.exe /?` (or **Options → Command line search parameters**, a list with name, parameter
+  and description) shows all options and commands. Search options carry the names of the
   search dialog fields (`/SearchString=foo`, `/FileNames="*.cs *.md"`, `/FolderName="c:\my src"`, `/MatchCase`,
   `/RegularExpression=true`, `/IncludeSubfolders=false`, `/ModifiedFrom=2026-11-01`, `/ReplaceString=bar`, …), plus
   `/KeepLinesBefore` … `/ShowLinesAfter`. Commands run in order: **Search** (new result window, waits until done),
