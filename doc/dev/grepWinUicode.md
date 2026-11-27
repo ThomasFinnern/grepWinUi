@@ -70,6 +70,7 @@ No admin rights needed: nothing is written next to the exe.
   `CommandCall(Name, Value)` in order (value required exactly when `ValueName` is set); any other word → file;
   `--` alone → all following words are files; `/?`, `/h`, `/help` → `HelpRequested`. Unknown options and bad
   values → `Errors` (the other words are still parsed).
+- `CommandLineParser.OptionNames<T>()`, `CommandNames<T>()`, `IsGiven(items, name)` (for option tables).
 - `CommandLineHelp.Text<T>()`: help options, options (`/Name=value`, bool `/Name[=true|false]`), commands, note
   on files and `--`, in two aligned columns.
 - `CommandLineSplitter.Split(line)`: Windows quoting rules (for command files); `CommandFile.Lines(text)`:
@@ -108,6 +109,21 @@ No admin rights needed: nothing is written next to the exe.
 - `ResultViewOptions` (record): `KeepLinesBefore/After`, `ShowLinesBefore/After`, and the view
   checkboxes `ShowTitle`, `ShowLineNumbers`, `FixedFont`, `ShowFileNames`, `ShowFileContents`,
   `ShowWholeLine`, `ShowDoubleBlanks`.
+
+### AppData/CommandLine (step 35)
+- `AppCommandLine`: items for lib_CommandLine. Search options = names of `SearchQuery` fields (only working
+  ones; no ZIP / fixed-width / delimited), view options = `KeepLinesBefore/After`, `ShowLinesBefore/After`,
+  program options `CloseAfterCommandsDone`, `ReopenLastSearches`; all nullable. Commands `Search`, `Replace`,
+  `SaveResult=file`, `CmdFile=file`. Old option names are not supported (decided in step 35).
+- **Option table** `CommandLineMapping.OptionTable` (decided in step 35: explicit, one line per option, as easy to
+  extend as the old `AssignOption`): option name → `(items, target) => target.… = items.…`, target
+  `CommandLineTarget` (Query, View, CloseAtEnd, Reopen). `ApplyTo(items, target)` runs the line of each given option
+  (`CommandLineParser.IsGiven`), then `View.LimitShowToKeep`. Tests: the table has exactly the options of
+  `AppCommandLine`, and each search / view line writes the field of the same name (a sample value must arrive).
+  A new option = property in `AppCommandLine` + one table line.
+- `HasSearchOptions`, `HasWork` (commands, files or search / view options); `Reopen(reopenOption, hasWork,
+  config)` (option → all / none; work → none; else the settings); `FullPath(path, baseFolder)`;
+  `MaxCommandFileDepth` = 10; `ProgramOptions` (don't count as work).
 
 ### AppData/Session
 - `LastUsedFiles` (`LastUsed.json`): last query / result / result HTML file and the newest one of
@@ -358,6 +374,23 @@ No admin rights needed: nothing is written next to the exe.
 - `FocusOrder`: tab order helpers (main inputs first).
 
 ## 5. App
+
+### Command line (step 35, `Program.Main`, `MainForm.CommandLine.cs`)
+- `Program.Main(args)`: `CommandLineParser.Parse<AppCommandLine>`; `/?` → `TextInfoForm` with
+  `CommandLineHelp.Text<AppCommandLine>()`, then the program ends; errors → one message, the command line is not
+  used (normal start). Else the result goes to `MainForm`.
+- `OnFirstShown`: `CommandLineMapping.Reopen` decides the reopen; with work → `RunCommandLineAsync` instead of
+  the normal start actions (the reopen option is read through the option table first). Run state `CommandLineRun`
+  (`CommandLineTarget` from `SearchQuery.CreateDefault` + copy of the view settings, form of the last Search).
+  **Command table** `CommandTable()`: command name → `CommandHandler(run, value, depth)` (file values already full
+  paths); a command without a line → "No handler" message. A new command = `[Command]` in `AppCommandLine` + one
+  table line + its method. `RunLineAsync`: option table onto the target, then commands in order via the table:
+  Search (`CreateResultForm` + awaited `RunSearchAsync`), Replace (`ConfirmAndReplaceAsync`, shared with the
+  menu), SaveResult (`SearchResultFile.Save`, remembered as recent file), CmdFile (all lines parsed first; errors →
+  nothing of the file runs; relative names from the file's folder; files of a line opened after its commands).
+  A problem → message, the remaining commands stop. Top level: options without command → new form + dialog;
+  then the file words (`OpenSearchFile`, shared with Last used search files); `/CloseAfterCommandsDone` →
+  `Close()` without saving the reopen windows (`_closedByCommandLine`).
 
 ### Program start
 `Program.Main` loads `AppConfig`, the `SearchLists` (shows problem texts if any), `LastUsedFiles` and

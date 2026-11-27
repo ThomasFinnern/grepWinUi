@@ -198,6 +198,17 @@ redesign from start with the help of AI
   (e.g. `*.cs *.md`); upper and lower case count as the same.
 - **Options → Folder name token:** the same for the folders of the folder name dropdown;
   upper and lower case count as the same.
+- **Command line:** `grepWinUi.exe /?` shows all options and commands. Search options carry the names of the
+  search dialog fields (`/SearchString=foo`, `/FileNames="*.cs *.md"`, `/FolderName="c:\my src"`, `/MatchCase`,
+  `/RegularExpression=true`, `/IncludeSubfolders=false`, `/ModifiedFrom=2026-11-01`, `/ReplaceString=bar`, …), plus
+  `/KeepLinesBefore` … `/ShowLinesAfter`. Commands run in order: **Search** (new result window, waits until done),
+  **Replace** (in the result of the last Search; asks once), **SaveResult=file** (writes `*.result.json`),
+  **CmdFile=file** (runs the lines of a command file; `//` starts a comment line). Options always start from the
+  standard values; options without a command open a new window with the search dialog. Other words are result or
+  query files to open. `/CloseAfterCommandsDone` ends the program at the end. When the command line has something to
+  do, the windows of the last exit are not reopened (`/ReopenLastSearches=true` reopens them). A command line with
+  errors is not used (the errors are shown). Example:
+  `grepWinUi.exe /SearchString=TODO /FileNames=*.cs /FolderName=d:\src Search SaveResult=todo /CloseAfterCommandsDone`
 
 ## Build and run
 

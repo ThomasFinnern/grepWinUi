@@ -26,6 +26,9 @@ public sealed class TestItems
     [Option("Folders to search", Name = "Folders", ValueName = "folders")]
     public string? FolderName { get; set; }
 
+    [Option("Only files modified after")]
+    public DateTime? ModifiedFrom { get; set; }
+
     [Option("Program ends when all is done")]
     public bool CloseAfterCommandsDone { get; set; }
 
@@ -81,6 +84,30 @@ public sealed class CommandLineParserTests
         Assert.Equal(@"c:\my files", Parse(@"/Folders=""c:\my files""").Options.FolderName);
         Assert.Equal("a=b", Parse("/SearchString=a=b").Options.SearchString);
         Assert.Equal("", Parse("/SearchString=").Options.SearchString);
+    }
+
+    [Fact]
+    public void Date_WithAndWithoutTime_BadValueError()
+    {
+        Assert.Equal(new DateTime(2026, 11, 27), Parse("/ModifiedFrom=2026-11-27").Options.ModifiedFrom);
+        Assert.Equal(new DateTime(2026, 11, 27, 14, 30, 0), Parse("/ModifiedFrom=2026-11-27T14:30").Options.ModifiedFrom);
+        Assert.Equal(new DateTime(2026, 11, 27, 14, 30, 5), Parse("/ModifiedFrom=\"2026-11-27 14:30:05\"").Options.ModifiedFrom);
+        Assert.Equal(["Option '/ModifiedFrom=27.11.2026': '27.11.2026' is not a date like 2026-11-27 or 2026-11-27T14:30."],
+            Parse("/ModifiedFrom=27.11.2026").Errors);
+        Assert.Contains("/ModifiedFrom=yyyy-mm-dd", CommandLineHelp.Text<TestItems>());
+    }
+
+    [Fact]
+    public void Names_AndIsGiven()
+    {
+        Assert.Equal(["Search", "CmdFile"], CommandLineParser.CommandNames<TestItems>());
+        Assert.Contains("Folders", CommandLineParser.OptionNames<TestItems>());
+        Assert.DoesNotContain("NotAnOption", CommandLineParser.OptionNames<TestItems>());
+
+        TestItems items = Parse("/matchcase=false").Options;
+        Assert.True(CommandLineParser.IsGiven(items, "MatchCase"));
+        Assert.False(CommandLineParser.IsGiven(items, "SearchString"));
+        Assert.False(CommandLineParser.IsGiven(items, "Unknown"));
     }
 
     [Fact]

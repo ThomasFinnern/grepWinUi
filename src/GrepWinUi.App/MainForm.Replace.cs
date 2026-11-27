@@ -1,5 +1,6 @@
 using GrepWinUi.App.Results;
 using GrepWinUi.App.Search;
+using GrepWinUi.Core.AppData.Search;
 using GrepWinUi.Core.Replace;
 using GrepWinUi.Core.Search;
 
@@ -51,28 +52,38 @@ public sealed partial class MainForm
             return;
         }
 
-        if (MessageBox.Show(form, ReplaceText.Confirmation(dialog.Query, result), "Replace",
+        await ConfirmAndReplaceAsync(form, result, dialog.Query);
+    }
+
+    /// <summary>
+    /// The one confirmation (default No), then the replace with the options of <paramref name="query"/> in the
+    /// background and the report. False when the user said No or the replace failed (also used by the command line).
+    /// </summary>
+    private async Task<bool> ConfirmAndReplaceAsync(ResultForm form, SearchResult result, SearchQuery query)
+    {
+        if (MessageBox.Show(form, ReplaceText.Confirmation(query, result), "Replace",
                 MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
         {
-            return;
+            return false;
         }
 
         ReplaceReport? report;
         try
         {
-            report = await form.RunReplaceAsync(dialog.Query, file => AskFile(form, file));
+            report = await form.RunReplaceAsync(query, file => AskFile(form, file));
         }
         catch (Exception ex)
         {
             // Unexpected error in the background replace: show it instead of losing it.
             MessageBox.Show(this, ex.Message, "Replace failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            return;
+            return false;
         }
         if (report is not null && !IsDisposed)
         {
             MessageBox.Show(this, ReplaceText.Report(report, result.Files.Count), "Replace",
                 MessageBoxButtons.OK, report.Problems.Any() ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
         }
+        return report is not null;
     }
 
     /// <summary>

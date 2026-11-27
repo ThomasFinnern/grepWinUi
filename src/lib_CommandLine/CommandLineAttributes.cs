@@ -2,7 +2,8 @@ namespace CommandLine;
 
 /// <summary>
 /// Marks a property of an items class as command line option "/Name" (name = property name, or <see cref="Name"/>).
-/// Supported types: string, bool, int and enums, best nullable (null = option not given).
+/// Supported types: string, bool, int, DateTime (yyyy-mm-dd, optional time) and enums, best nullable
+/// (null = option not given).
 /// </summary>
 /// <param name="description">Help text of the option.</param>
 [AttributeUsage(AttributeTargets.Property, AllowMultiple = false)]

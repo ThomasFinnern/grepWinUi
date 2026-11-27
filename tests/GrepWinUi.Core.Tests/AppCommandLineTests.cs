@@ -1,0 +1,154 @@
+using System.Reflection;
+using CommandLine;
+using GrepWinUi.Core.AppData.CommandLine;
+using GrepWinUi.Core.AppData.Config;
+using GrepWinUi.Core.AppData.Search;
+
+namespace GrepWinUi.Core.Tests;
+
+/// <summary>The program's command line items, the option table, and the start decisions.</summary>
+public sealed class AppCommandLineTests
+{
+    private static CommandLineResult<AppCommandLine> Parse(params string[] args) => CommandLineParser.Parse<AppCommandLine>(args);
+
+    private static CommandLineTarget NewTarget() => new(new SearchQuery(), new ResultViewOptions());
+
+    [Fact]
+    public void OptionTable_HasALineForEveryOptionAndNoOther()
+    {
+        Assert.Equal(
+            CommandLineParser.OptionNames<AppCommandLine>().Order(StringComparer.OrdinalIgnoreCase),
+            CommandLineMapping.OptionTable.Keys.Order(StringComparer.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void OptionTable_EachSearchAndViewLineWritesTheFieldOfTheSameName()
+    {
+        foreach (string name in CommandLineParser.OptionNames<AppCommandLine>().Where(name => !CommandLineMapping.ProgramOptions.Contains(name)))
+        {
+            CommandLineTarget target = NewTarget();
+            target.View.KeepLinesBefore = 99;
+            target.View.KeepLinesAfter = 99;
+            object field = (object?)target.Query.GetType().GetProperty(name) is null ? target.View : target.Query;
+            PropertyInfo targetProperty = field.GetType().GetProperty(name)
+                ?? throw new Xunit.Sdk.XunitException($"option {name}: no field of the same name in the query or the view");
+            object sample = SampleDifferentFrom(targetProperty.GetValue(field), Nullable.GetUnderlyingType(targetProperty.PropertyType) ?? targetProperty.PropertyType);
+            AppCommandLine items = new();
+            typeof(AppCommandLine).GetProperty(name)!.SetValue(items, sample);
+
+            CommandLineMapping.ApplyTo(items, target);
+
+            Assert.True(Equals(sample, targetProperty.GetValue(field)), $"option {name} does not reach {field.GetType().Name}.{name}");
+        }
+    }
+
+    [Fact]
+    public void OptionTable_ProgramOptions()
+    {
+        CommandLineTarget target = NewTarget();
+
+        CommandLineMapping.ApplyTo(Parse("/CloseAfterCommandsDone", "/ReopenLastSearches=false").Options, target);
+
+        Assert.True(target.CloseAtEnd);
+        Assert.False(target.Reopen);
+        Assert.Null(NewTarget().Reopen);
+    }
+
+    [Fact]
+    public void ApplyTo_OnlyGivenOptions()
+    {
+        CommandLineTarget target = new(new SearchQuery { FileNames = "*.md", MatchCase = true }, new ResultViewOptions());
+        CommandLineResult<AppCommandLine> parsed = Parse(
+            "/SearchString=foo", @"/FolderName=""c:\my src""", "/IncludeSubfolders=false", "/RegularExpressionOn=PathName",
+            "/ModifiedWithinUnit=hours", "/ModifiedFrom=2026-11-01", "/ReplaceString=bar");
+
+        Assert.Empty(parsed.Errors);
+        CommandLineMapping.ApplyTo(parsed.Options, target);
+
+        Assert.Equal("foo", target.Query.SearchString);
+        Assert.Equal(@"c:\my src", target.Query.FolderName);
+        Assert.False(target.Query.IncludeSubfolders);
+        Assert.Equal(RegexTarget.PathName, target.Query.RegularExpressionOn);
+        Assert.Equal(TimeUnit.Hours, target.Query.ModifiedWithinUnit);
+        Assert.Equal(new DateTime(2026, 11, 1), target.Query.ModifiedFrom);
+        Assert.Equal("bar", target.Query.ReplaceString);
+        Assert.Equal("*.md", target.Query.FileNames);
+        Assert.True(target.Query.MatchCase);
+        Assert.False(target.CloseAtEnd);
+    }
+
+    [Fact]
+    public void ApplyTo_View_ShowLimitedToKeep()
+    {
+        CommandLineTarget target = NewTarget();
+
+        CommandLineMapping.ApplyTo(Parse("/KeepLinesBefore=2", "/ShowLinesBefore=5", "/ShowLinesAfter=3").Options, target);
+
+        Assert.Equal(2, target.View.KeepLinesBefore);
+        Assert.Equal(2, target.View.ShowLinesBefore);
+        Assert.Equal(0, target.View.ShowLinesAfter);
+    }
+
+    [Fact]
+    public void Commands_ParsedInOrder()
+    {
+        CommandLineResult<AppCommandLine> parsed = Parse("/SearchString=foo", "Search", "SaveResult=out", "Replace", "CmdFile=a.cmd");
+
+        Assert.Equal(
+            [new CommandCall("Search", null), new CommandCall("SaveResult", "out"), new CommandCall("Replace", null), new CommandCall("CmdFile", "a.cmd")],
+            parsed.Commands);
+        Assert.Equal(["Search", "Replace", "SaveResult", "CmdFile"], CommandLineParser.CommandNames<AppCommandLine>());
+    }
+
+    [Theory]
+    [InlineData(new string[0], false)]
+    [InlineData(new[] { "/CloseAfterCommandsDone", "/ReopenLastSearches=true" }, false)]
+    [InlineData(new[] { "/SearchString=x" }, true)]
+    [InlineData(new[] { "/ShowLinesAfter=1" }, true)]
+    [InlineData(new[] { "Search" }, true)]
+    [InlineData(new[] { @"c:\a.result.json" }, true)]
+    public void HasWork(string[] args, bool expected)
+    {
+        Assert.Equal(expected, CommandLineMapping.HasWork(Parse(args)));
+    }
+
+    [Fact]
+    public void Reopen_OptionOverridesThenWorkThenSettings()
+    {
+        AppConfig config = new() { ReopenLastSearchesOnStart = false, ShowLastResultOnStart = true };
+
+        Assert.Equal((true, false), CommandLineMapping.Reopen(true, hasWork: true, config));
+        Assert.Equal((false, false), CommandLineMapping.Reopen(false, hasWork: false, config));
+        Assert.Equal((false, false), CommandLineMapping.Reopen(null, hasWork: true, config));
+        Assert.Equal((false, true), CommandLineMapping.Reopen(null, hasWork: false, config));
+    }
+
+    [Fact]
+    public void FullPath_RelativeToBaseFolder()
+    {
+        Assert.Equal(@"d:\cmds\out.result.json", CommandLineMapping.FullPath("out.result.json", @"d:\cmds"));
+        Assert.Equal(@"d:\other\a.cmd", CommandLineMapping.FullPath(@"..\other\a.cmd", @"d:\cmds"));
+        Assert.Equal(@"e:\x.json", CommandLineMapping.FullPath(@"e:\x.json", @"d:\cmds"));
+    }
+
+    [Fact]
+    public void HelpText_ListsOptionsAndCommands()
+    {
+        string help = CommandLineHelp.Text<AppCommandLine>();
+
+        Assert.Contains("/SearchString=text", help);
+        Assert.Contains("/MatchCase[=true|false]", help);
+        Assert.Contains("/ModifiedWithinUnit=Seconds|Minutes|Hours|Days|Weeks|Months|Years", help);
+        Assert.Contains("SaveResult=file", help);
+        Assert.Contains("CmdFile=file", help);
+    }
+
+    /// <summary>A value of <paramref name="type"/> that differs from <paramref name="current"/>.</summary>
+    private static object SampleDifferentFrom(object? current, Type type) =>
+        type == typeof(string) ? "sample " + current
+        : type == typeof(bool) ? !(bool)current!
+        : type == typeof(int) ? (int)current! + 7
+        : type == typeof(DateTime) ? new DateTime(2026, 1, 2)
+        : type.IsEnum ? Enum.GetValues(type).Cast<object>().Last(value => !value.Equals(current))
+        : throw new Xunit.Sdk.XunitException($"no sample for {type.Name}");
+}

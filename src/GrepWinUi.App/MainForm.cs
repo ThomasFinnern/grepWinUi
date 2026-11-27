@@ -2,6 +2,8 @@ using GrepWinUi.App.Options;
 using GrepWinUi.App.Results;
 using GrepWinUi.App.Search;
 using GrepWinUi.Core;
+using CommandLine;
+using GrepWinUi.Core.AppData.CommandLine;
 using GrepWinUi.Core.AppData.Config;
 using GrepWinUi.Core.AppData.Search;
 using GrepWinUi.Core.AppData.Session;
@@ -19,6 +21,7 @@ public sealed partial class MainForm : Form
     private readonly SearchLists _lists;
     private readonly LastUsedFiles _lastUsed;
     private readonly RecentFilesList _recentFiles;
+    private readonly CommandLineResult<AppCommandLine>? _commandLine;
     private readonly ToolStripItem _saveQueryItem;
     private readonly ToolStripItem _saveResultItem;
     private readonly ToolStripItem _cancelSearchItem;
@@ -34,8 +37,11 @@ public sealed partial class MainForm : Form
     /// <param name="lastUsed">Last used files (start folders of the file dialogs).</param>
     /// <param name="recentFiles">File → Last used search files.</param>
     /// <param name="store">Store used to save the settings, lists and last used files.</param>
-    public MainForm(AppConfig config, SearchLists lists, LastUsedFiles lastUsed, RecentFilesList recentFiles, ObjectStore store)
+    /// <param name="commandLine">Parsed command line without errors; null without one (or when it had errors).</param>
+    public MainForm(AppConfig config, SearchLists lists, LastUsedFiles lastUsed, RecentFilesList recentFiles, ObjectStore store,
+        CommandLineResult<AppCommandLine>? commandLine = null)
     {
+        _commandLine = commandLine;
         Config = config;
         _lists = lists;
         _lastUsed = lastUsed;
@@ -102,7 +108,23 @@ public sealed partial class MainForm : Form
             return;
         }
 
-        ResultForm? reopened = ReopenLastSearches();
+        bool hasWork = _commandLine is not null && CommandLineMapping.HasWork(_commandLine);
+        bool? reopenOption = null;
+        if (_commandLine is not null)
+        {
+            CommandLineTarget start = NewCommandLineTarget();
+            CommandLineMapping.ApplyTo(_commandLine.Options, start);
+            reopenOption = start.Reopen;
+        }
+        (bool all, bool activeOnly) = CommandLineMapping.Reopen(reopenOption, hasWork, Config);
+        ResultForm? reopened = ReopenLastSearches(all, activeOnly);
+        if (hasWork)
+        {
+            // The command line decides what opens; runs in the background, shows its own problems.
+            _ = RunCommandLineAsync(_commandLine!);
+            return;
+        }
+
         ResultForm active = reopened ?? CreateResultForm(_lists.StartQuery(Config));
         switch (StartActions.Decide(Config, reopened is not null, active.Query.SearchString))
         {

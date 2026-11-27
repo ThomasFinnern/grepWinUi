@@ -50,7 +50,16 @@ public sealed partial class MainForm
             SaveRecentFiles();
             return;
         }
+        OpenSearchFile(path);
+    }
 
+    /// <summary>
+    /// Opens an existing search file of unknown kind: a result like File → Open search result, a query like
+    /// File → Open search query (both use a form that already shows the same search); remembered as last used.
+    /// False when the file can't be read (message shown).
+    /// </summary>
+    private bool OpenSearchFile(string path)
+    {
         LoadedSearchFile file;
         try
         {
@@ -59,7 +68,7 @@ public sealed partial class MainForm
         catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
         {
             MessageBox.Show(this, ex.Message, "Search file not loaded", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            return;
+            return false;
         }
 
         if (file.Result is SearchResult result)
@@ -72,6 +81,7 @@ public sealed partial class MainForm
             RememberQueryFile(path);
             OpenQuery(file.Query);
         }
+        return true;
     }
 
     /// <summary>Puts <paramref name="path"/> on top of File → Last used search files and saves the list.</summary>

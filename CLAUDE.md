@@ -82,6 +82,10 @@ tests/lib_CommandLine.Tests/ xUnit tests for lib_CommandLine
     not given) and `[Command]` attributes; `CommandLineParser.Parse<T>(args)` → options, commands in order,
     files (all other words), help, errors; never throws. Syntax as in the old program (`/Name=value`, `-Name`,
     bare command words) plus `--` to end options. Help text, splitter and command file reader included.
+    The program (step 35): items in `AppData/CommandLine/AppCommandLine.cs`; an explicit **option table**
+    (`CommandLineMapping.OptionTable`, one line per option: where its value goes) and a **command table**
+    (`MainForm.CommandTable()`, one line per command: its method). New option = property + table line;
+    new command = `[Command]` + table line + method.
 - Program-specific definition classes (only content items, no UI) live in Core under `AppData/`:
   - `AppData/Config/`: user settings (`AppConfig` → `Config.json`, with `ResultViewOptions`).
     Standard data file: `src/GrepWinUi.App/Defaults/Config.json` (copied to `<exe>\Defaults\`);
@@ -175,7 +179,7 @@ See file doc\netGrepWin\netGrepWin.code.md and the other files in folder doc\net
 
 
 ## Roadmap
-One step = one session. Steps 1–34 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b) are done.
+One step = one session. Steps 1–35 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b) are done.
 1. [x] Choose language/toolchain: C# WinForms on .NET 10, VS Code (see Technology)
 2. [x] Install .NET SDK (11.0.100 installed)
 3. [x] Install VS Code "C#" extension
@@ -278,7 +282,7 @@ Second iteration: deepen step by step (each step removes the strike-through of t
        control (fixed font) for its CSS file; Save writes the user copy, "Reset to standard"
        reloads the Defaults file
 34. [x] `lib_CommandLine` library for command line parsing (program only defines its items)
-35. [ ] Command line
+35. [x] Command line
 36. [ ] Options menu: "Command line search parameters"
 37. [ ] Single file view (double click on a file in the file list): discuss first. Old program: read-only
        "File content view" (whole file, hits marked, previous/next hit and file; Edit/Open without code).
@@ -291,4 +295,4 @@ fixed-width/delimited field search, import of old `*.Res` files, group configs.
 
 
 ## Current step
-Step 35: Command line (program items with `lib_CommandLine`).
+Step 36: Options menu "Command line search parameters".

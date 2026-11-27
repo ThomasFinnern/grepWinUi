@@ -13,11 +13,12 @@ public sealed partial class MainForm
     /// <summary>
     /// On exit, with Settings "Reopen last open searches" or "Show last search result": writes every result
     /// form (query, view options, result file) for the next start. Problems are ignored: closing never fails.
+    /// Not when /CloseAfterCommandsDone closes the program (the saved windows of the last normal exit stay).
     /// </summary>
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
         base.OnFormClosing(e);
-        if (!e.Cancel && (Config.ReopenLastSearchesOnStart || Config.ShowLastResultOnStart))
+        if (!e.Cancel && !_closedByCommandLine && (Config.ReopenLastSearchesOnStart || Config.ShowLastResultOnStart))
         {
             SaveOpenSearches();
         }
@@ -39,16 +40,16 @@ public sealed partial class MainForm
     }
 
     /// <summary>
-    /// Program start: opens the result forms of the last exit (all with Settings "Reopen last open searches",
-    /// only the active one with "Show last search result"), each with its query, view options and saved
+    /// Program start: opens the result forms of the last exit (<paramref name="all"/>: all, as Settings "Reopen last
+    /// open searches"; <paramref name="activeOnly"/>: only the active one, as "Show last search result"), each with its query, view options and saved
     /// result (no new search); the active one is active again. A result file that can't be read is skipped
     /// (the form shows its query without result). Returns the active form (the last opened one when none was
     /// active on exit), null when no form was opened.
     /// </summary>
-    private ResultForm? ReopenLastSearches()
+    private ResultForm? ReopenLastSearches(bool all, bool activeOnly)
     {
         ReopenSearches reopen = _store.Load<ReopenSearches>().Value;
-        IReadOnlyList<ReopenEntry> entries = reopen.ToOpen(Config.ReopenLastSearchesOnStart, Config.ShowLastResultOnStart);
+        IReadOnlyList<ReopenEntry> entries = reopen.ToOpen(all, activeOnly);
         ResultForm? toActivate = null;
         ResultForm? last = null;
         foreach (ReopenEntry entry in entries)

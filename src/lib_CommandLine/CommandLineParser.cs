@@ -112,6 +112,20 @@ public static class CommandLineParser
         return new CommandLineResult<T>(items, calls, files, help, errors);
     }
 
+    /// <summary>Option names of the items class <typeparamref name="T"/>, in declaration order.</summary>
+    public static IReadOnlyList<string> OptionNames<T>() => [.. OptionItems(typeof(T)).Select(option => option.Name)];
+
+    /// <summary>Command names of the items class <typeparamref name="T"/>, in declaration order.</summary>
+    public static IReadOnlyList<string> CommandNames<T>() => [.. CommandItems(typeof(T)).Select(command => command.Name)];
+
+    /// <summary>
+    /// True when the option <paramref name="optionName"/> of <paramref name="items"/> was given, i.e. its value is not null
+    /// (use nullable option properties). False for an unknown name.
+    /// </summary>
+    public static bool IsGiven<T>(T items, string optionName) =>
+        OptionItems(typeof(T)).FirstOrDefault(option => string.Equals(option.Name, optionName, StringComparison.OrdinalIgnoreCase))
+            is OptionItem option && option.Property.GetValue(items) is not null;
+
     /// <summary>An option of an items class: its name, property and help texts.</summary>
     internal sealed record OptionItem(string Name, PropertyInfo Property, OptionAttribute Attribute)
     {
@@ -182,6 +196,13 @@ public static class CommandLineParser
             problem = ok ? null : $"'{value}' is not a whole number.";
             return ok;
         }
+        if (type == typeof(DateTime))
+        {
+            bool ok = DateTime.TryParseExact(value, DateFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime date);
+            converted = date;
+            problem = ok ? null : $"'{value}' is not a date like 2026-11-27 or 2026-11-27T14:30.";
+            return ok;
+        }
         if (type.IsEnum)
         {
             bool ok = Enum.TryParse(type, value, ignoreCase: true, out object? item) && !int.TryParse(value, out _);
@@ -192,6 +213,12 @@ public static class CommandLineParser
         problem = $"type {type.Name} is not supported.";
         return false;
     }
+
+    /// <summary>Accepted date formats (local time): "2026-11-27", "2026-11-27T14:30", "2026-11-27 14:30" (with seconds too).</summary>
+    public static IReadOnlyList<string> DateFormatList { get; } =
+        ["yyyy-MM-dd", "yyyy-MM-ddTHH:mm", "yyyy-MM-ddTHH:mm:ss", "yyyy-MM-dd HH:mm", "yyyy-MM-dd HH:mm:ss"];
+
+    private static readonly string[] DateFormats = [.. DateFormatList];
 
     /// <summary>true/false, yes/no, on/off, 1/0 (case ignored); null for anything else.</summary>
     public static bool? ParseBool(string value) => value.Trim().ToLowerInvariant() switch
@@ -211,6 +238,7 @@ public static class CommandLineParser
         Type type = option.ValueType;
         return type == typeof(bool) ? "true|false"
             : type == typeof(int) ? "number"
+            : type == typeof(DateTime) ? "yyyy-mm-dd"
             : type.IsEnum ? string.Join("|", Enum.GetNames(type))
             : "text";
     }
