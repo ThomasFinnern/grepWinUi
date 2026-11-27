@@ -50,9 +50,11 @@ src/GrepWinUi.Core/          class library (net10.0, no UI): search, query model
 src/GrepWinUi.App/           WinForms (net10.0-windows): MDI window, forms, WebView2
 src/lib_SaveAndLoad/         library (net10.0, namespace SaveAndLoad): save/load objects as JSON
 src/lib_RecentList/          library (net10.0, namespace RecentLists): RecentList<TItem>, uses lib_SaveAndLoad
+src/lib_CommandLine/         library (net10.0, namespace CommandLine): command line parsing
 tests/GrepWinUi.Core.Tests/  xUnit tests for Core
 tests/lib_SaveAndLoad.Tests/ xUnit tests for lib_SaveAndLoad (temp folders only)
 tests/lib_RecentList.Tests/  xUnit tests for lib_RecentList
+tests/lib_CommandLine.Tests/ xUnit tests for lib_CommandLine
 ```
 - All logic lives in Core so it can be tested; App only wires up forms.
 - Tests: **xUnit**.
@@ -76,7 +78,10 @@ tests/lib_RecentList.Tests/  xUnit tests for lib_RecentList
     `MaxCount` default 15, set in the derived constructor, changeable at runtime (shrinking trims),
     not stored in the file. Derived classes add `IStorable` + `FileName`.
   - **`lib_CommandLine`:** same approach. A `lib_` library does the parsing; the program only
-    defines its command line items.
+    defines its command line items. Design (done): an items class with `[Option]` properties (nullable =
+    not given) and `[Command]` attributes; `CommandLineParser.Parse<T>(args)` → options, commands in order,
+    files (all other words), help, errors; never throws. Syntax as in the old program (`/Name=value`, `-Name`,
+    bare command words) plus `--` to end options. Help text, splitter and command file reader included.
 - Program-specific definition classes (only content items, no UI) live in Core under `AppData/`:
   - `AppData/Config/`: user settings (`AppConfig` → `Config.json`, with `ResultViewOptions`).
     Standard data file: `src/GrepWinUi.App/Defaults/Config.json` (copied to `<exe>\Defaults\`);
@@ -170,7 +175,7 @@ See file doc\netGrepWin\netGrepWin.code.md and the other files in folder doc\net
 
 
 ## Roadmap
-One step = one session. Steps 1–33 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b) are done.
+One step = one session. Steps 1–34 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b) are done.
 1. [x] Choose language/toolchain: C# WinForms on .NET 10, VS Code (see Technology)
 2. [x] Install .NET SDK (11.0.100 installed)
 3. [x] Install VS Code "C#" extension
@@ -272,7 +277,7 @@ Second iteration: deepen step by step (each step removes the strike-through of t
 33. [x] Settings: two pages "File list CSS" and "Matching lines CSS", each with a text editor
        control (fixed font) for its CSS file; Save writes the user copy, "Reset to standard"
        reloads the Defaults file
-34. [ ] `lib_CommandLine` library for command line parsing (program only defines its items)
+34. [x] `lib_CommandLine` library for command line parsing (program only defines its items)
 35. [ ] Command line
 36. [ ] Options menu: "Command line search parameters"
 37. [ ] Single file view (double click on a file in the file list): discuss first. Old program: read-only
@@ -286,4 +291,4 @@ fixed-width/delimited field search, import of old `*.Res` files, group configs.
 
 
 ## Current step
-Step 34: `lib_CommandLine` library for command line parsing (program only defines its items).
+Step 35: Command line (program items with `lib_CommandLine`).

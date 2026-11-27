@@ -17,6 +17,7 @@ How grepWinUi is built and why. Kept up to date with each step.
 | `src/GrepWinUi.Core` | library, `net10.0` | All logic and data models (testable, no UI) |
 | `src/lib_SaveAndLoad` | library, namespace `SaveAndLoad` | Save/load class objects as JSON |
 | `src/lib_RecentList` | library, namespace `RecentLists` | Recent-first lists |
+| `src/lib_CommandLine` | library, namespace `CommandLine` | Command line parsing (step 34; used from step 35) |
 | `tests/*.Tests` | xUnit | One test project per library / Core |
 
 References: App → Core → lib_RecentList → lib_SaveAndLoad.
@@ -58,6 +59,21 @@ No admin rights needed: nothing is written next to the exe.
   - `Load<T>()`: user file → defaults file → `new T()`. Never throws; a problem text is in `LoadResult.Problem`.
   - `Save<T>()`: writes a temp file, then replaces the real one. Throws `IOException`.
 - No UI: the App decides what to show.
+
+### lib_CommandLine (step 34)
+- The program only defines its items: a class with `[Option("help")]` properties (name = property name or
+  `Name`; types string, bool, int, enum, best nullable = "not given"; `ValueName` for the help) and
+  `[Command("Name", "help", ValueName = …)]` attributes on the class.
+- `CommandLineParser.Parse<T>(args)` → `CommandLineResult<T>(Options, Commands, Files, HelpRequested, Errors)`,
+  never throws. Syntax: `/Name`, `-Name`, `--Name`, `=value` (outer quotes removed), names ignore case; bool
+  without value = true, else true/false, yes/no, on/off, 1/0; a bare word that is a declared command →
+  `CommandCall(Name, Value)` in order (value required exactly when `ValueName` is set); any other word → file;
+  `--` alone → all following words are files; `/?`, `/h`, `/help` → `HelpRequested`. Unknown options and bad
+  values → `Errors` (the other words are still parsed).
+- `CommandLineHelp.Text<T>()`: help options, options (`/Name=value`, bool `/Name[=true|false]`), commands, note
+  on files and `--`, in two aligned columns.
+- `CommandLineSplitter.Split(line)`: Windows quoting rules (for command files); `CommandFile.Lines(text)`:
+  words per line, empty and `//` lines skipped. Running commands / command files: the program (step 35).
 
 ### lib_RecentList
 - `RecentList<TItem> : StoredList<TItem>`; derived classes add `IStorable` + `FileName`.
