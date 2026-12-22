@@ -208,9 +208,9 @@ Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUico
 42. [ ] Time and size of file 
 43. [ ] No icon on left of File menu
 44. [ ] Right click in filename top: offer copy filename, path, complete path
-45. [ ] Search string select  button "[...}": ? what did i have in the old Project ?
-46. [ ] File names select button "[...}": a form with list of folder inputs where each can be 
-47. [ ] Skip folders select button "[...}": a form with list of folder inputs where each can be  
+45. [ ] Search string select button "[...]": ? what did i have in the old Project ?
+46. [ ] File names select button "[...]": a form with the list of last file names inputs, check old solution
+47. [ ] Skip folders select button "[...]": a form with list of folder inputs (min last 10 and one empty) where each has a button behind to used open folder, check old solution
 48. [ ] Add Installer
 49. [ ] Inside ZIP search 
 50. [ ] Printing results 
