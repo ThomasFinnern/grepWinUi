@@ -105,9 +105,11 @@ internal static class MainMenu
 
     private static ToolStripMenuItem CreateOptionsMenu(MainMenuActions actions) => Menu("&Options",
         Item("Settings", onClick: actions.OpenSettings),
+        Separator(),
         Item("Search string token", onClick: actions.EditSearchStringTokens),
         Item("File name token", onClick: actions.EditFileNameTokens),
         Item("Folder name token", onClick: actions.EditFolderNameTokens),
+        Separator(),
         Item("Command line search parameters", onClick: actions.ShowCommandLineParameters));
 
     private static ToolStripMenuItem CreateToolsMenu() => Menu("&Tools",
