@@ -470,7 +470,7 @@ problems are ignored.
 ### MainForm (MDI container)
 - `NewSearch()` (File → New search query, Ctrl+N): `OpenResultForm(lists.StartQuery(config))`. Ctrl+N in the file view:
   `FileViewForm.StartNewSearch` (menu item of the owner); in the search properties dialog: like Exit, then `NewSearch`
-  (`NewSearchRequested`).
+  (`NewSearchRequested`). Ctrl+W there: like Cancel.
 - `OpenResultForm(query)`: new `ResultForm` with the query and a copy of `config.ResultView`,
   then the search properties dialog over it.
 - `OpenSearchQuery()` (File → Open search query, Ctrl+O): query file → `OpenQuery(query)`.

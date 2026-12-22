@@ -74,7 +74,8 @@ redesign from start with the help of AI
   result, Ctrl+P print, Ctrl+W close search, Ctrl+Shift+W close all searches. They also work inside the result panes.
 - **Close search windows (File menu):** **Close search view** (Ctrl+W) closes the active search,
   **Close All searches** closes all of them, **Close All but this search** keeps the active one. A file view closes with
-  its search; Ctrl+W in the file view closes only the file view. A running search is stopped; while a replace runs, the program asks first (also
+  its search; Ctrl+W in the file view closes only the file view, in the search properties
+  dialog only the dialog (like Cancel). A running search is stopped; while a replace runs, the program asks first (also
   on exit), because stopping it leaves some files changed and others not.
 - **File → Open search query (Ctrl+O):** opens a saved search query file in a new result window,
   together with its search properties dialog.
