@@ -180,7 +180,7 @@ See file doc\netGrepWin\netGrepWin.code.md and the other files in folder doc\net
 
 
 ## Roadmap
-One step = one session. Steps 1–47 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b, 40b, 47b) are done.
+One step = one session. Steps 1–47 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b, 40b, 47b, 47c) are done.
 Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUicode.md`, section 8.
 31. [x] Search in found files ("Only in files of current result", Search → Search in Files),
        "search again" key (Search → Restart search)
@@ -218,7 +218,7 @@ Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUico
        ones up to 10 rows, one empty row), each with a folder dialog button; drag & drop, missing folders red
 47b. [x] Skip folders select button "[...]": same window as for the file names (`LinesForm`), one name per line, common
        names to add (`.git`, `.vs`, `.svn`, `bin`, `obj`, `node_modules`, `packages`); old project: hidden, no function
-47c. [ ] Skip by extension select button "[...]": same window, common endings to add (`*.exe`, `*.dll`, `*.zip`, …)
+47c. [x] Skip by extension select button "[...]": same window, common endings to add (`*.exe`, `*.dll`, `*.zip`, …)
 48. [ ] Add Installer
 49. [ ] Inside ZIP search 
 50. [ ] Printing results 
@@ -249,4 +249,4 @@ differ from the standard values; each option table line then gets both direction
 
 
 ## Current step
-Step 47c (skip by extension select button "[...]")
+Step 48 (add installer)

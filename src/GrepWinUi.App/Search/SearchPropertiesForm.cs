@@ -403,7 +403,7 @@ internal sealed class SearchPropertiesForm : Form
     }
 
     /// <summary>Section caption with "[+]" toggle, combo box with "..." button, options shown while "[+]" is checked.</summary>
-    private FlowLayoutPanel Section(Label caption, ComboBox combo, Control options, bool expanded = false, Action? onList = null)
+    private FlowLayoutPanel Section(Label caption, ComboBox combo, Control options, bool expanded, Action onList)
     {
         CheckBox more = Check("[+]", expanded);
         options.Visible = expanded;
@@ -432,6 +432,11 @@ internal sealed class SearchPropertiesForm : Form
     /// <summary>"..." of "Skip folders": one folder name per line, common names to add.</summary>
     private void EditSkippedFolders() => EditLines(
         LinesFormContent.SkippedFolders, SkippedFolderLines.Split(_skipFolderNames.Text), SkippedFolderLines.CommonNames, _skipFolderNames);
+
+    /// <summary>"..." of "Skip by extension": one extension per line, common ones to add.</summary>
+    private void EditSkippedExtensions() => EditLines(
+        LinesFormContent.SkippedExtensions, SkippedExtensionLines.Split(_skipExtensions.Text),
+        SkippedExtensionLines.CommonExtensions, _skipExtensions);
 
     /// <summary>"..." of the folder name: one folder per row, with the last used ones.</summary>
     private void EditFolders()
@@ -475,7 +480,7 @@ internal sealed class SearchPropertiesForm : Form
     /// <summary>File type options in three columns; the skip list line below spans all of them.</summary>
     private Control FileTypeOptions() => Column(
         Columns(Column(_regexFileNames, _searchInZip), Column(_skipBinaryFiles, _onlyBinaryFiles), Column(_skipByExtension)),
-        DependentRow(_skipByExtension, _skipExtensions, ListButton()));
+        DependentRow(_skipByExtension, _skipExtensions, ListButton(EditSkippedExtensions)));
 
     /// <summary>Folder options; the RegEx kind line sits right below "RegEx folder names" over both columns.</summary>
     private Control FolderOptions()

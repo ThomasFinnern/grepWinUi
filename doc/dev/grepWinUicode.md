@@ -256,7 +256,9 @@ No admin rights needed: nothing is written next to the exe.
   `SearchStringLines`); ".cs" → "*.cs"; a line of words that all start with "*" or "." = several patterns, else blanks
   belong to the name and become "?".
 - `SkippedFolderLines` (step 47b, `...` of Skip folders): one name per line, `CommonNames` to add, last name of a path,
-  blank → "?", no regex (`LinesFormContent.HasRegex` false). All three implement `ILineList` (`Lines`, `AreRegex`, `Combine`, `Problem`).
+  blank → "?", no regex (`LinesFormContent.HasRegex` false).
+- `SkippedExtensionLines` (step 47c, `...` of Skip by extension): one per line, all written as `*.exe`
+  (`FileFilter.ExtensionPatterns`), `CommonExtensions` to add, no regex. All of them implement `ILineList` (`Lines`, `AreRegex`, `Combine`, `Problem`).
 - `LineMatcher` (step 21): abstract, `Find(line)` = all hits left to right, not overlapping.
   `Create(query)` picks one of two kinds (decided in step 21: regex only when asked for):
   - `PlainText(text, matchCase, wholeWords)`: `IndexOf` with `Ordinal` / `OrdinalIgnoreCase`; whole
@@ -624,7 +626,7 @@ program, Search string token, File name token, Folder name token. Works on `AppC
   `StartSearchRequested` and the main window then starts the search. `...` of the search string and
   the file names open `LinesForm` (steps 45, 46; texts and functions per input: `LinesFormContent`), the one of the
   folder name `FolderListForm` (step 47: tick, path, folder dialog per row, drag & drop; always one empty row), the one of
-  Skip folders `LinesForm` again (step 47b); the other `...` buttons have no function yet (`*...`, `ListButton(onClick)`).
+  Skip folders and Skip by extension `LinesForm` again (steps 47b, 47c).
 - Parameters still without effect (`NoEffect`): "Fixed-width field" (Start column, Width), "Delimited field"
   (Separator, Field no.) and "Search inside ZIP archives"; all others work.
 - **`NoEffect(...)`**: parameter names without effect are struck through; remove it in the step

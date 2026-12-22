@@ -33,11 +33,11 @@ internal static class SearchFormControls
     public static ComboBox TextCombo(int width = 480) =>
         new() { Width = width, DropDownStyle = ComboBoxStyle.DropDown };
 
-    /// <summary>"..." button next to a combo box; "*..." while it has no function (<paramref name="onClick"/> is null).</summary>
-    public static Button ListButton(Action? onClick = null)
+    /// <summary>"..." button next to a combo box; opens the window to edit its entries.</summary>
+    public static Button ListButton(Action onClick)
     {
-        Button button = new() { Text = onClick is null ? "*..." : "...", Width = 32, Height = 23 };
-        button.Click += (_, _) => onClick?.Invoke();
+        Button button = new() { Text = "...", Width = 32, Height = 23 };
+        button.Click += (_, _) => onClick();
         return button;
     }
 

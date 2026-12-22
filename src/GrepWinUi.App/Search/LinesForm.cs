@@ -5,7 +5,7 @@ namespace GrepWinUi.App.Search;
 /// <summary>
 /// Window of the "..." buttons in the search dialog: one entry per line on the left, the saved entries of the
 /// dropdown on the right (double click or "Add" puts one on a new line). OK combines the lines into one input text
-/// (<see cref="ILineList"/>: search strings, file names, skipped folders).
+/// (<see cref="ILineList"/>: search strings, file names, skipped folders, skipped extensions).
 /// </summary>
 internal sealed class LinesForm : Form
 {
@@ -138,4 +138,9 @@ internal sealed record LinesFormContent(
     public static LinesFormContent SkippedFolders { get; } = new(
         "Skip folders", "One folder name per line, e.g. bin or obj*", "Common names",
         (lines, _) => new SkippedFolderLines(lines), (entry, _) => [entry], StringComparer.OrdinalIgnoreCase, HasRegex: false);
+
+    /// <summary>Skip by extension: one extension per line, common ones to add.</summary>
+    public static LinesFormContent SkippedExtensions { get; } = new(
+        "Skip by extension", "One extension per line, e.g. *.exe", "Common extensions",
+        (lines, _) => new SkippedExtensionLines(lines), (entry, _) => [entry], StringComparer.OrdinalIgnoreCase, HasRegex: false);
 }
