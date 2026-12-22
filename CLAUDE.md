@@ -140,7 +140,7 @@ Fields from left to right:
 - Add or update a test for each new behavior.
 
 ## planning:
-My ideas but roadmap may be different and better 
+My ideas follow but roadmap may be different and better 
 1. First you need to scan for a function overview of the old project save it  
 1. Then general planning with update of this document, this section and roadmap
 1. Second we want to check which code language it suits best and how i can compile 
@@ -181,97 +181,7 @@ See file doc\netGrepWin\netGrepWin.code.md and the other files in folder doc\net
 
 ## Roadmap
 One step = one session. Steps 1–36 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b) are done.
-1. [x] Choose language/toolchain: C# WinForms on .NET 10, VS Code (see Technology)
-2. [x] Install .NET SDK (11.0.100 installed)
-3. [x] Install VS Code "C#" extension
-4. [x] Planning the reimplementation (see Architecture)
-5. [x] Skeleton: solution, Core/App/Tests projects, empty window that starts, `.gitignore`;
-       add build/run/test commands to this file
-6. [x] Main MDI window: all menus from the screenshots, status bar layout with all fields
-       from "UI spec: status bar" (placeholder texts), No "Ctrl Shift F6" toolbar; no functions
-7. [x] `lib_SaveAndLoad` library for reading/writing class objects (classes only define their content items)
-8. [x] Config: settings model using `lib_SaveAndLoad`, JSON in `%AppData%\GrepWinUi\`, standard data file
-       in `Defaults`, read when no user file exists
-9. [x] Create code for first config menu item now named settings instead
-10. [x] Recent-first list (`lib_RecentList`): newest on top, duplicates move to top, size limit, saved to disk (tested)
-11. [x] Search result child form (MDI child): layout of header line with view options and the two
-       result panes (file list, matching lines) with dummy content; File → New opens one; no search yet
-12. [x] Result form: header line with view options, two WebView2 panes; HTML/CSS built in Core: basics
-13a. [x] Search properties form, layout only: all inputs from `searchForm.png` and the old
-       `frmSearchProperties`; opened with Search → Search (Ctrl+F) as a modal dialog over the active
-       result form (without one, a new result form is created first); File → New and program start
-       without a result form: new empty result form with the dialog open; empty dropdowns, no data, no search
-13b. [x] Search query model: a `SearchQuery` class in Core with exactly the fields of the form;
-       recent-first lists (search strings, file specs, folders, past queries); tests
-14. [x] Connect form and model: the form is filled with the active result form's search data
-       and writes the changes back to it; dropdowns filled from the lists; no search.
-       Line counts: the dialog's show/keep values and the header line's pre/post lines edit the same
-       `ViewOptions` of the result form (copied from the settings when the form is created).
-15. [x] File menu "Save search query" (Alt+S): write the active result form's query to a file
-       (own JSON format). "Open search query" (Ctrl+O): load a query file; opening starts a new
-       result (search) form with that query and its search properties dialog.
-       New File menu item "Load search query" (below "Open search query"): load a query file and
-       replace the query of the active result form (without one, a new result form is created);
-       it opens the search properties dialog too. Files: `*.json` with a header; Save is greyed out
-       without an active result form.
-       File dialogs start in the folder of the last saved / opened / loaded file
-       (`LastUsedFiles.LastUsedFile`, kept between starts; at the beginning `%AppData%\GrepWinUi`),
-       the search results will use the same folder.
-       Also: Tab order in the search form (search string → file names → folder name first);
-       menu shortcuts (Ctrl+F, …) work inside the WebView2 panes.
-16. [x] Options menu "Search string token" (was "Search string lists"): token list as in the old
-       program = used items (newest first) + fixed items (never moved by a new / known entry);
-       dropdown order from 4 parameters (pre fixed count, first fixed count, max count, max fixed count;
-       start values 7 / 3 / 30 / 15) in a separate Settings page "Search string token"; edit dialog
-       (ticked = fixed, always in dropdown order, Add, Delete, Move up/down, the 4 parameters bottom
-       right shared with Settings, Exit, Cancel). Generic parts: `PinnedRecentList`, `TokenListPage`,
-       `TokenListForm`.
-16b. [x] Options menu "File name token" (was "Search files spec. list"): same as 16 for the file
-       names list, own Settings page. Token dialog reworked for both lists: two lists
-       "Standard entries" (used) on top and "Pre entries" (fixed) below, buttons "To pre ↓" /
-       "To standard ↑" (new additions go to the top), no checkboxes
-16c. [x] Options menu "Folder name token" (was "Search folder list"): same as 16 for the folder
-       names list, own Settings page (start values 7 / 3 / 40 / 15)
-First iteration: plain search with visible results.
-17. [x] Basic search engine (Core): one folder (incl. subfolders), file names as space separated
-       wildcards (`*.cs *.md`), plain text line search ignoring case; result model (files with their
-       matching lines and line numbers); async, cancellable, progress (files done); tests with temp folders.
-       Also: "Start search" searches and both panes show the result as plain lists (`ResultListHtml`)
-18. [x] Result layout basics + cancel: HTML of both panes built in Core from the result
-       (header, file list, matching lines with highlighted hits, CSS classes like in the old program).
-       CSS in outside files, one per pane: `FileList.css`, `MatchingLines.css`; standard files in
-       `Defaults\`, user copies in `%AppData%\GrepWinUi\` (user file → defaults file → built-in);
-       Core puts the CSS text into the HTML as `<style>`.
-       Search → Cancel Search stops a running search ("Start search" already searches since step 17).
-       Done: `ResultCss`, `ResultPageHtml` (replaces `ResultListHtml`); file list without Size / Date yet
-
-Second iteration: deepen step by step (each step removes the strike-through of the parameters it makes work).
-19. [x] Status bar Title, Info, Folder (last folder name), Files (read / all), Time (counting while
-       a search runs); Working as marquee animation while a search runs
-20. [x] Status bar Working in %: "Count files first (progress in %)" counts the files before searching
-21. [x] Search string options: Match case, Whole words only, Regular expression
-22. [x] Lines before / after a match: keep (prepared) and show; header pre/post lines change the
-       view without searching again
-23. [x] File and folder filters: Include subfolders, File names as RegEx, Skip by extension,
-       Skip folders, Folder names as RegEx (path and file name / path name), Base name as RegEx,
-       several folders in "Folder name"
-24. [x] Result modes: First match per file only, List files without match, Non matching lines,
-       Match whole line, File names only (no lines)
-25. [x] Binary files and encodings: Skip binary files, Only binary files, text encoding detection
-       (UTF-8 / UTF-16 / ANSI)
-26. [x] Filter by file date: Modified within last, Modified between
-27. [x] Result view options: Title, Line numbers, Fixed font, File names, File contents, Whole line,
-       Double blanks; styling like in the old program
-28. [x] Result clicks: click on a file jumps to its lines and marks its row (double click: step 37)
-29. [x] Recent result files list (File → Last used search files); "same search already open →
-       reload that window" as in the old program. (File → Save / Open search result with
-       `*.result.json` was done in between after step 17.)
-29b. [x] File → Last used search queries: submenu filled from the past queries list (`SearchQueryList`);
-       a click opens the query with its search properties dialog (same search open: that form)
-30. [x] Reopen the last forms on start; the dialog then opens for the last active result form
-       if "Open search form" is set in Settings (On start of program)
-30b. [x] Repeat last search on start (Settings "Repeat last search"): the reopened active form searches
-       again instead of opening the dialog; without one, a new form with the newest past query searches
+Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUicode.md`, section 8.
 31. [x] Search in found files ("Only in files of current result", Search → Search in Files),
        "search again" key (Search → Restart search)
 32. [x] Replace, Core part: query fields, `Replacer` (stored hits as in the old program, checks that the
@@ -285,17 +195,31 @@ Second iteration: deepen step by step (each step removes the strike-through of t
 34. [x] `lib_CommandLine` library for command line parsing (program only defines its items)
 35. [x] Command line
 36. [x] Options menu: "Command line search parameters" (list of all options with parameter and all commands)
-37. [ ] Single file view (double click on a file in the file list): discuss first. Old program: read-only
-       "File content view" (whole file, hits marked, previous/next hit and file; Edit/Open without code).
+37. [ ] Discuss int input from commandline for keep variable: how does the conversion from string to
+       integer happen, for example: KeepLinesAfter
+38. [ ] Double blanks: Name it Whitespace and select at start
+39. [ ] Background color for both WebView2 like in old app
+40. [ ] Single file view (double click on a file in the file list should open an edit view): discuss first.
+       Old program: read-only "File content view" (whole file, hits marked, previous/next hit and file; Edit/Open without code).
        Options: A read-only viewer in WebView2, B own editor (RichTextBox), C1 Monaco editor in WebView2,
        C2 Scintilla.NET, D external editor (Settings command line with file and line), E = A + D
+41. [ ] Separator line after Menu - "Settings" and before "Command line search parameter"
+42. [ ] Time and size of file 
+43. [ ] No icon on left of File menu
+44. [ ] Right click in filename top: offer copy filename, path, complete path
+45. [ ] Add Installer
+46. [ ] Inside ZIP search 
+47. [ ] Printing results 
+48. [ ] fixed-width/delimited field search
+49. [ ] . 
+50. [ ] . 
+51. [ ] . 
+52. [ ] .
 
-
-Ideas for later (not planned): ZIP search, printing, Explorer right-click entry,
-fixed-width/delimited field search, import of old `*.Res` files, group configs,
+Ideas for later (not planned): Explorer right-click entry,
 command line of the active search (window with "grepWinUi.exe /SearchString=… … Search" to copy; only options that
 differ from the standard values; each option table line then gets both directions, field ↔ option).
 
 
 ## Current step
-Step 37: Single file view (double click on a file in the file list): discuss the approach first (A–E).
+Step 37 (discussion: int input from the command line)

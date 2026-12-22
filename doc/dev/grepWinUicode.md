@@ -586,8 +586,8 @@ program, Search string token, File name token, Folder name token. Works on `AppC
   different sections, so normal `TabIndex` values can't give this order.
 - Cancel (Esc) discards; Exit and Start search (Enter) keep the values; Start search also sets
   `StartSearchRequested` and the main window then starts the search. `...` has no function yet.
-- Working parameters (no strike-through): the three section titles (search string, file names,
-  folder name) and "Include subfolders"; all others are still `NoEffect`.
+- Parameters still without effect (`NoEffect`): "Fixed-width field" (Start column, Width), "Delimited field"
+  (Separator, Field no.) and "Search inside ZIP archives"; all others work.
 - **`NoEffect(...)`**: parameter names without effect are struck through; remove it in the step
   that makes the parameter work.
 
@@ -596,19 +596,20 @@ program, Search string token, File name token, Folder name token. Works on `AppC
 - **Search form opening** (old program: the dialog always belongs to a result form):
   - Search → Search: active result form, else a new one.
   - File → New and program start without a result form: new empty result form with the dialog.
-  - Planned: when the last forms are reopened on start, the dialog opens for the last active
-    result form if Settings "Open search form" is set.
+  - Last forms reopened on start (step 30): the dialog opens for the last active result form if
+    Settings "Open search form" is set.
   - Search in Files (step 31) = Search with "Only in files of current result" ticked.
 - **Dialog buttons** (as in the old program): Exit writes back and puts search string, file names
   and folder on top of their lists; Start search (Enter) does the same and also adds the whole query
-  to the past queries (later: starts the search); Cancel (Esc) discards. Lists are saved after each OK.
+  to the past queries and starts the search; Cancel (Esc) discards. Lists are saved after each OK.
 - **New result form** starts with a copy of the newest past query (old program: last used query),
   else the defaults.
 - **Skip binary files / Only binary files** stay independent checkboxes (decided in step 14).
 - **Query files** (step 15): own JSON format with a header, extension `.json`. Open → new result form,
   Load → replaces the active form's query; both open the search properties dialog. Save is greyed
   out without an active result form (old program: did nothing). Opening a query file does not
-  add it to the past queries; the last used files list (File → Last used search files) comes later.
+  add it to the past queries; the file goes on top of the last used files list
+  (File → Last used search files, step 29).
 - **Line counts** are not part of `SearchQuery`. They live in the result form's `ViewOptions`
   (copied from the settings when the form is created). The dialog's show/keep values and the
   header line's pre/post lines edit the same values. Shown lines can't exceed kept lines (as in the old program).
@@ -636,6 +637,7 @@ program, Search string token, File name token, Folder name token. Works on `AppC
   and unreadable files are noted and skipped (old: exception / message box); empty search string →
   no search (old: matched every line); encoding per file (step 25; old: ANSI code page for all files,
   BOM only); binary files detected (old: read like text).
+- **Main window toolbar** (step 6): the old program's "Ctrl Shift F6" toolbar is left out on purpose.
 - **Status bar** (step 19): one status bar in the main window showing the active result form's status
   (old: one per result form). Folder = last name of the folder being read (old: folder count);
   Files = read / all, "?" for all until files are counted first (step 20); Time = `hh:mm:ss`
@@ -649,8 +651,42 @@ Taken from `netGrepWin.code.md`; details per step in the roadmap.
 - **MDI commands and keys** act on the active result form.
 - **Lists** are saved on each change.
 - **Result form:**
-  - File list: click on a file shows its lines in the lower pane and marks it as active;
-    double click opens a single file view (later step, approach to be chosen); Size and Date columns.
+  - File list: double click opens a single file view (approach to be chosen); Size and Date columns.
   - Matching lines: styling details compared with the old program are open (font size 9pt vs. 8pt).
 - **Old drawbacks to avoid:** UI freezes while searching (→ async), results lost after a popup
   question, admin rights for config (→ `%AppData%`).
+
+## 8. Finished roadmap steps 1–30b
+
+"Step n" in the docs and code comments means these numbers. The steps were removed from the roadmap in
+CLAUDE.md; later steps are still listed there.
+
+| Step | Topic |
+|---|---|
+| 1–4 | Toolchain (C# WinForms, .NET 10, VS Code), SDK, VS Code extension, planning |
+| 5 | Skeleton: solution, projects, empty window |
+| 6 | Main MDI window: menus and status bar layout |
+| 7 | `lib_SaveAndLoad` |
+| 8 | Config model and standard data file |
+| 9 | Settings dialog |
+| 10 | `lib_RecentList` |
+| 11 | Result form layout |
+| 12 | Result form with two WebView2 panes |
+| 13a / 13b | Search properties form (layout) / `SearchQuery` model and lists |
+| 14 | Search form connected with the model |
+| 15 | Save / open / load search query files |
+| 16 / 16b / 16c | Token lists: search string / file name / folder name |
+| 17 | Basic search engine; afterwards also save / open search result |
+| 18 | Result HTML and CSS files, Cancel Search |
+| 19 | Status bar fields while searching |
+| 20 | Count files first (progress in %) |
+| 21 | Match case, Whole words only, Regular expression |
+| 22 | Lines before / after a match |
+| 23 | File and folder filters |
+| 24 | Result modes |
+| 25 | Binary files and encodings |
+| 26 | Filter by file date |
+| 27 | Result view options |
+| 28 | Click on a file in the file list |
+| 29 / 29b | Last used search files, same search already open / Last used search queries |
+| 30 / 30b | Reopen the last forms on start / Repeat last search on start |
