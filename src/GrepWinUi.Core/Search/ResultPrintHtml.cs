@@ -30,6 +30,7 @@ public static class ResultPrintHtml
         .FixedFont .Line { font-family: Consolas, monospace; }
         .LineNumber { font-weight: bold; }
         .Token { font-weight: bold; text-decoration: underline; }
+        .NotSearched { color: #909090; }
         .ContextLine { color: #505050; }
         .Gap { height: 0.8em; }
         """;

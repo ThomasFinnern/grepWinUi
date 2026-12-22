@@ -9,6 +9,7 @@ namespace GrepWinUi.Core.Search;
 /// case is ignored), "Whole words only" (no letter, digit or '_' directly before or after a hit) and
 /// "Match whole line" (the search string covers the whole line except leading / trailing blanks; the hit
 /// is the line without them; whole words is then not needed).
+/// With "Only in columns" / "Only in fields" each chosen part is searched like a line of its own.
 /// </summary>
 public abstract class LineMatcher
 {
@@ -16,10 +17,14 @@ public abstract class LineMatcher
     public static readonly TimeSpan RegexTimeout = TimeSpan.FromSeconds(2);
 
     /// <summary>Matcher for the search string options of <paramref name="query"/>.</summary>
-    /// <exception cref="ArgumentException">The search string is empty or not a valid regular expression.</exception>
-    public static LineMatcher Create(SearchQuery query) => query.RegularExpression
-        ? RegularExpression(query.SearchString, query.MatchCase, query.WholeWordsOnly, query.MatchWholeLine)
-        : PlainText(query.SearchString, query.MatchCase, query.WholeWordsOnly, query.MatchWholeLine);
+    /// <exception cref="ArgumentException">The search string is empty or not a valid regular expression, or the columns / fields are not valid.</exception>
+    public static LineMatcher Create(SearchQuery query)
+    {
+        LineMatcher matcher = query.RegularExpression
+            ? RegularExpression(query.SearchString, query.MatchCase, query.WholeWordsOnly, query.MatchWholeLine)
+            : PlainText(query.SearchString, query.MatchCase, query.WholeWordsOnly, query.MatchWholeLine);
+        return LineParts.Create(query) is LineParts parts ? new PartsMatcher(matcher, parts) : matcher;
+    }
 
     /// <summary>Plain text search: special characters like '.' or '*' are normal characters.</summary>
     /// <exception cref="ArgumentException">The text is empty.</exception>
@@ -68,6 +73,14 @@ public abstract class LineMatcher
 
     /// <summary>Characters that make up words (like <c>\w</c> in regular expressions).</summary>
     public static bool IsWordChar(char c) => char.IsLetterOrDigit(c) || c == '_';
+
+    /// <summary>Searches each part as a line of its own; the hits get their position in the whole line.</summary>
+    private sealed class PartsMatcher(LineMatcher matcher, LineParts parts) : LineMatcher
+    {
+        public override IReadOnlyList<Hit> Find(string line) =>
+            [.. parts.Of(line).SelectMany(part => matcher.Find(line.Substring(part.Start, part.Length))
+                .Select(hit => new Hit(part.Start + hit.Start, hit.Length)))];
+    }
 
     private sealed class PlainTextMatcher(string text, bool matchCase, bool wholeWords) : LineMatcher
     {

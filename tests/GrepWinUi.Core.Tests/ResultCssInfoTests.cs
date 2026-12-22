@@ -53,6 +53,7 @@ public sealed class ResultCssInfoTests
     public void Info_DescribesExactlyTheClassesOfTheMatchingLinesPage()
     {
         SearchResult result = Result();
+        result = result with { Query = new SearchQuery { SearchString = "foo", OnlyInColumns = true, Columns = "1-3" } };
         ResultViewOptions view = new() { ShowLinesBefore = 1, ShowLinesAfter = 1, FixedFont = true };
         HashSet<string> used = [.. ClassesIn(ResultPageHtml.MatchingLines(result, view, "", "white")),
             .. ClassesIn(ResultPageHtml.MatchingLines(result with { Files = [] }, view, "", "white"))];
@@ -64,8 +65,9 @@ public sealed class ResultCssInfoTests
     [Fact]
     public void Info_DescribesExactlyTheClassesOfTheFileViewPage()
     {
-        FileContent content = new("a.cs", [new LineMatch(1, "foo", [new Hit(0, 3)])], "A problem");
-        HashSet<string> used = [.. ClassesIn(FileViewHtml.Page(content, "", "white")), "Current"];
+        FileContent content = new("a.cs", [new LineMatch(1, "foo bar", [new Hit(0, 3)])], "A problem");
+        LineParts? parts = LineParts.Create(new SearchQuery { OnlyInColumns = true, Columns = "1-3" });
+        HashSet<string> used = [.. ClassesIn(FileViewHtml.Page(content, "", "white", parts: parts)), "Current"];
         HashSet<string> described = [.. ResultCssInfo.FileView.SelectMany(info => ClassesIn(info.Selector))];
 
         Assert.Equal(used.Order(), described.Order());
@@ -91,7 +93,7 @@ public sealed class ResultCssInfoTests
 
     private static SearchResult Result() => new(
         new SearchQuery { SearchString = "foo" },
-        [new FileResult(@"c:\a.cs", [new LineMatch(5, "foo", [new Hit(0, 3)]), new LineMatch(20, "foo", [new Hit(0, 3)])],
+        [new FileResult(@"c:\a.cs", [new LineMatch(5, "foo", [new Hit(0, 3)]), new LineMatch(20, "foo bar", [new Hit(0, 3)])],
             [new ContextLine(4, "before"), new ContextLine(21, "after")])],
         1, 1, 2, TimeSpan.Zero, false, ["A problem"]);
 }

@@ -57,6 +57,12 @@ body {
 .Token {
     color: green;
     font-weight: bold;
+    background-color: #FFF59D;
+}
+
+/* Text outside of the searched columns / fields */
+.NotSearched {
+    color: #909090;
 }
 
 /* A line before / after a matching line (header "Pre. lines" / "Post. lines") */

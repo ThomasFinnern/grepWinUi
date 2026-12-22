@@ -42,6 +42,10 @@ public static class SearchEngine
         {
             return new SearchResult(query, [], 0, 0, 0, time.Elapsed, Cancelled: false, ["Search string is empty."]);
         }
+        if (LineParts.Problem(query) is string partsProblem)
+        {
+            return new SearchResult(query, [], 0, 0, 0, time.Elapsed, Cancelled: false, [partsProblem]);
+        }
 
         LineMatcher matcher;
         try

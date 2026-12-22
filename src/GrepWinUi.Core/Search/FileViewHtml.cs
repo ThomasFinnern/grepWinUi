@@ -36,7 +36,8 @@ public static class FileViewHtml
     /// <param name="css">Style sheet text.</param>
     /// <param name="background">Background used when the CSS sets none.</param>
     /// <param name="currentHit">Index of the hit to show first.</param>
-    public static string Page(FileContent content, string css, string background, int currentHit = 0)
+    /// <param name="parts">Searched columns / fields: the rest of each line gets class <c>NotSearched</c>; null: whole lines.</param>
+    public static string Page(FileContent content, string css, string background, int currentHit = 0, LineParts? parts = null)
     {
         StringBuilder body = new();
         if (content.Problem is string problem)
@@ -46,7 +47,7 @@ public static class FileViewHtml
         foreach (LineMatch line in content.Lines)
         {
             body.Append("<div class=\"Line\"><span class=\"LineNumber\">").Append(ResultPageHtml.LineNumber(line.LineNumber)).Append(": </span>")
-                .Append(ResultPageHtml.MarkHits(line)).Append("</div>\n");
+                .Append(ResultPageHtml.MarkHits(line, ResultPageHtml.SearchedParts(line.Text, parts))).Append("</div>\n");
         }
         return ResultPageHtml.Page(css, background, body.ToString(), script: Script + "\n" + ShowHit(currentHit));
     }

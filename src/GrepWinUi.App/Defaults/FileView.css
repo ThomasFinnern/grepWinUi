@@ -28,9 +28,15 @@ body {
 .Token {
     color: green;
     font-weight: bold;
+    background-color: #FFF59D;
+}
+
+/* Text outside of the searched columns / fields */
+.NotSearched {
+    color: #909090;
 }
 
 /* The current hit (buttons < and >) */
 .Token.Current {
-    background-color: #FFE36E;
+    background-color: #FFB347;
 }

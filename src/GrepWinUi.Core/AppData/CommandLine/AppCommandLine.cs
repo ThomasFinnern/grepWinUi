@@ -6,8 +6,8 @@ namespace GrepWinUi.Core.AppData.CommandLine;
 /// <summary>
 /// Command line items of grepWinUi (parsed by lib_CommandLine). Search options carry the names of the
 /// <see cref="SearchQuery"/> fields, view options the names of <see cref="Config.ResultViewOptions"/> fields
-/// (copied by name: <see cref="CommandLineMapping"/>); null = not given. Options that still have no effect
-/// (fixed-width and delimited fields) are left out.
+/// (copied by name: <see cref="CommandLineMapping"/>); null = not given. A new option needs a line
+/// in the option table.
 /// </summary>
 [Command(SearchCommand, "Search with the options given so far, in a new result window (waits until done)")]
 [Command(ReplaceCommand, "Replace in the result of the last Search (asks once before writing)")]
@@ -64,6 +64,26 @@ public sealed class AppCommandLine
     /// <summary>See <see cref="SearchQuery.FileNamesOnly"/>.</summary>
     [Option("File names only, no lines")]
     public bool? FileNamesOnly { get; set; }
+
+    /// <summary>See <see cref="SearchQuery.OnlyInColumns"/>.</summary>
+    [Option("Search only in the character positions of Columns")]
+    public bool? OnlyInColumns { get; set; }
+
+    /// <summary>See <see cref="SearchQuery.Columns"/>.</summary>
+    [Option("Columns for OnlyInColumns, e.g. \"10-20, 35-\"")]
+    public string? Columns { get; set; }
+
+    /// <summary>See <see cref="SearchQuery.OnlyInFields"/>.</summary>
+    [Option("Search only in Fields of lines with a separator (e.g. CSV)")]
+    public bool? OnlyInFields { get; set; }
+
+    /// <summary>See <see cref="SearchQuery.Fields"/>.</summary>
+    [Option("Field numbers for OnlyInFields, e.g. \"2, 4-5\"")]
+    public string? Fields { get; set; }
+
+    /// <summary>See <see cref="SearchQuery.FieldSeparator"/>.</summary>
+    [Option("Separator for OnlyInFields: one character, Tab or Blank")]
+    public string? FieldSeparator { get; set; }
 
     // --- File date ---
 

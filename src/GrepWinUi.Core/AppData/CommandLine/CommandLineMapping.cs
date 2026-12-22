@@ -56,6 +56,12 @@ public static class CommandLineMapping
             [nameof(AppCommandLine.MatchWholeLine)] = (items, target) => target.Query.MatchWholeLine = items.MatchWholeLine!.Value,
             [nameof(AppCommandLine.FileNamesOnly)] = (items, target) => target.Query.FileNamesOnly = items.FileNamesOnly!.Value,
 
+            [nameof(AppCommandLine.OnlyInColumns)] = (items, target) => target.Query.OnlyInColumns = items.OnlyInColumns!.Value,
+            [nameof(AppCommandLine.Columns)] = (items, target) => target.Query.Columns = items.Columns!,
+            [nameof(AppCommandLine.OnlyInFields)] = (items, target) => target.Query.OnlyInFields = items.OnlyInFields!.Value,
+            [nameof(AppCommandLine.Fields)] = (items, target) => target.Query.Fields = items.Fields!,
+            [nameof(AppCommandLine.FieldSeparator)] = (items, target) => target.Query.FieldSeparator = items.FieldSeparator!,
+
             // --- File date ---
             [nameof(AppCommandLine.FilterByFileDate)] = (items, target) => target.Query.FilterByFileDate = items.FilterByFileDate!.Value,
             [nameof(AppCommandLine.ModifiedWithinLast)] = (items, target) => target.Query.ModifiedWithinLast = items.ModifiedWithinLast!.Value,

@@ -141,11 +141,17 @@ public static class ResultCss
         .Token {
             color: green;
             font-weight: bold;
+            background-color: #FFF59D;
+        }
+
+        /* Text outside of the searched columns / fields */
+        .NotSearched {
+            color: #909090;
         }
 
         /* The current hit (buttons < and >) */
         .Token.Current {
-            background-color: #FFE36E;
+            background-color: #FFB347;
         }
         """;
 
@@ -287,6 +293,12 @@ public static class ResultCss
         .Token {
             color: green;
             font-weight: bold;
+            background-color: #FFF59D;
+        }
+
+        /* Text outside of the searched columns / fields */
+        .NotSearched {
+            color: #909090;
         }
 
         /* A line before / after a matching line (header "Pre. lines" / "Post. lines") */

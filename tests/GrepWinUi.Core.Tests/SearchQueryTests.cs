@@ -30,7 +30,7 @@ public sealed class SearchQueryTests : IDisposable
         Assert.Equal(RegexTarget.PathAndFileName, query.RegularExpressionOn);
         Assert.Equal(TimeUnit.Days, query.ModifiedWithinUnit);
         Assert.Null(query.ModifiedFrom);
-        Assert.Equal(",", query.DelimitedSeparator);
+        Assert.Equal(";", query.FieldSeparator);
         Assert.False(query.CountFilesFirst);
     }
 

@@ -121,7 +121,7 @@ No admin rights needed: nothing is written next to the exe.
 
 ### AppData/CommandLine (step 35)
 - `AppCommandLine`: items for lib_CommandLine. Search options = names of `SearchQuery` fields (only working
-  ones; no fixed-width / delimited), view options = `KeepLinesBefore/After`, `ShowLinesBefore/After`,
+  ones), view options = `KeepLinesBefore/After`, `ShowLinesBefore/After`,
   program options `CloseAfterCommandsDone`, `ReopenLastSearches`; all nullable. Commands `Search`, `Replace`,
   `SaveResult=file`, `CmdFile=file`. Old option names are not supported (decided in step 35).
 - **Option table** `CommandLineMapping.OptionTable` (decided in step 35: explicit, one line per option, as easy to
@@ -160,7 +160,8 @@ No admin rights needed: nothing is written next to the exe.
   - Search string + options: `WholeWordsOnly`, `MatchCase`, `RegularExpression`,
     `FirstMatchPerFileOnly` (stops reading the current file), `ListFilesWithoutMatch`,
     `NonMatchingLines`, `OnlyInFilesOfCurrentResult`, `MatchWholeLine`, `FileNamesOnly`,
-    fixed-width field (`StartColumn`, `Width`), delimited field (`Separator`, `FieldNumber`),
+    `OnlyInColumns` + `Columns`, `OnlyInFields` + `Fields` + `FieldSeparator` (step 51; replaced the never used
+    fixed-width / delimited values, which are ignored in old files),
     file date filter (`ModifiedWithinLast` value + `TimeUnit`, `ModifiedBetween` from/to).
   - File names (space separated patterns, default `*.*`) + options: `FileNamesAsRegex`,
     `SearchInsideZipArchives`, `SkipBinaryFiles`, `OnlyBinaryFiles`, `SkipByExtension` + list.
@@ -272,6 +273,12 @@ No admin rights needed: nothing is written next to the exe.
   blank → "?", no regex (`LinesFormContent.HasRegex` false).
 - `SkippedExtensionLines` (step 47c, `...` of Skip by extension): one per line, all written as `*.exe`
   (`FileFilter.ExtensionPatterns`), `CommonExtensions` to add, no regex. All of them implement `ILineList` (`Lines`, `AreRegex`, `Combine`, `Problem`).
+- `LineParts` (step 51, "Only in columns" / "Only in fields"): `Of(line)` = start and length of the searched parts.
+  Ranges `2, 4-5, 9-` (sorted, overlapping ones joined); fields with quotes as in CSV (one line only: no line break inside
+  quotes), blank as separator = runs of blanks. `Problem(query)` for the dialog and `SearchEngine`.
+  Text outside gets `span.NotSearched` (grey; `MarkHits(line, searched)`, computed again from the query when shown; not
+  for lines cut by `LongLines`, their positions have moved). Hits have a yellow background since step 51, the current hit
+  of the file view is orange. `LineMatcher.Create` wraps its matcher in a `PartsMatcher` that searches each part like a line, so search, file view and replace all use it.
 - `LineMatcher` (step 21): abstract, `Find(line)` = all hits left to right, not overlapping.
   `Create(query)` picks one of two kinds (decided in step 21: regex only when asked for):
   - `PlainText(text, matchCase, wholeWords)`: `IndexOf` with `Ordinal` / `OrdinalIgnoreCase`; whole
@@ -629,8 +636,8 @@ program, Search string token, File name token, Folder name token. Works on `AppC
   title, a `[+]` toggle for its options, a combo box and a `...` button; then
   "Count files first (progress in %)", the lines before/after a match (show / keep),
   and the buttons Cancel, Start search, Exit.
-- Search string options: four columns (3 × 3 checkboxes + fixed-width / delimited / file date with
-  their inputs, shown only when ticked). Always open at start; the other sections start open only
+- Search string options: four columns (3 × 4 checkboxes); the inputs of only in columns / only in
+  fields / file date open on lines of their own below them, only when ticked. Always open at start; the other sections start open only
   when one of their options differs from its default.
 - File names options: three columns, skip-by-extension list below.
 - Folder options: two columns; the "Regular expression on:" line (path and file name / path name)
@@ -646,8 +653,7 @@ program, Search string token, File name token, Folder name token. Works on `AppC
   the file names open `LinesForm` (steps 45, 46; texts and functions per input: `LinesFormContent`), the one of the
   folder name `FolderListForm` (step 47: tick, path, folder dialog per row, drag & drop; always one empty row), the one of
   Skip folders and Skip by extension `LinesForm` again (steps 47b, 47c).
-- Parameters still without effect (`NoEffect`): "Fixed-width field" (Start column, Width), "Delimited field"
-  (Separator, Field no.); all others work.
+- All parameters work since step 51. "Only in columns" and "Only in fields" untick each other (`OnlyOneOf`).
 - **`NoEffect(...)`**: parameter names without effect are struck through; remove it in the step
   that makes the parameter work.
 

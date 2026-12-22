@@ -108,6 +108,7 @@ public static class ResultPageHtml
     internal static string Lines(SearchResult result, ResultViewOptions view)
     {
         StringBuilder body = new();
+        LineParts? parts = LineParts.ForDisplay(result.Query);
         int written = 0;
         for (int index = 0; index < result.Files.Count; index++)
         {
@@ -131,20 +132,31 @@ public static class ResultPageHtml
                     body.Append($"<p class=\"NotFound\">… only the first {MaxLines} lines are shown.</p>");
                     return body.ToString();
                 }
-                body.Append(LineHtml(shown, view));
+                body.Append(LineHtml(shown, view, parts));
             }
         }
         return body.ToString();
     }
 
     /// <summary>One shown line as &lt;div&gt; with line number and text, formed by the view options.</summary>
-    public static string LineHtml(ShownLine shown, ResultViewOptions view)
+    /// <param name="shown">The line.</param>
+    /// <param name="view">View options.</param>
+    /// <param name="parts">
+    /// Searched columns / fields: the rest of a matching line gets class <c>NotSearched</c>. Null: whole lines were
+    /// searched. Not used for a line that was cut (<see cref="LongLines"/>): its positions have moved.
+    /// </param>
+    public static string LineHtml(ShownLine shown, ResultViewOptions view, LineParts? parts = null)
     {
         string number = view.ShowLineNumbers ? $"<span class=\"LineNumber\">{LineNumber(shown.LineNumber)}: </span>" : "";
         if (shown.Match is LineMatch match)
         {
             LineMatch line = view.ShowWhitespace ? match : ReduceBlanks(match);
-            string text = view.ShowWholeLine ? MarkHits(line) : HitsOnly(line);
+            IReadOnlyList<Hit>? searched = match.Text.Length > LongLines.MaxLength ? null : SearchedParts(match.Text, parts);
+            if (searched is not null && !view.ShowWhitespace)
+            {
+                searched = ReduceBlanks(match with { Hits = searched }).Hits;
+            }
+            string text = view.ShowWholeLine ? MarkHits(line, searched) : HitsOnly(line);
             return $"<div class=\"Line\">{number}{text}</div>";
         }
         string context = view.ShowWhitespace ? shown.Text : ReduceBlanks(shown.Text);
@@ -261,18 +273,44 @@ public static class ResultPageHtml
     /// <summary>Line number with six digits as in the old program, e.g. "000012".</summary>
     public static string LineNumber(int number) => number.ToString("D6");
 
-    /// <summary>One line text with every hit wrapped in &lt;span class="Token"&gt;.</summary>
-    public static string MarkHits(LineMatch line)
+    /// <summary>Searched parts of a line as start and length; null when whole lines were searched.</summary>
+    internal static IReadOnlyList<Hit>? SearchedParts(string text, LineParts? parts) =>
+        parts is null ? null : [.. parts.Of(text).Select(part => new Hit(part.Start, part.Length))];
+
+    /// <summary>
+    /// One line text with every hit wrapped in &lt;span class="Token"&gt;. With <paramref name="searched"/> the text outside
+    /// of these parts is wrapped in &lt;span class="NotSearched"&gt; (hits are always inside).
+    /// </summary>
+    public static string MarkHits(LineMatch line, IReadOnlyList<Hit>? searched = null)
     {
         StringBuilder text = new();
         int position = 0;
-        foreach (Hit hit in line.Hits)
+        int next = 0;
+        foreach (Hit part in searched ?? [new Hit(0, line.Text.Length)])
         {
-            text.Append(Encode(line.Text[position..hit.Start]))
-                .Append("<span class=\"Token\">").Append(Encode(line.Text.Substring(hit.Start, hit.Length))).Append("</span>");
-            position = hit.Start + hit.Length;
+            int end = part.Start + part.Length;
+            AppendNotSearched(text, line.Text[position..part.Start]);
+            position = part.Start;
+            for (; next < line.Hits.Count && line.Hits[next].Start + line.Hits[next].Length <= end; next++)
+            {
+                Hit hit = line.Hits[next];
+                text.Append(Encode(line.Text[position..hit.Start]))
+                    .Append("<span class=\"Token\">").Append(Encode(line.Text.Substring(hit.Start, hit.Length))).Append("</span>");
+                position = hit.Start + hit.Length;
+            }
+            text.Append(Encode(line.Text[position..end]));
+            position = end;
         }
-        return text.Append(Encode(line.Text[position..])).ToString();
+        AppendNotSearched(text, line.Text[position..]);
+        return text.ToString();
+    }
+
+    private static void AppendNotSearched(StringBuilder text, string outside)
+    {
+        if (outside.Length > 0)
+        {
+            text.Append("<span class=\"NotSearched\">").Append(Encode(outside)).Append("</span>");
+        }
     }
 
     /// <summary>

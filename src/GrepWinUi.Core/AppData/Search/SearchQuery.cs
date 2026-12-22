@@ -42,23 +42,20 @@ public sealed class SearchQuery
     /// <summary>Show file names only, no lines.</summary>
     public bool FileNamesOnly { get; set; } = false;
 
-    /// <summary>Search only in a fixed-width field of each line.</summary>
-    public bool FixedWidthField { get; set; } = false;
+    /// <summary>Search only in the character positions <see cref="Columns"/> of each line.</summary>
+    public bool OnlyInColumns { get; set; } = false;
 
-    /// <summary>First column (1-based) of the fixed-width field.</summary>
-    public int FixedWidthStartColumn { get; set; } = 1;
+    /// <summary>Columns (from 1), numbers and ranges, e.g. "10-20, 35-" (<see cref="Core.Search.LineParts"/>).</summary>
+    public string Columns { get; set; } = "";
 
-    /// <summary>Width of the fixed-width field in characters.</summary>
-    public int FixedWidthWidth { get; set; } = 0;
+    /// <summary>Search only in the fields <see cref="Fields"/> of each line (e.g. CSV files).</summary>
+    public bool OnlyInFields { get; set; } = false;
 
-    /// <summary>Search only in one field of delimited lines.</summary>
-    public bool DelimitedField { get; set; } = false;
+    /// <summary>Field numbers (from 1) and ranges, e.g. "2, 4-5".</summary>
+    public string Fields { get; set; } = "";
 
-    /// <summary>Separator character of the delimited fields.</summary>
-    public string DelimitedSeparator { get; set; } = ",";
-
-    /// <summary>Number (1-based) of the delimited field to search in.</summary>
-    public int DelimitedFieldNumber { get; set; } = 1;
+    /// <summary>Separator of the fields: one character, "Tab" or "Blank".</summary>
+    public string FieldSeparator { get; set; } = ";";
 
     /// <summary>Filter files by their modification date.</summary>
     public bool FilterByFileDate { get; set; } = false;

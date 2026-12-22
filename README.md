@@ -146,6 +146,15 @@ redesign from start with the help of AI
     that takes the expression longer than 2 s skips its file (listed as a problem).
   - **Match whole line:** the search string must cover the whole line; blanks at the start and end of
     the line don't count (an indented `    return x;` matches `return x;`).
+  - **Only in columns:** searches only these character positions of each line, e.g. `10-20, 35-` (`35-` = up to the
+    end of the line; a tab counts as one character).
+  - **Only in fields:** for files with a separator, e.g. CSV: searches only these fields, e.g. `2, 4-5`. **Separator:**
+    `;` `,` `|` Tab, Blank (several blanks count as one) or any other character. A separator inside a field in double
+    quotes doesn't count (`"Miller; John";Berlin` has two fields).
+  - Only one of the two can be used. A column range or field is searched like a line of its own: "Match whole line" means
+    the whole field, `^` and `$` its start and end. A line without the field has no match. Replace changes only
+    the hits found there. The text outside of the searched columns / fields is shown in grey (matching lines, file view,
+    printing).
 - **Filter by file date** (search properties dialog, Search string section, 4th column): only files
   whose last modified time fits are searched. **Modified within last** N seconds … years (counted from
   the start of the search), **Modified between** two days (both days included); both ticked: both must
@@ -170,7 +179,7 @@ redesign from start with the help of AI
 - **Result colours and fonts (CSS):** each pane has its own style sheet, `FileList.css` and
   `MatchingLines.css`. The standard files are in `Defaults\` next to the exe; to change the look,
   copy one to `%AppData%\GrepWinUi\` and edit it there. Your copy is used from the next search on.
-  Both panes are white by default (`background-color` of `body`).
+  Both panes are white by default (`background-color` of `body`). Hits are bold green on yellow (`.Token`).
 - **Search → Cancel Search:** stops the running search of the active result window. The panes show
   what was found until then, marked "cancelled". Greyed out while no search runs.
 - **File → Print result... (Ctrl+P):** prints the result of the active window: search details, the file list, then the

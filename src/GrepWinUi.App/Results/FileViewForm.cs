@@ -159,7 +159,8 @@ internal sealed class FileViewForm : Form
     private void ShowPage(FileContent content)
     {
         string css = ResultCss.Load(_cssFolders, ResultCss.FileViewFileName).Text;
-        string html = FileViewHtml.Page(content, css, ResultForm.Background, _position.Hit);
+        string html = FileViewHtml.Page(content, css, ResultForm.Background, _position.Hit,
+            _result is SearchResult result ? LineParts.ForDisplay(result.Query) : null);
         if (_loader.Show(_page, html) is string problem)
         {
             _page.NavigateToString(ResultPageHtml.Hint("File view not possible: " + problem, css, ResultForm.Background));

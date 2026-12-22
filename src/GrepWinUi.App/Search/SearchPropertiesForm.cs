@@ -38,12 +38,11 @@ internal sealed class SearchPropertiesForm : Form
     private readonly CheckBox _searchInFoundFiles = Check("Only in files of current result");
     private readonly CheckBox _completeLine = Check("Match whole line");
     private readonly CheckBox _fileNamesOnly = Check("File names only (no lines)");
-    private readonly CheckBox _fixedWidth = NoEffect(Check("Fixed-width field"));
-    private readonly NumericUpDown _fixedBegin = Number(9999);
-    private readonly NumericUpDown _fixedSize = Number(9999);
-    private readonly CheckBox _delimited = NoEffect(Check("Delimited field"));
-    private readonly TextBox _delimiter = new() { Width = 30, MaxLength = 1 };
-    private readonly NumericUpDown _delimitedField = Number(999);
+    private readonly CheckBox _onlyInColumns = Check("Only in columns");
+    private readonly TextBox _columns = new() { Width = 110, PlaceholderText = "10-20, 35-" };
+    private readonly CheckBox _onlyInFields = Check("Only in fields");
+    private readonly TextBox _fields = new() { Width = 80, PlaceholderText = "2, 4-5" };
+    private readonly ComboBox _fieldSeparator = TextCombo(60);
     private readonly CheckBox _useDateTime = Check("Filter by file date");
     private readonly CheckBox _notOlderThan = Check("Modified within last");
     private readonly NumericUpDown _olderThanValue = Number(9999);
@@ -101,6 +100,8 @@ internal sealed class SearchPropertiesForm : Form
         ShowInTaskbar = false;
 
         _olderThanUnit.Items.AddRange(Enum.GetValues<TimeUnit>().Cast<object>().ToArray());
+        _fieldSeparator.Items.AddRange([.. LineParts.CommonSeparators]);
+        OnlyOneOf(_onlyInColumns, _onlyInFields);
         _buttons = Buttons();
         LimitShowToKeep(_showLinesBefore, _keepLinesBefore);
         LimitShowToKeep(_showLinesAfter, _keepLinesAfter);
@@ -129,6 +130,11 @@ internal sealed class SearchPropertiesForm : Form
         ClientSize = preferred;
         MinimumSize = new Size(400, 300);
 
+        foreach (CheckBox option in new[] { _onlyInColumns, _onlyInFields, _useDateTime })
+        {
+            // After the handler that shows its inputs.
+            option.CheckedChanged += (_, _) => GrowToFitContent();
+        }
         _content.ClientSizeChanged += (_, _) => FitWidth();
         FitWidth();
         Shown += (_, _) => _searchString.Focus();
@@ -155,12 +161,11 @@ internal sealed class SearchPropertiesForm : Form
         _searchInFoundFiles.Checked = q.OnlyInFilesOfCurrentResult;
         _completeLine.Checked = q.MatchWholeLine;
         _fileNamesOnly.Checked = q.FileNamesOnly;
-        _fixedWidth.Checked = q.FixedWidthField;
-        SetNumber(_fixedBegin, q.FixedWidthStartColumn);
-        SetNumber(_fixedSize, q.FixedWidthWidth);
-        _delimited.Checked = q.DelimitedField;
-        _delimiter.Text = q.DelimitedSeparator;
-        SetNumber(_delimitedField, q.DelimitedFieldNumber);
+        _onlyInColumns.Checked = q.OnlyInColumns;
+        _columns.Text = q.Columns;
+        _onlyInFields.Checked = q.OnlyInFields;
+        _fields.Text = q.Fields;
+        _fieldSeparator.Text = q.FieldSeparator;
         _useDateTime.Checked = q.FilterByFileDate;
         _notOlderThan.Checked = q.ModifiedWithinLast;
         SetNumber(_olderThanValue, q.ModifiedWithinValue);
@@ -206,12 +211,11 @@ internal sealed class SearchPropertiesForm : Form
         q.OnlyInFilesOfCurrentResult = _searchInFoundFiles.Checked;
         q.MatchWholeLine = _completeLine.Checked;
         q.FileNamesOnly = _fileNamesOnly.Checked;
-        q.FixedWidthField = _fixedWidth.Checked;
-        q.FixedWidthStartColumn = (int)_fixedBegin.Value;
-        q.FixedWidthWidth = (int)_fixedSize.Value;
-        q.DelimitedField = _delimited.Checked;
-        q.DelimitedSeparator = _delimiter.Text;
-        q.DelimitedFieldNumber = (int)_delimitedField.Value;
+        q.OnlyInColumns = _onlyInColumns.Checked;
+        q.Columns = _columns.Text;
+        q.OnlyInFields = _onlyInFields.Checked;
+        q.Fields = _fields.Text;
+        q.FieldSeparator = _fieldSeparator.Text;
         q.FilterByFileDate = _useDateTime.Checked;
         q.ModifiedWithinLast = _notOlderThan.Checked;
         q.ModifiedWithinValue = (int)_olderThanValue.Value;
@@ -363,7 +367,7 @@ internal sealed class SearchPropertiesForm : Form
         }
     }
 
-    /// <summary>Opening a section grows the dialog (up to the screen height) so its options are visible.</summary>
+    /// <summary>Opening a section or the inputs of a search string option grows the dialog (up to the screen height) so its options are visible.</summary>
     private void GrowToFitContent()
     {
         int missing = _content.GetPreferredSize(Size.Empty).Height - _content.ClientSize.Height;
@@ -462,20 +466,28 @@ internal sealed class SearchPropertiesForm : Form
         }
     }
 
-    /// <summary>Search string options in four columns: three of check boxes, one with the special list types.</summary>
-    private Control SearchStringOptions() => Columns(
-        Column(_wholeWordsOnly, _matchCase, _useRegex),
-        Column(_stopAfterFirstMatch, _filesWithNoMatch, _linesWithNoMatch),
-        Column(_searchInFoundFiles, _completeLine, _fileNamesOnly),
-        Column(
-            _fixedWidth,
-            DependentRow(_fixedWidth, NoEffect(Caption("Start column")), _fixedBegin, NoEffect(Caption("Width")), _fixedSize),
-            _delimited,
-            DependentRow(_delimited, NoEffect(Caption("Separator")), _delimiter, NoEffect(Caption("Field no.")), _delimitedField),
-            _useDateTime,
-            DependentRow(_useDateTime, Column(
-                Row(_notOlderThan, _olderThanValue, _olderThanUnit),
-                Row(_dateRange, _rangeStart, Caption("-"), _rangeEnd)))));
+    /// <summary>Ticking one of the two check boxes unticks the other.</summary>
+    private static void OnlyOneOf(CheckBox first, CheckBox second)
+    {
+        first.CheckedChanged += (_, _) => second.Checked &= !first.Checked;
+        second.CheckedChanged += (_, _) => first.Checked &= !second.Checked;
+    }
+
+    /// <summary>
+    /// Search string options in four columns of check boxes; the inputs of "Only in columns", "Only in fields" and
+    /// "Filter by file date" open on lines of their own below, so they fit into the smallest dialog width.
+    /// </summary>
+    private Control SearchStringOptions() => Column(
+        Columns(
+            Column(_wholeWordsOnly, _matchCase, _useRegex),
+            Column(_stopAfterFirstMatch, _filesWithNoMatch, _linesWithNoMatch),
+            Column(_searchInFoundFiles, _completeLine, _fileNamesOnly),
+            Column(_onlyInColumns, _onlyInFields, _useDateTime)),
+        DependentRow(_onlyInColumns, Caption("Only in columns:"), _columns),
+        DependentRow(_onlyInFields, Caption("Only in fields:"), _fields, Caption("Separator"), _fieldSeparator),
+        DependentRow(_useDateTime, Caption("File date:"), Column(
+            Row(_notOlderThan, _olderThanValue, _olderThanUnit),
+            Row(_dateRange, _rangeStart, Caption("-"), _rangeEnd))));
 
     /// <summary>File type options in three columns; the skip list line below spans all of them.</summary>
     private Control FileTypeOptions() => Column(

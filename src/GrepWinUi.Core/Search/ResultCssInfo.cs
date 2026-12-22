@@ -49,6 +49,7 @@ public static partial class ResultCssInfo
         new(".FixedFont .Line", "div", "A line with view option Fixed font (the body then has the class FixedFont)."),
         new(".LineNumber", "span", "Line number \"000012: \" in front of a line (view option Line numbers)."),
         new(".Token", "span", "A hit of the search string."),
+        new(".NotSearched", "span", "Text outside of the searched columns / fields (Only in columns, Only in fields)."),
         new(".ContextLine", "div", "A line before / after a matching line (class \"Line ContextLine\"; Pre. / Post. lines)."),
         new(".Gap", "div", "Space between groups of lines that don't follow each other."),
     ];
@@ -61,6 +62,7 @@ public static partial class ResultCssInfo
         new(".Line", "div", "One line of the file: line number and text."),
         new(".LineNumber", "span", "Line number \"000012: \" in front of a line."),
         new(".Token", "span", "A hit of the search string."),
+        new(".NotSearched", "span", "Text outside of the searched columns / fields (Only in columns, Only in fields)."),
         new(".Token.Current", "span", "The current hit (buttons < and >)."),
     ];
 
