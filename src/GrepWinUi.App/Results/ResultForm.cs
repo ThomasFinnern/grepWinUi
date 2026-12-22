@@ -103,9 +103,10 @@ internal sealed class ResultForm : Form
 
             FileResult file = result.Files[index];
             CoreWebView2Environment environment = _fileListPane.CoreWebView2.Environment;
-            void Add(string label, Action action)
+            void Add(string label, Action action, bool enabled = true)
             {
                 CoreWebView2ContextMenuItem item = environment.CreateContextMenuItem(label, null, CoreWebView2ContextMenuItemKind.Command);
+                item.IsEnabled = enabled;
                 // Run after the WebView2 event has returned: the action may open a window.
                 item.CustomItemSelected += (_, _) => BeginInvoke(action);
                 e.MenuItems.Add(item);
@@ -115,7 +116,8 @@ internal sealed class ResultForm : Form
 
             e.MenuItems.Clear();
             Add("File view", () => OpenFileView(index));
-            Add($"Edit ({EditorStarter.Editor.Name})", () => EditorStarter.Open(this, file.Path, file.FirstLineNumber()));
+            Add($"Edit ({EditorStarter.Editor.Name})", () => EditorStarter.Open(this, file.Path, file.FirstLineNumber()),
+                enabled: !ZipFiles.IsInside(file.Path));
             AddSeparator();
             foreach (FileCopyEntry entry in FileCopyEntry.All)
             {

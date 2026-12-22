@@ -88,6 +88,9 @@ public sealed class FileFilter
         return _skippedFolders.Any(pattern => Wildcard(pattern, name));
     }
 
+    /// <summary>True when "Skip by extension" leaves out a file with this name.</summary>
+    public bool SkipsExtension(string fileName) => _skippedFilePatterns.Any(pattern => Wildcard(pattern, fileName));
+
     /// <summary>
     /// True when a file is searched: its name matches the file names, its extension is not skipped and
     /// folder names as RegEx matches the path below the start folder.
@@ -96,8 +99,12 @@ public sealed class FileFilter
     /// <param name="fileName">File name without folder.</param>
     public bool Accepts(string relativeFolder, string fileName)
     {
+        if (SkipsExtension(fileName))
+        {
+            return false;
+        }
         bool nameMatches = _fileRegex?.IsMatch(fileName) ?? FileFinder.Matches(fileName, _filePatterns);
-        if (!nameMatches || _skippedFilePatterns.Any(pattern => Wildcard(pattern, fileName)))
+        if (!nameMatches)
         {
             return false;
         }

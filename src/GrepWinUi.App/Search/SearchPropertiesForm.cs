@@ -59,7 +59,7 @@ internal sealed class SearchPropertiesForm : Form
     // --- File types ---
     private readonly ComboBox _fileSpec = TextCombo();
     private readonly CheckBox _regexFileNames = Check("File names as RegEx");
-    private readonly CheckBox _searchInZip = NoEffect(Check("Search inside ZIP archives"));
+    private readonly CheckBox _searchInZip = Check("Search inside ZIP archives");
     private readonly CheckBox _skipBinaryFiles = Check("Skip binary files");
     private readonly CheckBox _onlyBinaryFiles = Check("Only binary files");
     private readonly CheckBox _skipByExtension = Check("Skip by extension");

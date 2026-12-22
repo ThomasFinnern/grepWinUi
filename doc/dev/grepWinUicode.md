@@ -121,7 +121,7 @@ No admin rights needed: nothing is written next to the exe.
 
 ### AppData/CommandLine (step 35)
 - `AppCommandLine`: items for lib_CommandLine. Search options = names of `SearchQuery` fields (only working
-  ones; no ZIP / fixed-width / delimited), view options = `KeepLinesBefore/After`, `ShowLinesBefore/After`,
+  ones; no fixed-width / delimited), view options = `KeepLinesBefore/After`, `ShowLinesBefore/After`,
   program options `CloseAfterCommandsDone`, `ReopenLastSearches`; all nullable. Commands `Search`, `Replace`,
   `SaveResult=file`, `CmdFile=file`. Old option names are not supported (decided in step 35).
 - **Option table** `CommandLineMapping.OptionTable` (decided in step 35: explicit, one line per option, as easy to
@@ -200,6 +200,12 @@ No admin rights needed: nothing is written next to the exe.
   `ContextLine(LineNumber, Text)` (step 22: non-matching line kept near a match; `ContextLines` null →
   empty list, so result files saved before step 22 still load), `KeepLines(Before, After)`,
   `SearchProgress(FilesSearched, FoldersSearched, FilesMatched, CurrentFile)`.
+- `ZipFiles`, `FileSource` (step 49, "Search inside ZIP archives"): a ZIP file is a folder, path
+  `d:\data\backup.zip\src\main.cs`. `ZipFiles.Split(path)` → archive (must be an existing file) and path inside;
+  `IsInside` switches off Edit and Replace. `FileFinder.FindInZip` lists the files inside (filters applied to them; all
+  folders, also without "Include subfolders"; damaged / password → one problem per archive; ".." paths and ZIP in ZIP left
+  out). `FileSource` opens a path of either kind and keeps the last archive open; used by `SearchEngine` and
+  `FileContent`. Names without UTF-8 mark are read with the OEM code page. Nothing is unpacked to disk.
 - `FileFinder`: `Find(query, cancel)` (step 23; `Find(folder, fileNames, includeSubfolders, cancel)` builds
   a query) — start folders from `FolderList.Split(query.FolderName)`, filters from `FileFilter.Create(query)`
   (created at once, so an invalid RegEx throws `ArgumentException` before iterating). File names = space
@@ -635,7 +641,7 @@ program, Search string token, File name token, Folder name token. Works on `AppC
   folder name `FolderListForm` (step 47: tick, path, folder dialog per row, drag & drop; always one empty row), the one of
   Skip folders and Skip by extension `LinesForm` again (steps 47b, 47c).
 - Parameters still without effect (`NoEffect`): "Fixed-width field" (Start column, Width), "Delimited field"
-  (Separator, Field no.) and "Search inside ZIP archives"; all others work.
+  (Separator, Field no.); all others work.
 - **`NoEffect(...)`**: parameter names without effect are struck through; remove it in the step
   that makes the parameter work.
 

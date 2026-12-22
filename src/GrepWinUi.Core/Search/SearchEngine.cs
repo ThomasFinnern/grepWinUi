@@ -53,6 +53,7 @@ public static class SearchEngine
             return new SearchResult(query, [], 0, 0, 0, time.Elapsed, Cancelled: false, [$"Invalid regular expression: {ex.Message}"]);
         }
         FileFinder finder = new();
+        using FileSource source = new();
         List<FileResult> files = [];
         List<string> problems = [];
         int filesSearched = 0;
@@ -62,7 +63,7 @@ public static class SearchEngine
         IEnumerable<string> paths;
         if (onlyFiles is not null)
         {
-            paths = ExistingFiles(onlyFiles, problems);
+            paths = ExistingFiles(onlyFiles, problems, source);
         }
         else
         {
@@ -100,9 +101,9 @@ public static class SearchEngine
             FileKind kind;
             try
             {
-                kind = FileKind.DetectFile(path);
+                kind = source.DetectKind(path);
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            catch (Exception ex) when (ZipFiles.IsReadError(ex))
             {
                 problems.Add($"File not readable: '{path}' ({ex.Message})");
                 continue;
@@ -112,10 +113,10 @@ public static class SearchEngine
                 continue;
             }
 
-            FileResult? file = SearchFile(path, matcher, problems, cancel, keep, mode, kind);
+            FileResult? file = SearchFile(path, matcher, problems, cancel, keep, mode, kind, source);
             if (file is not null)
             {
-                files.Add(WithSizeAndTime(file));
+                files.Add(WithSizeAndTime(file, source));
                 matchCount += mode.CountOf(file);
             }
             if (cancel.IsCancellationRequested)
@@ -131,31 +132,31 @@ public static class SearchEngine
     }
 
     /// <summary>The file result with size and time of the last change; unchanged when they can't be read.</summary>
-    private static FileResult WithSizeAndTime(FileResult file)
+    private static FileResult WithSizeAndTime(FileResult file, FileSource source)
     {
         try
         {
-            FileInfo info = new(file.Path);
-            return file with { Size = info.Length, Modified = info.LastWriteTime };
+            (long size, DateTime modified) = source.SizeAndTime(file.Path);
+            return file with { Size = size, Modified = modified };
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ZipFiles.IsReadError(ex))
         {
             return file;
         }
     }
 
-    /// <summary>The given files that still exist, each once (case ignored); a missing one is noted in <paramref name="problems"/>.</summary>
-    private static List<string> ExistingFiles(IReadOnlyList<string> files, List<string> problems)
+    /// <summary>The given files that still exist, each once (case ignored, but not inside a ZIP file); a missing one is noted in <paramref name="problems"/>.</summary>
+    private static List<string> ExistingFiles(IReadOnlyList<string> files, List<string> problems, FileSource source)
     {
-        HashSet<string> seen = new(StringComparer.OrdinalIgnoreCase);
+        HashSet<string> seen = new(StringComparer.Ordinal);
         List<string> existing = [];
         foreach (string file in files)
         {
-            if (!seen.Add(file))
+            if (!seen.Add(ZipFiles.IsInside(file) ? file : file.ToUpperInvariant()))
             {
                 continue;
             }
-            if (File.Exists(file))
+            if (source.Exists(file))
             {
                 existing.Add(file);
             }
@@ -204,20 +205,23 @@ public static class SearchEngine
     /// no hits then). "First match per file only" keeps the first found line, reads on only for its lines
     /// after, then stops. "List files without match" gives a file without lines only when nothing was found;
     /// "File names only" one without lines when something was found; both stop at the first found line.
+    /// <paramref name="source"/> reads the file (null: an own one for this call).
     /// </summary>
     public static FileResult? SearchFile(
         string path, LineMatcher matcher, List<string> problems, CancellationToken cancel,
-        KeepLines keep = default, ResultMode mode = default, FileKind? kind = null)
+        KeepLines keep = default, ResultMode mode = default, FileKind? kind = null, FileSource? source = null)
     {
         List<LineMatch> lines = [];
         List<ContextLine> context = [];
         Queue<ContextLine> waiting = new();
         int afterLeft = 0;
         bool foundAny = false;
+        using FileSource? ownSource = source is null ? new FileSource() : null;
+        FileSource files = source ?? ownSource!;
         try
         {
-            FileKind fileKind = kind ?? FileKind.DetectFile(path);
-            using StreamReader reader = new(path, fileKind.Encoding, detectEncodingFromByteOrderMarks: !fileKind.IsBinary);
+            FileKind fileKind = kind ?? files.DetectKind(path);
+            using StreamReader reader = new(files.Open(path, FileShare.Read), fileKind.Encoding, detectEncodingFromByteOrderMarks: !fileKind.IsBinary);
             int lineNumber = 0;
             while (reader.ReadLine() is string read)
             {
@@ -257,7 +261,7 @@ public static class SearchEngine
                 }
             }
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ZipFiles.IsReadError(ex))
         {
             problems.Add($"File not readable: '{path}' ({ex.Message})");
             return null;

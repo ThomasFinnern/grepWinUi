@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.IO.Enumeration;
 using GrepWinUi.Core.AppData.Search;
 
@@ -9,9 +10,14 @@ namespace GrepWinUi.Core.Search;
 /// with Windows rules or as RegEx, skip by extension, skip folders, folder names / base name as RegEx).
 /// Each file comes once, files of a folder before its subfolders, both sorted by name. Missing folders
 /// and folders that can't be read are skipped and noted in <see cref="Problems"/>.
+/// With "Search inside ZIP archives" a ZIP file is treated like a folder (<see cref="ZipFiles"/>): the filters apply
+/// to the files inside, all its folders are searched; a ZIP file inside a ZIP file is left out.
 /// </summary>
 public sealed class FileFinder
 {
+    /// <summary>A found file; the time of the last change only for a file inside a ZIP file.</summary>
+    private readonly record struct Found(string Path, DateTime? ModifiedInZip = null);
+
     private readonly List<string> _problems = [];
 
     /// <summary>Folders looked into so far.</summary>
@@ -64,32 +70,35 @@ public sealed class FileFinder
                 _problems.Add($"Folder not found: '{folder}'");
             }
         }
-        return FindInAll(roots, filter, dates, query.IncludeSubfolders, cancel);
+        return FindInAll(roots, filter, dates, query.IncludeSubfolders, query.SearchInsideZipArchives, cancel);
     }
 
     /// <summary>Files of all start folders; a file found from two overlapping start folders comes once.</summary>
     private IEnumerable<string> FindInAll(
-        List<string> roots, FileFilter filter, FileDateFilter dates, bool includeSubfolders, CancellationToken cancel)
+        List<string> roots, FileFilter filter, FileDateFilter dates, bool includeSubfolders, bool insideZips, CancellationToken cancel)
     {
         HashSet<string> found = new(StringComparer.OrdinalIgnoreCase);
+        // Upper and lower case differ inside a ZIP file.
+        HashSet<string> foundInZips = new(StringComparer.Ordinal);
         foreach (string root in roots)
         {
             string fullRoot = Path.GetFullPath(root);
-            foreach (string file in FindIn(fullRoot, fullRoot, filter, includeSubfolders, cancel))
+            foreach (Found file in FindIn(fullRoot, fullRoot, filter, includeSubfolders, insideZips, cancel))
             {
-                if (dates.IsActive && !dates.Accepts(LastWriteTime(file)))
+                if (dates.IsActive && !dates.Accepts(file.ModifiedInZip ?? LastWriteTime(file.Path)))
                 {
                     continue;
                 }
-                if (found.Add(file))
+                if ((file.ModifiedInZip is null ? found : foundInZips).Add(file.Path))
                 {
-                    yield return file;
+                    yield return file.Path;
                 }
             }
         }
     }
 
-    private IEnumerable<string> FindIn(string root, string folder, FileFilter filter, bool includeSubfolders, CancellationToken cancel)
+    private IEnumerable<Found> FindIn(
+        string root, string folder, FileFilter filter, bool includeSubfolders, bool insideZips, CancellationToken cancel)
     {
         if (cancel.IsCancellationRequested)
         {
@@ -97,7 +106,8 @@ public sealed class FileFinder
         }
 
         FoldersSearched++;
-        if (filter.SearchesFilesIn(folder))
+        bool searchesFiles = filter.SearchesFilesIn(folder);
+        if (searchesFiles || insideZips)
         {
             string relative = Path.GetRelativePath(root, folder);
             relative = relative == "." ? "" : relative;
@@ -107,9 +117,17 @@ public sealed class FileFinder
                 {
                     yield break;
                 }
-                if (filter.Accepts(relative, Path.GetFileName(file)))
+                string name = Path.GetFileName(file);
+                if (insideZips && ZipFiles.IsArchiveName(name))
                 {
-                    yield return file;
+                    foreach (Found inside in filter.SkipsExtension(name) ? [] : FindInZip(file, Path.Join(relative, name), filter))
+                    {
+                        yield return inside;
+                    }
+                }
+                else if (searchesFiles && filter.Accepts(relative, name))
+                {
+                    yield return new Found(file);
                 }
             }
         }
@@ -124,11 +142,58 @@ public sealed class FileFinder
             {
                 continue;
             }
-            foreach (string file in FindIn(root, subfolder, filter, includeSubfolders, cancel))
+            foreach (Found file in FindIn(root, subfolder, filter, includeSubfolders, insideZips, cancel))
             {
                 yield return file;
             }
         }
+    }
+
+    /// <summary>
+    /// Files of a ZIP file that pass the filters, sorted by path. A damaged archive and files with a password
+    /// are noted in <see cref="Problems"/>, once per archive.
+    /// </summary>
+    /// <param name="archive">Full path of the ZIP file.</param>
+    /// <param name="relative">Its path below the start folder.</param>
+    /// <param name="filter">Filters for the files inside.</param>
+    private List<Found> FindInZip(string archive, string relative, FileFilter filter)
+    {
+        List<Found> files = [];
+        int encrypted = 0;
+        try
+        {
+            using ZipArchive zip = ZipFiles.Open(archive);
+            foreach (ZipArchiveEntry entry in zip.Entries)
+            {
+                if (ZipFiles.InsidePath(entry) is not string inside || ZipFiles.IsArchiveName(inside))
+                {
+                    continue;
+                }
+                string[] parts = inside.Split('\\');
+                string[] folders = parts[..^1];
+                string folder = string.Join('\\', [relative, .. folders]);
+                if (folders.Any(filter.SkipsFolder) || !filter.SearchesFilesIn(folder) || !filter.Accepts(folder, parts[^1]))
+                {
+                    continue;
+                }
+                if (entry.IsEncrypted)
+                {
+                    encrypted++;
+                    continue;
+                }
+                files.Add(new Found($"{archive}\\{inside}", entry.LastWriteTime.DateTime));
+            }
+        }
+        catch (Exception ex) when (ZipFiles.IsReadError(ex))
+        {
+            _problems.Add($"ZIP file not readable: '{archive}' ({ex.Message})");
+        }
+        if (encrypted > 0)
+        {
+            _problems.Add($"ZIP file with password, {encrypted} files not searched: '{archive}'");
+        }
+        files.Sort((a, b) => StringComparer.OrdinalIgnoreCase.Compare(a.Path, b.Path));
+        return files;
     }
 
     /// <summary>Last modified time of a file (local time); a file that can't be read gives <see cref="DateTime.MinValue"/>.</summary>

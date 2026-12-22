@@ -12,15 +12,20 @@ public static class ReplaceText
 
     /// <summary>
     /// The one confirmation before anything is written: what is replaced by what, in how many files and
-    /// hits, where the result goes and where the backups go.
+    /// hits, where the result goes and where the backups go. Files inside ZIP files are not counted, only named.
     /// </summary>
     public static string Confirmation(SearchQuery query, SearchResult result)
     {
-        int hits = result.Files.Sum(file => file.Lines.Sum(line => line.Hits.Count));
+        List<FileResult> files = [.. result.Files.Where(file => !ZipFiles.IsInside(file.Path))];
+        int hits = files.Sum(file => file.Lines.Sum(line => line.Hits.Count));
         StringBuilder text = new();
         text.AppendLine($"Replace '{result.Query.SearchString}' by '{query.ReplaceString}'")
-            .AppendLine($"at {hits} hits in {result.Files.Count} files of the current result?")
+            .AppendLine($"at {hits} hits in {files.Count} files of the current result?")
             .AppendLine();
+        if (files.Count < result.Files.Count)
+        {
+            text.AppendLine($"{result.Files.Count - files.Count} files inside ZIP files are not changed.");
+        }
         if (!query.ReplaceOriginalFile)
         {
             text.AppendLine("The original files stay unchanged; the changed text goes to new files \"name.New.ext\" next to them.");

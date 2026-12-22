@@ -4,7 +4,7 @@ using GrepWinUi.Core.AppData.Search;
 namespace GrepWinUi.Core.Search;
 
 /// <summary>Whole content of one file for the file view, with the hits of a search.</summary>
-/// <param name="Path">Full path of the file.</param>
+/// <param name="Path">Full path of the file (also inside a ZIP file, <see cref="ZipFiles"/>).</param>
 /// <param name="Lines">All lines (up to the limits of <see cref="Load"/>), each with its hits (none for most lines).</param>
 /// <param name="Problem">Text when the file can't be read, is cut or can't be searched; else null.</param>
 public sealed record FileContent(string Path, IReadOnlyList<LineMatch> Lines, string? Problem)
@@ -46,8 +46,9 @@ public sealed record FileContent(string Path, IReadOnlyList<LineMatch> Lines, st
         LineMatcher? matcher = CreateMatcher(query, ref problem);
         try
         {
-            FileKind kind = FileKind.DetectFile(path);
-            using FileStream stream = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            using FileSource source = new();
+            FileKind kind = source.DetectKind(path);
+            using Stream stream = source.Open(path);
             using StreamReader reader = new(stream, kind.Encoding, detectEncodingFromByteOrderMarks: !kind.IsBinary);
             int charactersLeft = maxCharacters;
             while (reader.ReadLine() is string read)
@@ -73,7 +74,7 @@ public sealed record FileContent(string Path, IReadOnlyList<LineMatch> Lines, st
                 lines.Add(new LineMatch(lines.Count + 1, line, hits));
             }
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ZipFiles.IsReadError(ex))
         {
             problem = $"File not readable: {ex.Message}";
         }

@@ -59,6 +59,12 @@ public sealed record FileKind(bool IsBinary, Encoding Encoding)
     public static FileKind DetectFile(string path)
     {
         using FileStream stream = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        return DetectStream(stream);
+    }
+
+    /// <summary>Reads the first <see cref="SampleSize"/> bytes of a stream and decides.</summary>
+    public static FileKind DetectStream(Stream stream)
+    {
         byte[] buffer = new byte[SampleSize];
         int length = stream.ReadAtLeast(buffer, SampleSize, throwOnEndOfStream: false);
         return Detect(buffer.AsSpan(0, length));

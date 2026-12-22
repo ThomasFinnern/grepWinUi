@@ -184,7 +184,8 @@ internal sealed class FileViewForm : Form
         _previousHit.Enabled = _position.HasPreviousHit;
         _nextHit.Enabled = _position.HasNextHit;
         _nextFile.Enabled = _position.HasNextFile;
-        _edit.Enabled = _content is { Lines.Count: > 0 };
+        // An editor can't open a file inside a ZIP file.
+        _edit.Enabled = _content is { Lines.Count: > 0 } content && !ZipFiles.IsInside(content.Path);
         if (_content is not null)
         {
             _positionText.Text = _position.Text;

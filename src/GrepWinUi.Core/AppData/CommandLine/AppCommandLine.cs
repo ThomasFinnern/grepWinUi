@@ -7,7 +7,7 @@ namespace GrepWinUi.Core.AppData.CommandLine;
 /// Command line items of grepWinUi (parsed by lib_CommandLine). Search options carry the names of the
 /// <see cref="SearchQuery"/> fields, view options the names of <see cref="Config.ResultViewOptions"/> fields
 /// (copied by name: <see cref="CommandLineMapping"/>); null = not given. Options that still have no effect
-/// (ZIP, fixed-width and delimited fields) are left out.
+/// (fixed-width and delimited fields) are left out.
 /// </summary>
 [Command(SearchCommand, "Search with the options given so far, in a new result window (waits until done)")]
 [Command(ReplaceCommand, "Replace in the result of the last Search (asks once before writing)")]
@@ -104,6 +104,10 @@ public sealed class AppCommandLine
     /// <summary>See <see cref="SearchQuery.FileNamesAsRegex"/>.</summary>
     [Option("File names are a regular expression")]
     public bool? FileNamesAsRegex { get; set; }
+
+    /// <summary>See <see cref="SearchQuery.SearchInsideZipArchives"/>.</summary>
+    [Option("Search the files inside ZIP files too")]
+    public bool? SearchInsideZipArchives { get; set; }
 
     /// <summary>See <see cref="SearchQuery.SkipBinaryFiles"/>.</summary>
     [Option("Skip binary files")]

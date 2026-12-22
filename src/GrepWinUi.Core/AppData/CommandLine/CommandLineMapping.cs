@@ -68,6 +68,7 @@ public static class CommandLineMapping
             // --- File names ---
             [nameof(AppCommandLine.FileNames)] = (items, target) => target.Query.FileNames = items.FileNames!,
             [nameof(AppCommandLine.FileNamesAsRegex)] = (items, target) => target.Query.FileNamesAsRegex = items.FileNamesAsRegex!.Value,
+            [nameof(AppCommandLine.SearchInsideZipArchives)] = (items, target) => target.Query.SearchInsideZipArchives = items.SearchInsideZipArchives!.Value,
             [nameof(AppCommandLine.SkipBinaryFiles)] = (items, target) => target.Query.SkipBinaryFiles = items.SkipBinaryFiles!.Value,
             [nameof(AppCommandLine.OnlyBinaryFiles)] = (items, target) => target.Query.OnlyBinaryFiles = items.OnlyBinaryFiles!.Value,
             [nameof(AppCommandLine.SkipByExtension)] = (items, target) => target.Query.SkipByExtension = items.SkipByExtension!.Value,

@@ -110,7 +110,7 @@ public static class Replacer
     /// <summary>
     /// Replaces in all <paramref name="files"/> (the files of a search result) one after the other.
     /// With <see cref="SearchQuery.ConfirmEachFile"/> <paramref name="confirm"/> is asked before each file
-    /// (No: skipped, Cancel: stop). <paramref name="cancel"/> stops between files.
+    /// (No: skipped, Cancel: stop; not asked for files inside a ZIP file, they are never changed). <paramref name="cancel"/> stops between files.
     /// </summary>
     /// <param name="progress">Gets the number of files handled so far after each file.</param>
     public static ReplaceReport ReplaceAll(
@@ -125,7 +125,7 @@ public static class Replacer
             {
                 return new ReplaceReport(outcomes, Cancelled: true);
             }
-            if (query.ConfirmEachFile && confirm is not null && file.Lines.Count > 0)
+            if (query.ConfirmEachFile && confirm is not null && file.Lines.Count > 0 && !ZipFiles.IsInside(file.Path))
             {
                 ReplaceAnswer answer = confirm(file);
                 if (answer == ReplaceAnswer.Cancel)
@@ -157,6 +157,10 @@ public static class Replacer
         if (file.Lines.Count == 0 || file.Lines.All(line => line.Hits.Count == 0))
         {
             return Problem("no hits in the result.");
+        }
+        if (ZipFiles.IsInside(path))
+        {
+            return Problem("the file is inside a ZIP file.");
         }
 
         try
