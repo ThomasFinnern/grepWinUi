@@ -50,6 +50,7 @@ public static class SearchQueryText
     {
         SearchQuery d = new();
         return query.IncludeSubfolders != d.IncludeSubfolders
+            || query.LimitFolderDepth != d.LimitFolderDepth
             || query.FolderNamesAsRegex != d.FolderNamesAsRegex
             || query.FolderNamePattern != d.FolderNamePattern
             || query.BaseNameAsRegex != d.BaseNameAsRegex

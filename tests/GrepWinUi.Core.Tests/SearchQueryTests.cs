@@ -180,5 +180,7 @@ public sealed class SearchQueryTests : IDisposable
         SkipFolders = true,
         SkippedFolders = ".git bin obj",
         SkipFoldersAsRegex = true,
+        LimitFolderDepth = true,
+        MaxFolderDepth = 3,
     };
 }

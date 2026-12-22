@@ -226,6 +226,7 @@ public sealed class SearchFormLogicTests : IDisposable
         Assert.False(SearchQueryText.HasFolderOptions(new SearchQuery()));
         Assert.True(SearchQueryText.HasFileNameOptions(new SearchQuery { SkipByExtension = true }));
         Assert.True(SearchQueryText.HasFolderOptions(new SearchQuery { IncludeSubfolders = false }));
+        Assert.True(SearchQueryText.HasFolderOptions(new SearchQuery { LimitFolderDepth = true }));
     }
 
     [Fact]

@@ -76,6 +76,37 @@ public sealed class FileFilterTests : IDisposable
         Assert.Equal(["a.cs", "readme.txt"], Find(query));
     }
 
+    [Theory]
+    [InlineData(true, true, 0, "a.cs")]
+    [InlineData(true, true, 1, @".git\g.cs|a.cs|my folder\m.cs|other\o.cs|src\x.cs")]
+    [InlineData(true, true, 2, @".git\g.cs|a.cs|my folder\m.cs|other\o.cs|src\bin\out.cs|src\deep\d.cs|src\tests\t.cs|src\x.cs")]
+    [InlineData(true, true, 3, "*")]
+    [InlineData(true, false, 1, "*")]
+    [InlineData(false, true, 2, "a.cs")]
+    public void LimitFolderDepth_LevelsBelowTheStartFolder(bool subfolders, bool limit, int depth, string expected)
+    {
+        Directory.CreateDirectory(Path.Combine(_root, @"src\deep\er"));
+        File.WriteAllText(Path.Combine(_root, @"src\deep\d.cs"), "x");
+        File.WriteAllText(Path.Combine(_root, @"src\deep\er\e.cs"), "x");
+        string[] all = [@".git\g.cs", "a.cs", @"my folder\m.cs", @"other\o.cs", @"src\bin\out.cs", @"src\deep\d.cs", @"src\deep\er\e.cs", @"src\tests\t.cs", @"src\x.cs"];
+        string[] wanted = expected == "*" ? all : expected.Split('|');
+        SearchQuery query = Query("*.cs");
+        (query.IncludeSubfolders, query.LimitFolderDepth, query.MaxFolderDepth) = (subfolders, limit, depth);
+
+        Assert.Equal(wanted.Order(StringComparer.Ordinal), Find(query).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void LimitFolderDepth_EachStartFolderCountsItself_FilesOnce()
+    {
+        SearchQuery query = Query("*.cs");
+        query.FolderName = $"\"{_root}\" \"{Path.Combine(_root, "src")}\"";
+        (query.LimitFolderDepth, query.MaxFolderDepth) = (true, 1);
+
+        Assert.Equal([@".git\g.cs", "a.cs", @"my folder\m.cs", @"other\o.cs", @"src\bin\out.cs", @"src\tests\t.cs", @"src\x.cs"],
+            Find(query).Order(StringComparer.Ordinal));
+    }
+
     [Fact]
     public void SkipFolders_NamesAndWildcardsWithTheirSubfolders()
     {

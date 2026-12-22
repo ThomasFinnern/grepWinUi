@@ -67,6 +67,8 @@ internal sealed class SearchPropertiesForm : Form
     // --- Folders ---
     private readonly ComboBox _folders = TextCombo();
     private readonly CheckBox _recurseFolders = Check("Include subfolders", isChecked: true);
+    private readonly CheckBox _limitDepth = Check("Limit depth to");
+    private readonly NumericUpDown _maxDepth = Number();
     private readonly CheckBox _regexFolderNames = Check("Folder names as RegEx");
     private readonly RadioButton _regexPathAndFileName = Radio("path and file name");
     private readonly RadioButton _regexPathName = Radio("path name");
@@ -103,6 +105,9 @@ internal sealed class SearchPropertiesForm : Form
         _olderThanUnit.Items.AddRange(Enum.GetValues<TimeUnit>().Cast<object>().ToArray());
         _fieldSeparator.Items.AddRange([.. LineParts.CommonSeparators]);
         OnlyOneOf(_onlyInColumns, _onlyInFields);
+        _maxDepth.Minimum = 1;
+        _recurseFolders.CheckedChanged += (_, _) => EnableDepth();
+        _limitDepth.CheckedChanged += (_, _) => EnableDepth();
         _buttons = Buttons();
         LimitShowToKeep(_showLinesBefore, _keepLinesBefore);
         LimitShowToKeep(_showLinesAfter, _keepLinesAfter);
@@ -203,6 +208,9 @@ internal sealed class SearchPropertiesForm : Form
         _skipExtensions.Text = q.SkippedExtensions;
 
         _recurseFolders.Checked = q.IncludeSubfolders;
+        _limitDepth.Checked = q.LimitFolderDepth;
+        SetNumber(_maxDepth, q.MaxFolderDepth);
+        EnableDepth();
         _regexFolderNames.Checked = q.FolderNamesAsRegex;
         _folderNamePattern.Text = q.FolderNamePattern;
         _regexPathAndFileName.Checked = q.RegularExpressionOn == RegexTarget.PathAndFileName;
@@ -259,6 +267,8 @@ internal sealed class SearchPropertiesForm : Form
 
         q.FolderName = _folders.Text;
         q.IncludeSubfolders = _recurseFolders.Checked;
+        q.LimitFolderDepth = _limitDepth.Checked;
+        q.MaxFolderDepth = (int)_maxDepth.Value;
         q.FolderNamesAsRegex = _regexFolderNames.Checked;
         q.FolderNamePattern = _folderNamePattern.Text;
         q.RegularExpressionOn = _regexPathName.Checked ? RegexTarget.PathName : RegexTarget.PathAndFileName;
@@ -366,6 +376,13 @@ internal sealed class SearchPropertiesForm : Form
     {
         combo.Items.AddRange(SearchQueryText.DropDownItems(current, items, comparer).Cast<object>().ToArray());
         combo.Text = current;
+    }
+
+    /// <summary>The depth needs "Include subfolders", its number also "Limit depth to".</summary>
+    private void EnableDepth()
+    {
+        _limitDepth.Enabled = _recurseFolders.Checked;
+        _maxDepth.Enabled = _recurseFolders.Checked && _limitDepth.Checked;
     }
 
     private static void SetNumber(NumericUpDown number, int value) =>
@@ -521,13 +538,14 @@ internal sealed class SearchPropertiesForm : Form
     /// <summary>Folder options; the RegEx kind line sits right below "RegEx folder names" over both columns.</summary>
     private Control FolderOptions()
     {
-        TableLayoutPanel table = new() { AutoSize = true, ColumnCount = 2, RowCount = 3, Margin = Padding.Empty };
+        TableLayoutPanel table = new() { AutoSize = true, ColumnCount = 2, RowCount = 4, Margin = Padding.Empty };
         table.Controls.Add(_recurseFolders, 0, 0);
         table.Controls.Add(_baseNameRegex, 1, 0);
-        table.Controls.Add(_regexFolderNames, 0, 1);
+        table.Controls.Add(Row(_limitDepth, _maxDepth, Caption("levels")), 0, 1);
+        table.Controls.Add(_regexFolderNames, 0, 2);
         table.Controls.Add(DependentRow(_baseNameRegex, _baseNamePattern), 1, 1);
         Control regexKind = DependentRow(_regexFolderNames, _folderNamePattern, Caption("on (below the start folder):"), _regexPathAndFileName, _regexPathName);
-        table.Controls.Add(regexKind, 0, 2);
+        table.Controls.Add(regexKind, 0, 3);
         table.SetColumnSpan(regexKind, 2);
 
         return Column(

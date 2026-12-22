@@ -184,7 +184,7 @@ See file doc\netGrepWin\netGrepWin.code.md and the other files in folder doc\net
 
 
 ## Roadmap
-One step = one session. Steps 1–53 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b, 40b, 47b, 47c) and 59 are done.
+One step = one session. Steps 1–53 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b, 40b, 47b, 47c) and 59, 60 are done.
 Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUicode.md`, section 8.
 31. [x] Search in found files ("Only in files of current result", Search → Search in Files),
        "search again" key (Search → Restart search)
@@ -244,7 +244,7 @@ Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUico
        selected file / Selected file, Tools → Copy search ID 2 clipboard / Feed back on error
 59. [x] Skip folders with regex: checkbox "Regular expression" (`SkipFoldersAsRegex`), checked against the folder name and the
        path below the start folder
-60. [ ] . 
+60. [x] Limit the folder depth to a number of levels (`LimitFolderDepth`, `MaxFolderDepth`), Folder name section
 61. [ ] . 
 62. [ ] . 
 63. [ ] . 
@@ -262,4 +262,4 @@ differ from the standard values; each option table line then gets both direction
 
 
 ## Current step
-54 (save result as text, HTML, PDF) is next; 54–58 = the menu items that still have a `*`, 60 and later are empty
+54 (save result as text, HTML, PDF) is next; 54–58 = the menu items that still have a `*`, 61 and later are empty

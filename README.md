@@ -127,6 +127,9 @@ redesign from start with the help of AI
     double quotes (`"d:\My Folder" e:\src`). A single folder with blanks also works without quotes.
     Each file is searched once, also when folders overlap; a missing folder is listed as a problem.
   - **Include subfolders:** search the subfolders too.
+  - **Limit depth to … levels:** searches only so many levels below each start folder: 1 = the start folder and its direct
+    subfolders, 2 = also their subfolders, and so on. Deeper folders are not opened. A ZIP file within the depth is
+    searched completely. Command line: `/LimitFolderDepth=true /MaxFolderDepth=2`.
   - **File names as RegEx:** "File names" is one regular expression on the file name (upper / lower
     case ignored, a part of the name is enough), e.g. `\.(cs|md)$`.
   - **Skip by extension:** e.g. `*.exe .dll obj` skips files with these extensions. The `...` button opens a

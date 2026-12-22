@@ -155,6 +155,14 @@ public sealed class AppCommandLine
     [Option("Search in subfolders too")]
     public bool? IncludeSubfolders { get; set; }
 
+    /// <summary>See <see cref="SearchQuery.LimitFolderDepth"/>.</summary>
+    [Option("Search only MaxFolderDepth levels of subfolders")]
+    public bool? LimitFolderDepth { get; set; }
+
+    /// <summary>See <see cref="SearchQuery.MaxFolderDepth"/>.</summary>
+    [Option("Levels of subfolders for LimitFolderDepth (1 = direct subfolders)")]
+    public int? MaxFolderDepth { get; set; }
+
     /// <summary>See <see cref="SearchQuery.FolderNamesAsRegex"/>.</summary>
     [Option("Filter files by FolderNamePattern")]
     public bool? FolderNamesAsRegex { get; set; }

@@ -109,6 +109,12 @@ public sealed class SearchQuery
     /// <summary>Search in subfolders too.</summary>
     public bool IncludeSubfolders { get; set; } = true;
 
+    /// <summary>Search only <see cref="MaxFolderDepth"/> levels of subfolders (with <see cref="IncludeSubfolders"/>).</summary>
+    public bool LimitFolderDepth { get; set; } = false;
+
+    /// <summary>Levels below each start folder for <see cref="LimitFolderDepth"/>: 1 = the start folder and its direct subfolders.</summary>
+    public int MaxFolderDepth { get; set; } = 1;
+
     /// <summary>Filter files by <see cref="FolderNamePattern"/> on their path below the start folder.</summary>
     public bool FolderNamesAsRegex { get; set; } = false;
 

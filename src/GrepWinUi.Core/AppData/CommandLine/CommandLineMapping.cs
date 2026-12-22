@@ -83,6 +83,8 @@ public static class CommandLineMapping
             // --- Folders ---
             [nameof(AppCommandLine.FolderName)] = (items, target) => target.Query.FolderName = items.FolderName!,
             [nameof(AppCommandLine.IncludeSubfolders)] = (items, target) => target.Query.IncludeSubfolders = items.IncludeSubfolders!.Value,
+            [nameof(AppCommandLine.LimitFolderDepth)] = (items, target) => target.Query.LimitFolderDepth = items.LimitFolderDepth!.Value,
+            [nameof(AppCommandLine.MaxFolderDepth)] = (items, target) => target.Query.MaxFolderDepth = items.MaxFolderDepth!.Value,
             [nameof(AppCommandLine.FolderNamesAsRegex)] = (items, target) => target.Query.FolderNamesAsRegex = items.FolderNamesAsRegex!.Value,
             [nameof(AppCommandLine.FolderNamePattern)] = (items, target) => target.Query.FolderNamePattern = items.FolderNamePattern!,
             [nameof(AppCommandLine.RegularExpressionOn)] = (items, target) => target.Query.RegularExpressionOn = items.RegularExpressionOn!.Value,

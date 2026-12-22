@@ -6,7 +6,7 @@ namespace GrepWinUi.Core.Search;
 
 /// <summary>
 /// Finds the files to search: the folders of "Folder name" (<see cref="FolderList"/>, each with its
-/// subfolders if wanted), filtered by <see cref="FileFilter"/> (file names as wildcards like "*.cs *.md"
+/// subfolders if wanted, all or up to a depth), filtered by <see cref="FileFilter"/> (file names as wildcards like "*.cs *.md"
 /// with Windows rules or as RegEx, skip by extension, skip folders, folder names / base name as RegEx).
 /// Each file comes once, files of a folder before its subfolders, both sorted by name. Missing folders
 /// and folders that can't be read are skipped and noted in <see cref="Problems"/>.
@@ -70,12 +70,16 @@ public sealed class FileFinder
                 _problems.Add($"Folder not found: '{folder}'");
             }
         }
-        return FindInAll(roots, filter, dates, query.IncludeSubfolders, query.SearchInsideZipArchives, cancel);
+        return FindInAll(roots, filter, dates, SubfolderLevels(query), query.SearchInsideZipArchives, cancel);
     }
+
+    /// <summary>Levels of subfolders to search below each start folder: 0 = none, <see cref="int.MaxValue"/> = all.</summary>
+    private static int SubfolderLevels(SearchQuery query) =>
+        !query.IncludeSubfolders ? 0 : query.LimitFolderDepth ? Math.Max(0, query.MaxFolderDepth) : int.MaxValue;
 
     /// <summary>Files of all start folders; a file found from two overlapping start folders comes once.</summary>
     private IEnumerable<string> FindInAll(
-        List<string> roots, FileFilter filter, FileDateFilter dates, bool includeSubfolders, bool insideZips, CancellationToken cancel)
+        List<string> roots, FileFilter filter, FileDateFilter dates, int subfolderLevels, bool insideZips, CancellationToken cancel)
     {
         HashSet<string> found = new(StringComparer.OrdinalIgnoreCase);
         // Upper and lower case differ inside a ZIP file.
@@ -83,7 +87,7 @@ public sealed class FileFinder
         foreach (string root in roots)
         {
             string fullRoot = Path.GetFullPath(root);
-            foreach (Found file in FindIn(fullRoot, fullRoot, filter, includeSubfolders, insideZips, cancel))
+            foreach (Found file in FindIn(fullRoot, fullRoot, filter, subfolderLevels, insideZips, cancel))
             {
                 if (dates.IsActive && !dates.Accepts(file.ModifiedInZip ?? LastWriteTime(file.Path)))
                 {
@@ -98,7 +102,7 @@ public sealed class FileFinder
     }
 
     private IEnumerable<Found> FindIn(
-        string root, string folder, FileFilter filter, bool includeSubfolders, bool insideZips, CancellationToken cancel)
+        string root, string folder, FileFilter filter, int subfolderLevels, bool insideZips, CancellationToken cancel)
     {
         if (cancel.IsCancellationRequested)
         {
@@ -132,7 +136,7 @@ public sealed class FileFinder
             }
         }
 
-        if (!includeSubfolders)
+        if (subfolderLevels == 0)
         {
             yield break;
         }
@@ -142,7 +146,7 @@ public sealed class FileFinder
             {
                 continue;
             }
-            foreach (Found file in FindIn(root, subfolder, filter, includeSubfolders, insideZips, cancel))
+            foreach (Found file in FindIn(root, subfolder, filter, subfolderLevels - 1, insideZips, cancel))
             {
                 yield return file;
             }

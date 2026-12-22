@@ -165,7 +165,7 @@ No admin rights needed: nothing is written next to the exe.
     file date filter (`ModifiedWithinLast` value + `TimeUnit`, `ModifiedBetween` from/to).
   - File names (space separated patterns, default `*.*`) + options: `FileNamesAsRegex`,
     `SearchInsideZipArchives`, `SkipBinaryFiles`, `OnlyBinaryFiles`, `SkipByExtension` + list.
-  - Folder name + options: `IncludeSubfolders` (default on), `FolderNamesAsRegex` with
+  - Folder name + options: `IncludeSubfolders` (default on), `LimitFolderDepth` + `MaxFolderDepth` (step 60), `FolderNamesAsRegex` with
     `RegularExpressionOn` (`RegexTarget.PathAndFileName` / `PathName`), `BaseNameAsRegex` + pattern,
     `SkipFolders` + list.
   - `CountFilesFirst`.
@@ -213,7 +213,8 @@ No admin rights needed: nothing is written next to the exe.
   separated Win32 wildcards (`FileSystemName.MatchesWin32Expression`, case ignored, `*.*` = all, empty =
   all). Each file once (one pass per folder, all patterns checked; a `HashSet` across overlapping start
   folders), files of a folder before its subfolders, both sorted by name. Missing / unreadable folders →
-  `Problems`, the search goes on. `FoldersSearched` counts. Returned paths are full paths.
+  `Problems`, the search goes on. `FoldersSearched` counts. Returned paths are full paths. `SubfolderLevels` (step 60): levels below
+  each start folder (0 = none, `int.MaxValue` = all), one less per subfolder; not applied inside ZIP files.
 - `ResultMode` (step 24): `Of(query)` = FirstMatchOnly / NonMatchingLines / FilesWithoutMatch / FileNamesOnly;
   `NoLines`, `CountOf(file)` (hits, or lines with NonMatchingLines; `SearchResult.MatchCount` is their sum),
   `Counts(result)` ("12 matches in 3 files from 57 files searched", "… lines without match in …",

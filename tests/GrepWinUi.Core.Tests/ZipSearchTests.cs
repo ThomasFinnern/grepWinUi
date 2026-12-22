@@ -64,6 +64,8 @@ public sealed class ZipSearchTests : IDisposable
         (date.FilterByFileDate, date.ModifiedWithinLast, date.ModifiedWithinValue, date.ModifiedWithinUnit) = (true, true, 1, TimeUnit.Days);
         SearchQuery topOnly = Query();
         topOnly.IncludeSubfolders = false;
+        SearchQuery depth = Query();
+        (depth.LimitFolderDepth, depth.MaxFolderDepth) = (true, 1);
 
         Assert.Equal(["a.cs", @"b.zip\main.cs", @"b.zip\src\deep\x.cs", @"sub\c.ZIP\c.cs"], Found(skipFolders));
         Assert.Equal(Found(skipFolders), Found(skipByName));
@@ -73,6 +75,8 @@ public sealed class ZipSearchTests : IDisposable
         Assert.Equal([@"b.zip\src\bin\y.cs", @"b.zip\src\deep\x.cs"], Found(folderRegex));
         Assert.Equal(["a.cs"], Found(date));
         Assert.Equal(["a.cs", @"b.zip\main.cs", @"b.zip\src\bin\y.cs", @"b.zip\src\deep\x.cs"], Found(topOnly));
+        // All folders inside a ZIP file are searched, whatever the depth.
+        Assert.Equal(Found(Query()), Found(depth));
     }
 
     [Fact]
