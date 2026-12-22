@@ -569,8 +569,13 @@ program, Search string token, File name token, Folder name token. Works on `AppC
   keeps that result, also when the form searches again. Pages above `MaxDirectLength` go through
   `%TEMP%\GrepWinUi\FileView_<guid>.html` (deleted on close). `ShowAgain()` after a CSS change.
   Edit: `ExternalEditor` (Core: `Standard` list, `FirstExisting`, `ArgumentsFor` with `{file}` / `{line}`) at
-  `FileContent.LineOfHit`; choosing the editors in Settings: step 40b. Buttons are disabled at
+  `FileContent.LineOfHit`; started by `EditorStarter.Open` (App), shared with the right click menu. Buttons are disabled at
   the first / last hit and file (old program: "End of file reached. Press again …").
+- **Right click on a file** (steps 40b and 44): `OnFileListMenu` (`ContextMenuRequested` of the file list pane) asks the page
+  for the clicked row (`ResultPageScript.GetMenuFile` / `ParseMenuFile`) and replaces the browser's menu items: File view,
+  Edit (`FileResult.FirstLineNumber()`), `FileCopyEntry.All`. Beside the rows the browser's menu stays. A WinForms menu
+  was not used: it doesn't close on a click inside a WebView2. Decided: one automatic editor, no Settings page; not the
+  Windows standard program (it would run a `.bat` or `.exe`).
 - **Keys in the WebView2 panes:** the WinForms WebView2 control only raises its own `KeyDown` for
   shortcut keys and doesn't pass them to the window, so the main menu never sees them (Ctrl+F would
   open the browser's find bar). `OnPaneKeyDown` looks the key up with `MainMenu.FindShortcut`
@@ -666,7 +671,7 @@ Taken from `netGrepWin.code.md`; details per step in the roadmap.
 - **MDI commands and keys** act on the active result form.
 - **Lists** are saved on each change.
 - **Result form:**
-  - File list: Size and Date columns; right click with external editors (step 40b).
+  - File list: Size and Date columns.
   - Matching lines: styling details compared with the old program are open (font size 9pt vs. 8pt).
 - **Old drawbacks to avoid:** UI freezes while searching (→ async), results lost after a popup
   question, admin rights for config (→ `%AppData%`).

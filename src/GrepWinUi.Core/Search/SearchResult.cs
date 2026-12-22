@@ -37,6 +37,9 @@ public sealed record FileResult(string Path, IReadOnlyList<LineMatch> Lines, IRe
 {
     /// <summary>Non-matching lines kept before / after the matching lines, in file order.</summary>
     public IReadOnlyList<ContextLine> ContextLines { get; init; } = ContextLines ?? [];
+
+    /// <summary>Number of the first found line; 1 for a file without lines (e.g. "File names only").</summary>
+    public int FirstLineNumber() => Lines.Count > 0 ? Lines[0].LineNumber : 1;
 }
 
 /// <summary>A non-matching line kept near a matching line (shown as line before / after a match).</summary>

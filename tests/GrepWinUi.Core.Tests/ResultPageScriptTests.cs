@@ -39,6 +39,33 @@ public sealed class ResultPageScriptTests
         Assert.Contains("'dblclick'", ResultPageScript.FileList);
     }
 
+    [Theory]
+    [InlineData("0", 0)]
+    [InlineData("12", 12)]
+    [InlineData("null", null)]
+    [InlineData("-1", null)]
+    [InlineData("", null)]
+    public void ParseMenuFile_IndexOrNull(string json, int? expected)
+    {
+        Assert.Equal(expected, ResultPageScript.ParseMenuFile(json));
+        Assert.Contains("'contextmenu'", ResultPageScript.FileList);
+    }
+
+    [Fact]
+    public void CopyEntries_NamePathCompletePath()
+    {
+        Assert.Equal(["Copy file name", "Copy path", "Copy complete path"], FileCopyEntry.All.Select(entry => entry.Label));
+        Assert.Equal(["a b.cs", @"c:\my src", @"c:\my src\a b.cs"], FileCopyEntry.All.Select(entry => entry.TextOf(@"c:\my src\a b.cs")));
+        Assert.Equal(@"c:\", FileCopyEntry.All[1].TextOf(@"c:\a.cs"));
+    }
+
+    [Fact]
+    public void FirstLineNumber_FirstFoundLineOr1()
+    {
+        Assert.Equal(2, Result().Files[1].FirstLineNumber());
+        Assert.Equal(1, new FileResult("a.cs", []).FirstLineNumber());
+    }
+
     [Fact]
     public void ScrollToFile_UsesFileId()
     {

@@ -1,5 +1,3 @@
-using System.ComponentModel;
-using System.Diagnostics;
 using GrepWinUi.Core.Search;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
@@ -20,7 +18,6 @@ internal sealed class FileViewForm : Form
     private readonly Button _nextHit = NavigationButton(">");
     private readonly Button _nextFile = NavigationButton(">>");
     private readonly Button _edit = new() { Text = "Edit", Width = 75, Height = 27, Margin = new Padding(12, 3, 3, 3) };
-    private readonly ExternalEditor _editor = ExternalEditor.FirstExisting(ExternalEditor.Standard, File.Exists);
     private readonly Label _positionText = new() { AutoSize = true, Margin = new Padding(12, 9, 12, 0) };
     private readonly ToolTip _toolTip = new();
     private readonly StorageFolders _cssFolders;
@@ -61,7 +58,7 @@ internal sealed class FileViewForm : Form
         _toolTip.SetToolTip(_previousHit, "Previous hit");
         _toolTip.SetToolTip(_nextHit, "Next hit");
         _toolTip.SetToolTip(_nextFile, "Next file of the result");
-        _toolTip.SetToolTip(_edit, $"Open the file in {_editor.Name} at the current hit");
+        _toolTip.SetToolTip(_edit, $"Open the file in {EditorStarter.Editor.Name} at the current hit");
         _edit.Click += (_, _) => EditFile();
         _previousHit.Click += (_, _) => MoveHit(-1);
         _nextHit.Click += (_, _) => MoveHit(1);
@@ -116,18 +113,9 @@ internal sealed class FileViewForm : Form
     /// <summary>Opens the file in the external editor at the line of the current hit.</summary>
     private void EditFile()
     {
-        if (_content is not FileContent content)
+        if (_content is FileContent content)
         {
-            return;
-        }
-        try
-        {
-            string arguments = _editor.ArgumentsFor(content.Path, content.LineOfHit(_position.Hit));
-            using Process? process = Process.Start(new ProcessStartInfo(_editor.ProgramPath, arguments) { UseShellExecute = false });
-        }
-        catch (Exception ex) when (ex is Win32Exception or IOException)
-        {
-            MessageBox.Show(this, $"{_editor.Name} can't be started:\n{ex.Message}", "Edit", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            EditorStarter.Open(this, content.Path, content.LineOfHit(_position.Hit));
         }
     }
 

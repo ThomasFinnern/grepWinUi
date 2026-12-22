@@ -86,6 +86,61 @@ internal sealed class ResultForm : Form
     }
 
     /// <summary>
+    /// Right click on a file in the file list: menu with File view, Edit and the copy entries instead of the
+    /// browser's menu (which stays beside the rows).
+    /// </summary>
+    private async void OnFileListMenu(object? sender, CoreWebView2ContextMenuRequestedEventArgs e)
+    {
+        // The menu opens when the deferral is completed.
+        using CoreWebView2Deferral deferral = e.GetDeferral();
+        try
+        {
+            string json = await _fileListPane.ExecuteScriptAsync(ResultPageScript.GetMenuFile);
+            if (ResultPageScript.ParseMenuFile(json) is not int index || Result is not SearchResult result || index >= result.Files.Count)
+            {
+                return;
+            }
+
+            FileResult file = result.Files[index];
+            CoreWebView2Environment environment = _fileListPane.CoreWebView2.Environment;
+            void Add(string label, Action action)
+            {
+                CoreWebView2ContextMenuItem item = environment.CreateContextMenuItem(label, null, CoreWebView2ContextMenuItemKind.Command);
+                // Run after the WebView2 event has returned: the action may open a window.
+                item.CustomItemSelected += (_, _) => BeginInvoke(action);
+                e.MenuItems.Add(item);
+            }
+            void AddSeparator() =>
+                e.MenuItems.Add(environment.CreateContextMenuItem("", null, CoreWebView2ContextMenuItemKind.Separator));
+
+            e.MenuItems.Clear();
+            Add("File view", () => OpenFileView(index));
+            Add($"Edit ({EditorStarter.Editor.Name})", () => EditorStarter.Open(this, file.Path, file.FirstLineNumber()));
+            AddSeparator();
+            foreach (FileCopyEntry entry in FileCopyEntry.All)
+            {
+                Add(entry.Label, () => CopyText(entry.TextOf(file.Path)));
+            }
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.COMException)
+        {
+            // The form was closed meanwhile: no menu.
+        }
+    }
+
+    private void CopyText(string text)
+    {
+        try
+        {
+            Clipboard.SetText(text);
+        }
+        catch (System.Runtime.InteropServices.ExternalException ex)
+        {
+            MessageBox.Show(this, "The clipboard is in use by another program.\n" + ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
+    /// <summary>
     /// Shows file number <paramref name="index"/> of the result in the file view of this form (one window per
     /// result form, used again for the next file).
     /// </summary>
@@ -409,6 +464,7 @@ internal sealed class ResultForm : Form
         {
             CoreWebView2Environment environment = await _webViewEnvironment;
             await _fileListPane.EnsureCoreWebView2Async(environment);
+            _fileListPane.CoreWebView2.ContextMenuRequested += OnFileListMenu;
             await _matchingLinesPane.EnsureCoreWebView2Async(environment);
             _fileListPane.NavigateToString(HintPage(ResultCss.FileListFileName, "No search yet: Search → Search (Ctrl+F), then Start search."));
             _matchingLinesPane.NavigateToString(HintPage(ResultCss.MatchingLinesFileName, ""));

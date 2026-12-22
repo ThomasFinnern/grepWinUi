@@ -180,7 +180,7 @@ See file doc\netGrepWin\netGrepWin.code.md and the other files in folder doc\net
 
 
 ## Roadmap
-One step = one session. Steps 1–40 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b) are done.
+One step = one session. Steps 1–40 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b, 40b) and 44 are done.
 Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUicode.md`, section 8.
 31. [x] Search in found files ("Only in files of current result", Search → Search in Files),
        "search again" key (Search → Restart search)
@@ -204,13 +204,12 @@ Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUico
        line numbers, hits highlighted, `<` `>` previous / next hit, `<<` `>>` previous / next file, Edit (first
        existing of Notepad++, VS Code, Notepad, at the current hit), Exit at the right edge; own style
        sheet `FileView.css` with a Settings page
-40b. [ ] Right click on a file: "Open with …" for up to three external editors (option D) at the first hit; Settings
-       page "Editors" (name, program, parameters with `{file}` and `{line}`; standard: Notepad++, VS Code, Notepad;
-       only editors that exist are offered); the "Edit" button of the file view uses these settings
+40b. [x] Right click on a file in the file list: File view, Edit (same editor as in the file view, at the first found
+       line), copy entries of step 44; decided: one automatic editor, no Settings page
 41. [ ] Separator line after Menu - "Settings" and before "Command line search parameter"
 42. [ ] Time and size of file 
 43. [ ] No icon on left of File menu
-44. [ ] Right click in filename top: offer copy filename, path, complete path
+44. [x] Right click in filename top: offer copy filename, path, complete path (done with 40b)
 45. [ ] Search string select button "[...]": ? what did i have in the old Project ?
 46. [ ] File names select button "[...]": a form with the list of last file names inputs, check old solution
 47. [ ] Skip folders select button "[...]": a form with list of folder inputs (min last 10 and one empty) where each has a button behind to used open folder, check old solution
@@ -237,10 +236,11 @@ Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUico
 68. [ ] . 
 69. [ ] . 
 
-Ideas for later (not planned): Explorer right-click entry,
+Ideas for later (not planned): Explorer right-click entry, external editor of your choice in Settings (program and
+parameters with `{file}` and `{line}`),
 command line of the active search (window with "grepWinUi.exe /SearchString=… … Search" to copy; only options that
 differ from the standard values; each option table line then gets both directions, field ↔ option).
 
 
 ## Current step
-Step 40b (right click: external editors)
+Step 41 (separator line in the Options menu)

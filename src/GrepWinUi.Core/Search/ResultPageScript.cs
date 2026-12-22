@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 
 namespace GrepWinUi.Core.Search;
@@ -19,7 +20,8 @@ public static class ResultPageScript
     /// Script of the file list page: a click on a row with <c>data-file</c> marks that row (CSS class
     /// <c>highlight</c>, as in the old program; any other row loses it) and posts
     /// <c>{"kind":"click","file":index}</c> to the program; a double click posts the kind <c>open</c>
-    /// (and removes the text selection the browser makes).
+    /// (and removes the text selection the browser makes). A right click marks the row like a click and keeps its
+    /// index in <c>menuFile</c> (null beside the rows) for the menu, see <see cref="GetMenuFile"/>.
     /// </summary>
     public const string FileList = """
         function post(kind, row) {
@@ -27,12 +29,20 @@ public static class ResultPageScript
                 window.chrome.webview.postMessage({ kind: kind, file: Number(row.dataset.file) });
             }
         }
-        document.addEventListener('click', function (event) {
-            var row = event.target.closest('tr[data-file]');
-            if (!row) { return; }
+        var menuFile = null;
+        function select(row) {
             document.querySelectorAll('tr.highlight').forEach(function (other) { other.classList.remove('highlight'); });
             row.classList.add('highlight');
             post('click', row);
+        }
+        document.addEventListener('click', function (event) {
+            var row = event.target.closest('tr[data-file]');
+            if (row) { select(row); }
+        });
+        document.addEventListener('contextmenu', function (event) {
+            var row = event.target.closest('tr[data-file]');
+            menuFile = row ? Number(row.dataset.file) : null;
+            if (row) { select(row); }
         });
         document.addEventListener('dblclick', function (event) {
             var row = event.target.closest('tr[data-file]');
@@ -41,6 +51,13 @@ public static class ResultPageScript
             post('open', row);
         });
         """;
+
+    /// <summary>Script that returns the file index of the last right click (null beside the rows or on a page without files).</summary>
+    public const string GetMenuFile = "typeof menuFile === 'number' ? menuFile : null";
+
+    /// <summary>File index from the result of <see cref="GetMenuFile"/>; null when no file was clicked.</summary>
+    public static int? ParseMenuFile(string json) =>
+        int.TryParse(json, NumberStyles.None, CultureInfo.InvariantCulture, out int index) ? index : null;
 
     /// <summary>Id of the element where the lines of file number <paramref name="index"/> start in the matching lines page.</summary>
     public static string FileId(int index) => $"file-{index}";
