@@ -29,6 +29,18 @@ internal static class MainMenu
     /// <summary>Name of File → Close All but this search (enabled only with two or more result forms).</summary>
     public const string CloseOthersName = "closeOthers";
 
+    /// <summary>Name of View → Previous match (enabled only while the active result form shows matches).</summary>
+    public const string PreviousMatchName = "previousMatch";
+
+    /// <summary>Name of View → Next match (enabled like <see cref="PreviousMatchName"/>).</summary>
+    public const string NextMatchName = "nextMatch";
+
+    /// <summary>Name of View → Previous File (enabled only while the active result form has a result with files).</summary>
+    public const string PreviousFileName = "previousFile";
+
+    /// <summary>Name of View → Next file (enabled like <see cref="PreviousFileName"/>).</summary>
+    public const string NextFileName = "nextFile";
+
     /// <summary>Name of Search → Search in Files (enabled only while the active result form has a result).</summary>
     public const string SearchInFilesName = "searchInFiles";
 
@@ -61,7 +73,7 @@ internal static class MainMenu
         {
             CreateFileMenu(actions),
             CreateSearchMenu(actions),
-            CreateViewMenu(),
+            CreateViewMenu(actions),
             CreateOptionsMenu(actions),
             CreateToolsMenu(),
             windowsMenu,
@@ -107,16 +119,16 @@ internal static class MainMenu
         Item("Select all", Keys.Control | Keys.A),
         Named(Item("&Cancel Search", onClick: actions.CancelSearch), CancelSearchName));
 
-    private static ToolStripMenuItem CreateViewMenu() => Menu("&View",
+    private static ToolStripMenuItem CreateViewMenu(MainMenuActions actions) => Menu("&View",
         Item("All matches"),
         Item("Matches in selected file"),
         Item("Selected file"),
         Separator(),
-        Item("Previous match"),
-        Item("Next match"),
+        Named(Item("Previous match", Keys.Shift | Keys.F3, () => actions.MoveMatch(-1)), PreviousMatchName),
+        Named(Item("Next match", Keys.F3, () => actions.MoveMatch(1)), NextMatchName),
         Separator(),
-        Item("Previous File"),
-        Item("Next file"));
+        Named(Item("Previous File", Keys.Control | Keys.Shift | Keys.F3, () => actions.MoveFile(-1)), PreviousFileName),
+        Named(Item("Next file", Keys.Control | Keys.F3, () => actions.MoveFile(1)), NextFileName));
 
     private static ToolStripMenuItem CreateOptionsMenu(MainMenuActions actions) => Menu("&Options",
         Item("Settings", onClick: actions.OpenSettings),
@@ -235,6 +247,8 @@ internal static class MainMenu
 /// <param name="SaveSearchResult">File → Save search result: active form's result to a file.</param>
 /// <param name="PrintResult">File → Print result: file list and matching lines of the active form's result.</param>
 /// <param name="CloseSearches">File → Close search view / Close All searches / Close All but this search.</param>
+/// <param name="MoveMatch">View → Next match (1) / Previous match (-1).</param>
+/// <param name="MoveFile">View → Next file (1) / Previous File (-1).</param>
 /// <param name="CancelSearch">Search → Cancel Search: stops the active form's running search.</param>
 /// <param name="EditSearchStringTokens">Options → Search string token: edit the search string list.</param>
 /// <param name="EditFileNameTokens">Options → File name token: edit the file names list.</param>
@@ -256,6 +270,8 @@ internal sealed record MainMenuActions(
     Action SaveSearchResult,
     Action PrintResult,
     Action<CloseScope> CloseSearches,
+    Action<int> MoveMatch,
+    Action<int> MoveFile,
     Action CancelSearch,
     Action EditSearchStringTokens,
     Action EditFileNameTokens,

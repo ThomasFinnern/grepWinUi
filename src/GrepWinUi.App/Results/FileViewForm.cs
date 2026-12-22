@@ -54,10 +54,10 @@ internal sealed class FileViewForm : Form
         Controls.Add(_page);
         Controls.Add(bar);
 
-        _toolTip.SetToolTip(_previousFile, "Previous file of the result");
-        _toolTip.SetToolTip(_previousHit, "Previous hit");
-        _toolTip.SetToolTip(_nextHit, "Next hit");
-        _toolTip.SetToolTip(_nextFile, "Next file of the result");
+        _toolTip.SetToolTip(_previousFile, "Previous file of the result (Ctrl+Shift+F3)");
+        _toolTip.SetToolTip(_previousHit, "Previous hit, also in the previous file (Shift+F3)");
+        _toolTip.SetToolTip(_nextHit, "Next hit, also in the next file (F3)");
+        _toolTip.SetToolTip(_nextFile, "Next file of the result (Ctrl+F3)");
         _toolTip.SetToolTip(_edit, $"Open the file in {EditorStarter.Editor.Name} at the current hit");
         _edit.Click += (_, _) => EditFile();
         _previousHit.Click += (_, _) => MoveHit(-1);
@@ -67,15 +67,10 @@ internal sealed class FileViewForm : Form
         // Keys pressed inside the page don't reach the window by themselves.
         _page.KeyDown += (_, e) =>
         {
-            if (e.KeyData is Keys.Escape or (Keys.Control | Keys.W))
+            if ((e.KeyData == Keys.Escape ? Close : KeyAction(e.KeyData)) is Action action)
             {
                 e.Handled = true;
-                BeginInvoke(Close);
-            }
-            else if (e.KeyData == (Keys.Control | Keys.N))
-            {
-                e.Handled = true;
-                BeginInvoke(StartNewSearch);
+                BeginInvoke(action);
             }
         };
         // A hit button may have been pressed while the page was loading.
@@ -102,15 +97,26 @@ internal sealed class FileViewForm : Form
 
     private void MoveFile(int step)
     {
-        if (_result is SearchResult result)
+        if (_result is SearchResult result && (step > 0 ? _position.HasNextFile : _position.HasPreviousFile))
         {
             _ = LoadFileAsync(result, _position.MoveFile(step));
         }
     }
 
+    /// <summary>Next / previous hit, at the end / start of the file in the next / previous file; nothing while a file is loaded.</summary>
     private void MoveHit(int step)
     {
-        _position = _position.MoveHit(step);
+        if (_content is null || _result is not SearchResult result)
+        {
+            return;
+        }
+        FileViewPosition target = _position.StepHit(step);
+        if (target.File != _position.File)
+        {
+            _ = LoadFileAsync(result, target);
+            return;
+        }
+        _position = target;
         UpdateButtons();
         _ = _page.ExecuteScriptAsync(FileViewHtml.ShowHit(_position.Hit));
     }
@@ -142,7 +148,7 @@ internal sealed class FileViewForm : Form
             if (await _pageReady && _loading == loading && !IsDisposed)
             {
                 _content = content;
-                _position = position with { HitCount = content.HitCount };
+                _position = position.WithHits(content.HitCount);
                 ShowPage(content);
                 UpdateButtons();
             }
@@ -175,8 +181,8 @@ internal sealed class FileViewForm : Form
     private void UpdateButtons()
     {
         _previousFile.Enabled = _position.HasPreviousFile;
-        _previousHit.Enabled = _position.HasPreviousHit;
-        _nextHit.Enabled = _position.HasNextHit;
+        _previousHit.Enabled = _content is not null && _position.CanStepBack;
+        _nextHit.Enabled = _content is not null && _position.CanStepOn;
         _nextFile.Enabled = _position.HasNextFile;
         // An editor can't open a file inside a ZIP file.
         _edit.Enabled = _content is { Lines.Count: > 0 } content && !ZipFiles.IsInside(content.Path);
@@ -215,17 +221,27 @@ internal sealed class FileViewForm : Form
         }
     }
 
-    /// <summary>Ctrl+W closes the file view, as it closes a search in the main window; Ctrl+N starts a new search.</summary>
+    /// <summary>
+    /// Keys of the window, as in the main window: Ctrl+W closes the file view, Ctrl+N starts a new search,
+    /// F3 / Shift+F3 next / previous hit, Ctrl+F3 / Ctrl+Shift+F3 next / previous file. Null for other keys.
+    /// </summary>
+    private Action? KeyAction(Keys keys) => keys switch
+    {
+        Keys.Control | Keys.W => Close,
+        Keys.Control | Keys.N => StartNewSearch,
+        Keys.F3 => () => MoveHit(1),
+        Keys.Shift | Keys.F3 => () => MoveHit(-1),
+        Keys.Control | Keys.F3 => () => MoveFile(1),
+        Keys.Control | Keys.Shift | Keys.F3 => () => MoveFile(-1),
+        _ => null,
+    };
+
+    /// <summary>Runs <see cref="KeyAction"/> for a key pressed on a button.</summary>
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
-        if (keyData == (Keys.Control | Keys.W))
+        if (KeyAction(keyData) is Action action)
         {
-            Close();
-            return true;
-        }
-        if (keyData == (Keys.Control | Keys.N))
-        {
-            BeginInvoke(StartNewSearch);
+            BeginInvoke(action);
             return true;
         }
         return base.ProcessCmdKey(ref msg, keyData);

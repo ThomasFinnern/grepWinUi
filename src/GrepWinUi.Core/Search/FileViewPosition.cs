@@ -19,6 +19,25 @@ public sealed record FileViewPosition(int File, int FileCount, int Hit = 0, int 
     /// <summary>True when there is a file after the current one.</summary>
     public bool HasNextFile => File + 1 < FileCount;
 
+    /// <summary>True when <see cref="StepHit"/> can go back: to another hit or file.</summary>
+    public bool CanStepBack => HasPreviousHit || HasPreviousFile;
+
+    /// <summary>True when <see cref="StepHit"/> can go on: to another hit or file.</summary>
+    public bool CanStepOn => HasNextHit || HasNextFile;
+
+    /// <summary>
+    /// Next (1) or previous (-1) hit; at the end of the file the first hit of the next file, at its start the last hit
+    /// of the previous file (<see cref="WithHits"/> finds it once the file is loaded). Stays at the ends of the result.
+    /// </summary>
+    public FileViewPosition StepHit(int step) =>
+        (step > 0 ? HasNextHit : HasPreviousHit) ? MoveHit(step)
+        : step > 0 && HasNextFile ? MoveFile(1)
+        : step < 0 && HasPreviousFile ? MoveFile(-1) with { Hit = int.MaxValue }
+        : this;
+
+    /// <summary>Position once the number of hits of the file is known.</summary>
+    public FileViewPosition WithHits(int count) => this with { Hit = Math.Clamp(Hit, 0, Math.Max(0, count - 1)), HitCount = count };
+
     /// <summary>Other hit of the same file, <paramref name="step"/> away; stays inside the hits.</summary>
     public FileViewPosition MoveHit(int step) => this with { Hit = Math.Clamp(Hit + step, 0, Math.Max(0, HitCount - 1)) };
 

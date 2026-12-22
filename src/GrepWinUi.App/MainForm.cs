@@ -25,6 +25,8 @@ public sealed partial class MainForm : Form
     private readonly ToolStripItem _saveQueryItem;
     private readonly ToolStripItem _saveResultItem;
     private readonly ToolStripItem _printResultItem;
+    private readonly ToolStripItem[] _matchItems;
+    private readonly ToolStripItem[] _fileItems;
     private readonly ToolStripItem _closeItem;
     private readonly ToolStripItem _closeAllItem;
     private readonly ToolStripItem _closeOthersItem;
@@ -61,7 +63,8 @@ public sealed partial class MainForm : Form
 
         MenuStrip menuStrip = MainMenu.Create(new MainMenuActions(
             OpenSettings, ExitApp, NewSearch, EditSearch, RestartSearch, SearchInFiles, Replace, OpenSearchQuery, LoadSearchQuery, SaveSearchQuery,
-            OpenSearchResult, SaveSearchResult, PrintResult, CloseSearches, CancelSearch,
+            OpenSearchResult, SaveSearchResult, PrintResult, CloseSearches,
+            step => (ActiveMdiChild as ResultForm)?.MoveMatch(step), step => (ActiveMdiChild as ResultForm)?.MoveFile(step), CancelSearch,
             EditSearchStringTokens, EditFileNameTokens, EditFolderNameTokens, ShowCommandLineParameters, LayoutMdi));
         MainMenuStrip = menuStrip;
         Controls.Add(menuStrip);
@@ -70,6 +73,9 @@ public sealed partial class MainForm : Form
         _saveQueryItem = menuStrip.Items.Find(MainMenu.SaveSearchQueryName, searchAllChildren: true).Single();
         _saveResultItem = menuStrip.Items.Find(MainMenu.SaveSearchResultName, searchAllChildren: true).Single();
         _printResultItem = menuStrip.Items.Find(MainMenu.PrintResultName, searchAllChildren: true).Single();
+        ToolStripItem[] Find(params string[] names) => [.. names.Select(name => menuStrip.Items.Find(name, searchAllChildren: true).Single())];
+        _matchItems = Find(MainMenu.PreviousMatchName, MainMenu.NextMatchName);
+        _fileItems = Find(MainMenu.PreviousFileName, MainMenu.NextFileName);
         _closeItem = menuStrip.Items.Find(MainMenu.CloseSearchName, searchAllChildren: true).Single();
         _closeAllItem = menuStrip.Items.Find(MainMenu.CloseAllName, searchAllChildren: true).Single();
         _closeOthersItem = menuStrip.Items.Find(MainMenu.CloseOthersName, searchAllChildren: true).Single();
@@ -118,6 +124,8 @@ public sealed partial class MainForm : Form
         _cancelSearchItem.Enabled = ActiveMdiChild is ResultForm form && (form.IsSearching || form.IsReplacing);
         _replaceItem.Enabled = ActiveMdiChild is ResultForm { Result.Files.Count: > 0, IsSearching: false, IsReplacing: false };
         _searchInFilesItem.Enabled = ActiveMdiChild is ResultForm { Result.Files.Count: > 0 };
+        Array.ForEach(_matchItems, item => item.Enabled = ActiveMdiChild is ResultForm { HasMatches: true });
+        Array.ForEach(_fileItems, item => item.Enabled = ActiveMdiChild is ResultForm { Result.Files.Count: > 0 });
         UpdateCloseItems();
     }
 

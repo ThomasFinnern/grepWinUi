@@ -306,6 +306,12 @@ public static class ResultCss
             color: #909090;
         }
 
+        /* The current match (View -> Next / Previous match); a line with "Non matching lines" */
+        .Token.Current,
+        .Line.Current {
+            background-color: #FFB347;
+        }
+
         /* A line before / after a matching line (header "Pre. lines" / "Post. lines") */
         .ContextLine {
             color: #606060;

@@ -111,6 +111,18 @@ public sealed class ResultPageScriptTests
         Assert.DoesNotContain("FileNameTitle", html);
     }
 
+    [Fact]
+    public void ShowMatch_HitsOrLines_ShowFileMarksTheRow()
+    {
+        Assert.Contains("getElementsByClassName('Token')", ResultPageScript.ShowMatch(7, lines: false));
+        Assert.Contains(ResultPageScript.ScrollToMatch, ResultPageScript.ShowMatch(7, lines: false));
+        Assert.Contains(ResultPageScript.ScrollToMatch, FileViewHtml.Script);
+        Assert.Contains("all[7]", ResultPageScript.ShowMatch(7, lines: false));
+        Assert.Contains(".Line:not(.ContextLine)", ResultPageScript.ShowMatch(7, lines: true));
+        Assert.Contains("showFile(3)", ResultPageScript.ShowFile(3));
+        Assert.Contains("function showFile(index)", ResultPageScript.FileList);
+    }
+
     [Theory]
     [InlineData("""{"kind":"showAll"}""", true)]
     [InlineData("""{"kind":"click","file":1}""", false)]

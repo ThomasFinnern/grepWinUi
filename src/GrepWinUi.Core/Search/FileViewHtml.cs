@@ -15,7 +15,7 @@ public static class FileViewHtml
     public const int MaxDirectLength = 1_000_000;
 
     /// <summary>Script of the page: <c>showHit(i)</c> marks hit i as the current one and scrolls to it.</summary>
-    public const string Script = """
+    public const string Script = ResultPageScript.ScrollToMatch + "\n" + """
         var hits = document.getElementsByClassName('Token');
         var currentHit = null;
         function showHit(index) {
@@ -23,7 +23,7 @@ public static class FileViewHtml
             currentHit = hits[index] || null;
             if (currentHit) {
                 currentHit.classList.add('Current');
-                currentHit.scrollIntoView({ block: 'center', inline: 'nearest' });
+                scrollToMatch(currentHit);
             }
         }
         """;

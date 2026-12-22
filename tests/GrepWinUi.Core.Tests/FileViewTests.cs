@@ -123,6 +123,24 @@ public sealed class FileViewTests : IDisposable
     }
 
     [Fact]
+    public void StepHit_GoesOnIntoOtherFiles()
+    {
+        FileViewPosition last = new(0, 2, Hit: 1, HitCount: 2);
+        FileViewPosition next = last.StepHit(1).WithHits(3);
+
+        Assert.Equal(new FileViewPosition(1, 2, 0, 3), next);
+        Assert.Equal(last, next.StepHit(-1).WithHits(2));
+        Assert.Equal(last with { Hit = 0 }, last.StepHit(-1));
+        FileViewPosition end = next with { Hit = 2 };
+        Assert.False(end.CanStepOn);
+        Assert.Equal(end, end.StepHit(1));
+        FileViewPosition start = last with { Hit = 0 };
+        Assert.False(start.CanStepBack);
+        Assert.Equal(start, start.StepHit(-1));
+        Assert.Equal(0, next.StepHit(-1).WithHits(0).Hit);
+    }
+
+    [Fact]
     public void Position_Hits()
     {
         FileViewPosition first = new(1, 3, 0, 2);

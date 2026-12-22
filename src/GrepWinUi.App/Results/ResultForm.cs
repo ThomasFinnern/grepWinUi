@@ -14,7 +14,7 @@ namespace GrepWinUi.App.Results;
 /// matching lines pane below. The pages are built in Core (<see cref="ResultPageHtml"/>) with the
 /// pane style sheets (<see cref="ResultCss"/>), read again for every page so CSS edits show on the next search.
 /// </summary>
-internal sealed class ResultForm : Form
+internal sealed partial class ResultForm : Form
 {
     private readonly WebView2 _fileListPane = Pane();
     private readonly WebView2 _matchingLinesPane = Pane();
@@ -68,7 +68,12 @@ internal sealed class ResultForm : Form
         _matchingLinesPane.KeyDown += OnPaneKeyDown;
         Load += (_, _) => _panesReady = InitPanesAsync();
         _statusTimer.Tick += (_, _) => _updateRunningStatus?.Invoke();
-        _optionsBar.ViewChanged += (_, _) => _ = ShowMatchingLinesAgainAsync();
+        _optionsBar.ViewChanged += (_, _) =>
+        {
+            _ = ShowMatchingLinesAgainAsync();
+            // File contents on / off: Next match is possible or not.
+            ResultChanged?.Invoke(this, EventArgs.Empty);
+        };
         _fileListPane.WebMessageReceived += OnFileListMessage;
         _matchingLinesPane.WebMessageReceived += OnMatchingLinesMessage;
     }
@@ -91,7 +96,7 @@ internal sealed class ResultForm : Form
     {
         if (ResultPageScript.ParseFileClick(e.WebMessageAsJson) is int index && _matchingLinesPane.CoreWebView2 is not null)
         {
-            _ = _matchingLinesPane.ExecuteScriptAsync(ResultPageScript.ScrollToFile(index));
+            MoveTo(new ResultPosition(index), markFile: false);
         }
         else if (ResultPageScript.ParseFileOpen(e.WebMessageAsJson) is int fileIndex)
         {
@@ -239,6 +244,7 @@ internal sealed class ResultForm : Form
         {
             return;
         }
+        _stops = null;
         int number = ++_linesPageNumber;
         string page;
         if (_allLines)
@@ -467,6 +473,8 @@ internal sealed class ResultForm : Form
     {
         Result = result;
         _allLines = false;
+        _stops = null;
+        _position = new ResultPosition();
         ResultChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -528,6 +536,7 @@ internal sealed class ResultForm : Form
             await _fileListPane.EnsureCoreWebView2Async(environment);
             _fileListPane.CoreWebView2.ContextMenuRequested += OnFileListMenu;
             await _matchingLinesPane.EnsureCoreWebView2Async(environment);
+            _matchingLinesPane.NavigationCompleted += (_, _) => ShowPosition();
             _fileListPane.NavigateToString(HintPage(ResultCss.FileListFileName, "No search yet: Search → Search (Ctrl+F), then Start search."));
             _matchingLinesPane.NavigateToString(HintPage(ResultCss.MatchingLinesFileName, ""));
             return true;

@@ -57,7 +57,7 @@ public sealed class ResultCssInfoTests
         ResultViewOptions view = new() { ShowLinesBefore = 1, ShowLinesAfter = 1, FixedFont = true };
         HashSet<string> used = [.. ClassesIn(ResultPageHtml.MatchingLines(result, view, "", "white")),
             .. ClassesIn(ResultPageHtml.MatchingLines(result with { Files = [] }, view, "", "white")),
-            .. ClassesIn(ResultPageHtml.MatchingLines(result with { Files = [.. Enumerable.Repeat(result.Files[0], ResultPageHtml.MaxLines)] }, view, "", "white"))];
+            .. ClassesIn(ResultPageHtml.MatchingLines(result with { Files = [.. Enumerable.Repeat(result.Files[0], ResultPageHtml.MaxLines)] }, view, "", "white")), "Current"];
         HashSet<string> described = [.. ResultCssInfo.MatchingLines.SelectMany(info => ClassesIn(info.Selector))];
 
         Assert.Equal(used.Order(), described.Order());

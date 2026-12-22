@@ -367,6 +367,12 @@ No admin rights needed: nothing is written next to the exe.
   `chrome.webview.postMessage`). `ParseFileClick(json)` → index or null (other kind, broken JSON,
   negative / not whole number). `ScrollToFile(i)`: script that scrolls `file-i` to the top, nothing if
   it isn't on the page (e.g. cut after `MaxLines`).
+- **Next / previous match and file** (step 53; old program: menu items without code): `MatchStops.Of(result, view, allLines)` counts
+  the marked elements of the page per file, exactly as `ResultPageHtml.Lines` writes them (cut, reduced blanks, "Non matching
+  lines" = lines). `ResultPosition(File, Match, Note)`: `MoveMatch`, `MoveFile`, `Text` (status bar info, `SearchStatus.At`).
+  `ResultPageScript.ShowMatch(i, lines)` gives element i the class `Current`; `ShowFile(i)` marks the row in the file list.
+  App: `ResultForm.Position.cs`; the place is kept when the page is built again (view options, Show all). File view:
+  `FileViewPosition.StepHit` goes on into the next / previous file.
 - **Print page** (step 50): `ResultPrintHtml.Page(result, view, printedAt)` = title, `Summary`, print time, problems,
   `ResultPageHtml.FileTable`, `ResultPageHtml.Lines` (same parts as in the panes; lines left out when there are none to
   show). Fixed style for paper, not the CSS of the panes; limit `ResultPageHtml.MaxLines` as in the pane.

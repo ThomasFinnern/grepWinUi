@@ -44,10 +44,17 @@ public static class ResultPageScript
             }
         }
         var menuFile = null;
-        function select(row) {
+        function mark(row) {
             document.querySelectorAll('tr.highlight').forEach(function (other) { other.classList.remove('highlight'); });
             row.classList.add('highlight');
+        }
+        function select(row) {
+            mark(row);
             post('click', row);
+        }
+        function showFile(index) {
+            var row = document.querySelector('tr[data-file="' + index + '"]');
+            if (row) { mark(row); row.scrollIntoView({ block: 'nearest' }); }
         }
         document.addEventListener('click', function (event) {
             var row = event.target.closest('tr[data-file]');
@@ -79,6 +86,41 @@ public static class ResultPageScript
     /// <summary>Script for the matching lines pane: scrolls the start of file <paramref name="index"/> to the top (nothing if it isn't there).</summary>
     public static string ScrollToFile(int index) =>
         $"(function () {{ var e = document.getElementById('{FileId(index)}'); if (e) {{ e.scrollIntoView({{ block: 'start' }}); }} }})();";
+
+    /// <summary>
+    /// Script function <c>scrollToMatch(element)</c>: element to the middle of the window; sideways back to the start of the
+    /// line (line number visible) when it fits there, else to the middle too.
+    /// </summary>
+    public const string ScrollToMatch = """
+        function scrollToMatch(match) {
+            match.scrollIntoView({ block: 'center', inline: 'nearest' });
+            var box = match.getBoundingClientRect();
+            var left = box.left + window.scrollX;
+            var width = document.documentElement.clientWidth;
+            var fits = left + Math.min(box.width, width / 2) < width;
+            window.scrollTo(fits ? 0 : left - width / 2, window.scrollY);
+        }
+        """;
+
+    /// <summary>Script for the file list pane: marks the row of file <paramref name="index"/> and scrolls it into view (no message).</summary>
+    public static string ShowFile(int index) => $"if (window.showFile) {{ showFile({index}); }}";
+
+    /// <summary>
+    /// Script for the matching lines pane: gives element number <paramref name="index"/> (hit, or matching line with
+    /// <paramref name="lines"/>) the class <c>Current</c> and scrolls to it; -1 only removes the mark.
+    /// </summary>
+    public static string ShowMatch(int index, bool lines) => $$"""
+        (function () {
+            {{ScrollToMatch}}
+            if (window.currentMatch) { window.currentMatch.classList.remove('Current'); }
+            var all = {{(lines ? "document.querySelectorAll('.Line:not(.ContextLine)')" : "document.getElementsByClassName('Token')")}};
+            var match = window.currentMatch = all[{{index}}] || null;
+            if (match) {
+                match.classList.add('Current');
+                scrollToMatch(match);
+            }
+        })();
+        """;
 
     /// <summary>
     /// File index of a click message from the file list page (<c>WebMessageAsJson</c>), null for any other

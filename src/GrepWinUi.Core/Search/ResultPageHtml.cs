@@ -122,7 +122,6 @@ public static class ResultPageHtml
     /// <param name="tooMany">Note when lines were left out, else null.</param>
     internal static string Lines(SearchResult result, ResultViewOptions view, int maxLines, out string? tooMany)
     {
-        IEnumerable<ShownLine> LinesOf(FileResult file) => ShownLines(file, Math.Max(0, view.ShowLinesBefore), Math.Max(0, view.ShowLinesAfter));
         bool layoutWhenVisible = maxLines > MaxLines;
         tooMany = null;
         StringBuilder body = new();
@@ -139,11 +138,11 @@ public static class ResultPageHtml
             body.Append(view.ShowFileNames
                 ? $"<div class=\"FileNameTitle\" id=\"{id}\">{Encode(file.Path)}</div>"
                 : $"<span id=\"{id}\"></span>");
-            foreach (ShownLine shown in view.ShowFileContents ? LinesOf(file) : [])
+            foreach (ShownLine shown in view.ShowFileContents ? LinesOf(file, view) : [])
             {
                 if (written == maxLines)
                 {
-                    tooMany = TooManyText(result.Files.Sum(each => LinesOf(each).Count()), maxLines);
+                    tooMany = TooManyText(result.Files.Sum(each => LinesOf(each, view).Count()), maxLines);
                     return body.ToString();
                 }
                 written++;
@@ -167,6 +166,10 @@ public static class ResultPageHtml
     /// </summary>
     private static string LazySection(int lines) =>
         $"<section style=\"content-visibility:auto;min-width:max-content;contain-intrinsic-height:auto {35 + 15L * lines}px\">";
+
+    /// <summary>Lines of one file as the view options show them.</summary>
+    internal static IEnumerable<ShownLine> LinesOf(FileResult file, ResultViewOptions view) =>
+        ShownLines(file, Math.Max(0, view.ShowLinesBefore), Math.Max(0, view.ShowLinesAfter));
 
     private static string TooManyText(int all, int shown) =>
         string.Create(CultureInfo.CurrentCulture, $"First {shown:N0} of {all:N0} lines shown.");

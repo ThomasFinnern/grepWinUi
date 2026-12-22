@@ -77,6 +77,9 @@ public sealed record SearchStatus(
     /// <summary>This status when a page of the result can't be shown (the result itself is there).</summary>
     public SearchStatus NotShown(string problem) => this with { Title = "Result not shown", Info = problem };
 
+    /// <summary>This status with the current match / file as info (<see cref="ResultPosition.Text"/>).</summary>
+    public SearchStatus At(string position) => this with { Info = position };
+
     /// <summary>
     /// Last name of a folder path: <c>e:\wamp64\www\api_6x</c> → <c>api_6x</c> (also with a trailing
     /// backslash); a drive root like <c>e:\</c> stays as it is.

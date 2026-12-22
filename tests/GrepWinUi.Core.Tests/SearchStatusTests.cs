@@ -126,6 +126,14 @@ public sealed class SearchStatusTests
     }
 
     [Fact]
+    public void At_PositionInInfo_RestStays()
+    {
+        SearchStatus done = SearchStatus.Done(Result(cancelled: false));
+
+        Assert.Equal(done with { Info = "Match 1 / 2" }, done.At("Match 1 / 2"));
+    }
+
+    [Fact]
     public void NotShown_ProblemInInfo_RestStays()
     {
         SearchStatus done = SearchStatus.Done(Result(cancelled: false));

@@ -51,6 +51,8 @@ public static partial class ResultCssInfo
         new(".LineNumber", "span", "Line number \"000012: \" in front of a line (view option Line numbers)."),
         new(".Token", "span", "A hit of the search string."),
         new(".NotSearched", "span", "Text outside of the searched columns / fields (Only in columns, Only in fields)."),
+        new(".Token.Current", "span", "The current match (View → Next match / Previous match)."),
+        new(".Line.Current", "div", "The current line with \"Non matching lines\" (Next match / Previous match)."),
         new(".ContextLine", "div", "A line before / after a matching line (class \"Line ContextLine\"; Pre. / Post. lines)."),
         new(".Gap", "div", "Space between groups of lines that don't follow each other."),
     ];
