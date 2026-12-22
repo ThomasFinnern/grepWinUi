@@ -4,11 +4,10 @@ namespace GrepWinUi.Core.Tests;
 
 public class AppInfoTests
 {
-    [Fact]
-    public void MainWindowTitle_ShowsProductNameAndThreePartVersion()
-    {
-        string title = AppInfo.MainWindowTitle(new Version(1, 2, 3, 4));
-
-        Assert.Equal("grepWinUi 1.2.3", title);
-    }
+    [Theory]
+    [InlineData("0.2.0", "grepWinUi 0.2.0")]
+    [InlineData("0.2.0.0", "grepWinUi 0.2.0")]
+    [InlineData("0.2.0.1", "grepWinUi 0.2.0.1")]
+    public void MainWindowTitle_ShowsProductNameAndVersion_FourthDigitOnlyWhenUsed(string version, string expected) =>
+        Assert.Equal(expected, AppInfo.MainWindowTitle(new Version(version)));
 }

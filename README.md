@@ -240,6 +240,17 @@ redesign from start with the help of AI
   errors is not used (the errors are shown). Example:
   `grepWinUi.exe /SearchString=TODO /FileNames=*.cs /FolderName=d:\src Search SaveResult=todo /CloseAfterCommandsDone`
 
+## Install
+
+Run `grepWinUi-<version>-setup.exe` (64-bit Windows 10 or 11). No admin rights and no other installation needed: .NET is
+included. It installs for the current user in `%LocalAppData%\Programs\grepWinUi`, with a Start menu entry and, if
+ticked, a desktop icon. A newer setup replaces the installed version. Your settings (`%AppData%\GrepWinUi`) are kept,
+also when you uninstall (Windows Settings → Apps). If the Microsoft WebView2 Runtime is missing (a few Windows 10 PCs), the
+setup offers its download. The setup is not signed, so Windows may warn about an unknown publisher.
+
+To create the setup file: `build\create_install.bat` → `artifacts\installer\`. This needs
+[Inno Setup](https://jrsoftware.org/isinfo.php) on the building PC only (`winget install --id JRSoftware.InnoSetup.7 -e`).
+
 ## Build and run
 
 Needs the free .NET SDK 10 or newer (no Visual Studio needed). From the repository folder:

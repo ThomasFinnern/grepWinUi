@@ -24,6 +24,13 @@ References: App → Core → lib_RecentList → lib_SaveAndLoad.
 No global "main" object: `Program.cs` creates the `ObjectStore` and loads `AppConfig`,
 `MainForm` gets both and passes copies on.
 
+**Setup (step 48):** `build\create_install.bat` publishes the App (Release, `win-x64`, self-contained, no pdb) into the
+emptied `artifacts\publish` and compiles `installer\grepWinUi.iss` with Inno Setup (7, or 6.3+) to
+`artifacts\installer\grepWinUi-<version>-setup.exe` (`artifacts` is not in git). The version is read from the published
+exe, so it is set only in `GrepWinUi.App.csproj`. Per user (`PrivilegesRequired=lowest`); never change `AppId`, updates
+find the installed version by it. Uninstall removes the WebView2 cache and keeps `%AppData%\GrepWinUi`. A missing WebView2
+Runtime (registry value `pv`) gives a question with the download link. .NET security updates need a new setup.
+
 ## 2. Files on disk
 
 | What | Where |

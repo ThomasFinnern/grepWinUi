@@ -13,6 +13,7 @@ This project will reimplement the functions in former project netGrepWin from sc
   - Test: `dotnet test GrepWinUi.slnx`
   - Run: `dotnet run --project src/GrepWinUi.App`
   - Batch wrappers in `build\` (`build_debug.bat`, `build_release.bat`, …) all call `build\build.bat`.
+  - Setup file: `build\create_install.bat` (needs Inno Setup) → `artifacts\installer\grepWinUi-<version>-setup.exe`.
   - A running grepWinUi window locks `bin\Debug`; close it before building.
 - `doc/netGrepWin/` holds the description of the old program (`netGrepWin.code.md`)
   and UI screenshots (`*Menu.png`, `searchForm*.png`, `MdiFormWithResultsForm.png`).
@@ -123,6 +124,9 @@ Fields from left to right:
 - **Time:** elapsed time, counting up while a search runs.
 
 ## Conventions
+- Version number `a.b.c.d` (`<Version>` in `src/GrepWinUi.App/GrepWinUi.App.csproj`, raised when a step is committed):
+  first digit = breaking change (b/c), second = release, third = fix, fourth = step. After 0.2.0 the steps count
+  0.2.0.1, 0.2.0.2, … Digits after a raised one start at 0 again.
 - Explicit types on public members, short XML doc comments (`///`).
 - Keep functions small and pure where possible; no global state.
 - Update README.md with each new feature, in the same step: a short user-facing description
@@ -180,7 +184,7 @@ See file doc\netGrepWin\netGrepWin.code.md and the other files in folder doc\net
 
 
 ## Roadmap
-One step = one session. Steps 1–47 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b, 40b, 47b, 47c) are done.
+One step = one session. Steps 1–48 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b, 40b, 47b, 47c) are done.
 Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUicode.md`, section 8.
 31. [x] Search in found files ("Only in files of current result", Search → Search in Files),
        "search again" key (Search → Restart search)
@@ -219,7 +223,8 @@ Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUico
 47b. [x] Skip folders select button "[...]": same window as for the file names (`LinesForm`), one name per line, common
        names to add (`.git`, `.vs`, `.svn`, `bin`, `obj`, `node_modules`, `packages`); old project: hidden, no function
 47c. [x] Skip by extension select button "[...]": same window, common endings to add (`*.exe`, `*.dll`, `*.zip`, …)
-48. [ ] Add Installer
+48. [x] Add Installer: Inno Setup, for the current user only, .NET included; `build\create_install.bat`, script
+       `installer\grepWinUi.iss`
 49. [ ] Inside ZIP search 
 50. [ ] Printing results 
 51. [ ] fixed-width/delimited field search
@@ -249,4 +254,4 @@ differ from the standard values; each option table line then gets both direction
 
 
 ## Current step
-Step 48 (add installer)
+Step 49 (inside ZIP search)

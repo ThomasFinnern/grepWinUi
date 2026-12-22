@@ -6,8 +6,8 @@ public static class AppInfo
     /// <summary>Product name shown in window titles.</summary>
     public const string ProductName = "grepWinUi";
 
-    /// <summary>Builds the main window title, e.g. "grepWinUi 1.0.0".</summary>
-    /// <param name="version">Application version; only major.minor.build is shown.</param>
+    /// <summary>Builds the main window title, e.g. "grepWinUi 0.2.0" or "grepWinUi 0.2.0.1".</summary>
+    /// <param name="version">Application version; the fourth digit (steps) is shown only when it is not 0.</param>
     public static string MainWindowTitle(Version version) =>
-        $"{ProductName} {version.ToString(3)}";
+        $"{ProductName} {version.ToString(version.Revision > 0 ? 4 : 3)}";
 }
