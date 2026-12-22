@@ -74,6 +74,15 @@ public sealed record SearchStatus(
     public static SearchStatus Failed(SearchQuery query, string message, TimeSpan elapsed) =>
         new("Search failed", message, LastFolderName(query.FolderName), "", TimeText(elapsed), IsRunning: false);
 
+    /// <summary>This status while the result is saved to <paramref name="path"/> (Save search result as ...).</summary>
+    public SearchStatus Saving(string path) => this with { Title = "Saving result", Info = path };
+
+    /// <summary>This status after the result was saved.</summary>
+    public SearchStatus Saved(string path) => this with { Title = "Result saved", Info = path };
+
+    /// <summary>This status when saving failed.</summary>
+    public SearchStatus NotSaved(string problem) => this with { Title = "Result not saved", Info = problem };
+
     /// <summary>This status when a page of the result can't be shown (the result itself is there).</summary>
     public SearchStatus NotShown(string problem) => this with { Title = "Result not shown", Info = problem };
 

@@ -184,7 +184,7 @@ See file doc\netGrepWin\netGrepWin.code.md and the other files in folder doc\net
 
 
 ## Roadmap
-One step = one session. Steps 1–53 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b, 40b, 47b, 47c) and 59, 60 are done.
+One step = one session. Steps 1–54 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b, 40b, 47b, 47c) and 59, 60 are done.
 Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUicode.md`, section 8.
 31. [x] Search in found files ("Only in files of current result", Search → Search in Files),
        "search again" key (Search → Restart search)
@@ -235,7 +235,7 @@ Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUico
        keys Ctrl+N everywhere, F5, Ctrl+H, Ctrl+S, Ctrl+Shift+W, Ctrl+Shift+F, Esc
 53. [x] View menu for the result window: Previous / Next match (Shift+F3 / F3), Previous / Next File (Ctrl+Shift+F3 / Ctrl+F3),
        also in the file view
-54. [ ] File → Save search result as ...: text, file list HTML, token lines HTML, PDF; remove rtf
+54. [x] File → Save search result as ...: text, file list HTML, matching lines HTML, PDF; rtf removed
 55. [ ] Search → Select all (active pane) and Tools → Copy result file/folder names 2 clipboard
 56. [ ] Help menu: Info, RegEx Info (with Tools → Reference: Regular search expressions), one item "Help" (README) instead of
        Contents / Index / Search
@@ -255,11 +255,11 @@ Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUico
 68. [ ] . 
 69. [ ] . 
 
-Ideas for later (not planned): Explorer right-click entry, external editor of your choice in Settings (program and
+Ideas for later (not planned): command line options to save the result as text, HTML or PDF, Explorer right-click entry, external editor of your choice in Settings (program and
 parameters with `{file}` and `{line}`),
 command line of the active search (window with "grepWinUi.exe /SearchString=… … Search" to copy; only options that
 differ from the standard values; each option table line then gets both directions, field ↔ option).
 
 
 ## Current step
-54 (save result as text, HTML, PDF) is next; 54–58 = the menu items that still have a `*`, 61 and later are empty
+55 (select all, copy file names) is next; 55–58 = the menu items that still have a `*`, 61 and later are empty

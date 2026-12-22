@@ -38,6 +38,16 @@ public sealed class LastUsedFilesTests : IDisposable
     }
 
     [Fact]
+    public void RememberExportFile_OnlyHtmlSetsTheHtmlField()
+    {
+        LastUsedFiles last = new();
+        last.RememberExportFile(@"c:\r.html", isHtml: true);
+        last.RememberExportFile(@"c:\r.pdf", isHtml: false);
+
+        Assert.Equal((@"c:\r.html", @"c:\r.pdf"), (last.ResultHtmlFile, last.LastUsedFile));
+    }
+
+    [Fact]
     public void RememberResultHtmlFile_SetsFieldAndLastUsedFile()
     {
         LastUsedFiles last = new();

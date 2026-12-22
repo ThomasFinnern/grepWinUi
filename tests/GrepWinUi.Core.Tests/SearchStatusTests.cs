@@ -139,6 +139,9 @@ public sealed class SearchStatusTests
         SearchStatus done = SearchStatus.Done(Result(cancelled: false));
 
         Assert.Equal(done with { Title = "Result not shown", Info = "disk full" }, done.NotShown("disk full"));
+        Assert.Equal(done with { Title = "Saving result", Info = "a.txt" }, done.Saving("a.txt"));
+        Assert.Equal(done with { Title = "Result saved", Info = "a.txt" }, done.Saved("a.txt"));
+        Assert.Equal(done with { Title = "Result not saved", Info = "disk full" }, done.NotSaved("disk full"));
     }
 
     private static SearchResult Result(bool cancelled) => new(

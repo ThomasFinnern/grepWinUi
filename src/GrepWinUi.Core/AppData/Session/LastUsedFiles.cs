@@ -45,6 +45,16 @@ public sealed class LastUsedFiles : IStorable
         LastUsedFile = path;
     }
 
+    /// <summary>Remembers a file of "Save search result as ..." (HTML also as <see cref="ResultHtmlFile"/>).</summary>
+    public void RememberExportFile(string path, bool isHtml)
+    {
+        if (isHtml)
+        {
+            RememberResultHtmlFile(path);
+        }
+        LastUsedFile = path;
+    }
+
     /// <summary>
     /// The given file if set, else <see cref="LastUsedFile"/>, as in the old program.
     /// Example: <c>OrLastUsedFile(last.ResultFile)</c> for the result open dialog.

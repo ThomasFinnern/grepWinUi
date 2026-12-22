@@ -374,6 +374,10 @@ No admin rights needed: nothing is written next to the exe.
   `ResultPageScript.ShowMatch(i, lines)` gives element i the class `Current`; `ShowFile(i)` marks the row in the file list.
   App: `ResultForm.Position.cs`; the place is kept when the page is built again (view options, Show all). File view:
   `FileViewPosition.StepHit` goes on into the next / previous file.
+- **Save search result as ...** (step 54, `MainForm.Export.cs`; old program: only the two HTML entries worked, rtf removed):
+  `ResultExport` = kinds, dialog filter, suggested name, `WriteText`, `WriteFileAsync` (temporary file, then replace). HTML: the
+  pane pages (`FileList(withScript: false)`, `MatchingLines(allLines: true)`). PDF: `ResultPrintHtml.Page` in a
+  `CoreWebView2Controller` that is never shown, `PrintToPdfAsync` (A4 in metric regions).
 - **Print page** (step 50): `ResultPrintHtml.Page(result, view, printedAt)` = title, `Summary`, print time, problems,
   `ResultPageHtml.FileTable`, `ResultPageHtml.Lines` (same parts as in the panes; lines left out when there are none to
   show). Fixed style for paper, not the CSS of the panes; limit `ResultPageHtml.MaxLines` as in the pane.

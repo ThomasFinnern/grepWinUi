@@ -28,7 +28,11 @@ public static class ResultPageHtml
     /// Each row has <c>data-file</c> = index in <see cref="SearchResult.Files"/>; the page script
     /// <see cref="ResultPageScript.FileList"/> reports clicks on rows.
     /// </summary>
-    public static string FileList(SearchResult result, string css, string background)
+    /// <param name="result">Result to show.</param>
+    /// <param name="css">Style sheet text.</param>
+    /// <param name="background">Background used when the CSS sets none.</param>
+    /// <param name="withScript">False for a saved page: no clicks to report.</param>
+    public static string FileList(SearchResult result, string css, string background, bool withScript = true)
     {
         StringBuilder body = new();
         body.Append("<div class=\"HeaderFoundFiles\"><h1>Results for searched string: '")
@@ -42,7 +46,7 @@ public static class ResultPageHtml
         }
 
         body.Append(FileTable(result));
-        return Page(css, background, body.ToString(), script: ResultPageScript.FileList);
+        return Page(css, background, body.ToString(), script: withScript ? ResultPageScript.FileList : null);
     }
 
     /// <summary>The problems of a result, each as a paragraph.</summary>

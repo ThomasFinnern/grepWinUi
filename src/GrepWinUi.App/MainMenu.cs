@@ -1,4 +1,5 @@
 using GrepWinUi.Core;
+using GrepWinUi.Core.Search;
 
 namespace GrepWinUi.App;
 
@@ -10,6 +11,9 @@ internal static class MainMenu
 
     /// <summary>Name of File → Save search result (enabled only while the active result form has a result).</summary>
     public const string SaveSearchResultName = "saveSearchResult";
+
+    /// <summary>Name of File → Save search result as ... (enabled only while the active result form has a result).</summary>
+    public const string ExportResultName = "exportResult";
 
     /// <summary>Name of File → Print result (enabled only while the active result form has a result with files).</summary>
     public const string PrintResultName = "printResult";
@@ -95,12 +99,11 @@ internal static class MainMenu
         Separator(),
         Item("Open search result", onClick: actions.OpenSearchResult),
         Named(Item("Save search result", Keys.Control | Keys.S, actions.SaveSearchResult), SaveSearchResultName),
-        Menu("Save search result as ...",
-            Item("Save as text"),
-            Item("Save file list html"),
-            Item("Save token lines html"),
-            Item("Save as pdf"),
-            Item("Save as rtf")),
+        Named(Menu("Save search result as ...",
+            Item("Save as text", onClick: () => actions.ExportResult(ResultExportKind.Text)),
+            Item("Save file list html", onClick: () => actions.ExportResult(ResultExportKind.FileListHtml)),
+            Item("Save matching lines html", onClick: () => actions.ExportResult(ResultExportKind.MatchingLinesHtml)),
+            Item("Save as pdf", onClick: () => actions.ExportResult(ResultExportKind.Pdf))), ExportResultName),
         Separator(),
         Named(Item("Print result...", Keys.Control | Keys.P, actions.PrintResult), PrintResultName),
         Separator(),
@@ -245,6 +248,7 @@ internal static class MainMenu
 /// <param name="SaveSearchQuery">File → Save search query: active form's query to a file.</param>
 /// <param name="OpenSearchResult">File → Open search result: result file in a new result form.</param>
 /// <param name="SaveSearchResult">File → Save search result: active form's result to a file.</param>
+/// <param name="ExportResult">File → Save search result as ...: active form's result as text, HTML or PDF.</param>
 /// <param name="PrintResult">File → Print result: file list and matching lines of the active form's result.</param>
 /// <param name="CloseSearches">File → Close search view / Close All searches / Close All but this search.</param>
 /// <param name="MoveMatch">View → Next match (1) / Previous match (-1).</param>
@@ -268,6 +272,7 @@ internal sealed record MainMenuActions(
     Action SaveSearchQuery,
     Action OpenSearchResult,
     Action SaveSearchResult,
+    Action<ResultExportKind> ExportResult,
     Action PrintResult,
     Action<CloseScope> CloseSearches,
     Action<int> MoveMatch,

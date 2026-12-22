@@ -1,4 +1,5 @@
 using GrepWinUi.Core.Search;
+using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
 namespace GrepWinUi.App.Results;
@@ -14,7 +15,11 @@ internal sealed class PageLoader(string name) : IDisposable
 
     /// <summary>Shows <paramref name="html"/>.</summary>
     /// <returns>Null, or the problem when the temporary file can't be written.</returns>
-    public string? Show(WebView2 page, string html)
+    public string? Show(WebView2 page, string html) => Show(page.CoreWebView2, html);
+
+    /// <summary>Shows <paramref name="html"/> in a WebView2 without control.</summary>
+    /// <returns>Null, or the problem when the temporary file can't be written.</returns>
+    public string? Show(CoreWebView2 page, string html)
     {
         if (html.Length <= FileViewHtml.MaxDirectLength)
         {
@@ -26,7 +31,7 @@ internal sealed class PageLoader(string name) : IDisposable
             Directory.CreateDirectory(Path.GetDirectoryName(_file)!);
             File.WriteAllText(_file, html);
             // The query makes the address new, so the same file name is loaded again.
-            page.CoreWebView2.Navigate($"{new Uri(_file).AbsoluteUri}?{Environment.TickCount64}");
+            page.Navigate($"{new Uri(_file).AbsoluteUri}?{Environment.TickCount64}");
             return null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

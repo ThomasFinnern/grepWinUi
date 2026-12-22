@@ -452,6 +452,15 @@ internal sealed partial class ResultForm : Form
         }
     }
 
+    /// <summary>Status of "Save search result as ..."; not while a search or replace shows its progress.</summary>
+    public void ShowSaveStatus(Func<SearchStatus, string, SearchStatus> status, string text)
+    {
+        if (!IsDisposed && !IsSearching && !IsReplacing)
+        {
+            SetStatus(status(Status, text));
+        }
+    }
+
     private void StopStatusTimer()
     {
         _statusTimer.Stop();

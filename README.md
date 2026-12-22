@@ -209,6 +209,14 @@ redesign from start with the help of AI
   dialog has a preview, printer, page range, paper settings and **Save as PDF**. Long lines wrap, text is black on
   white. At most 5000 lines are printed (the page says so). **Exit** closes the print window. Greyed out while the
   active window has no result with files.
+- **File → Save search result as ...:** saves the result for other programs, with the view settings of the window (it can't
+  be opened again in grepWinUi; use Save search result for that):
+  - **Save as text:** summary, then each file with its lines (`000012: text`; a line before / after a match has `-` instead
+    of `:`, `--` separates groups of lines).
+  - **Save file list html / Save matching lines html:** the panes as web pages with your styles, one file each.
+  - **Save as pdf:** the same page as printing.
+
+  Text and HTML contain all lines, the PDF at most the first 5,000. The status bar shows the saved file.
 - **File → Save search result:** saves the result of the active window to a `*.result.json` file:
   the search parameters, the file list and the matching lines (with line numbers and hit positions),
   plus the counts and problems. Greyed out while the active window has no result.
