@@ -490,6 +490,7 @@ problems are ignored.
 - File → "Load search query" is new (not in the old program).
 - Items the main window must find get a name (`Named(...)`, e.g. `MainMenu.SaveSearchQueryName`).
 - Items without a handler get `*` automatically (`MenuText`).
+- `HideWindowIcon` (step 43): hides the icon a maximized result window puts to the left of File.
 
 ### MainStatusBar
 Fields Title, Info, Working (progress bar), Folder, Files, Time (see "UI spec: status bar" in CLAUDE.md).

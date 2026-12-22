@@ -56,6 +56,7 @@ internal static class MainMenu
             helpMenu,
         });
         menuStrip.MdiWindowListItem = windowsMenu;
+        menuStrip.ItemAdded += (_, e) => HideWindowIcon(e.Item);
         return menuStrip;
     }
 
@@ -119,6 +120,26 @@ internal static class MainMenu
         Item("Copy result file/folder names 2 clipboard"),
         Item("Copy search ID 2 clipboard"),
         Item("Feed back on error"));
+
+    /// <summary>
+    /// A maximized MDI child adds its window icon (system menu) at the left of the menu bar: an item without text.
+    /// It is hidden, also when WinForms shows it again for another child; minimize / restore / close at the right stay.
+    /// </summary>
+    private static void HideWindowIcon(ToolStripItem? item)
+    {
+        if (item is not ToolStripMenuItem { Alignment: ToolStripItemAlignment.Left } icon || !string.IsNullOrEmpty(icon.Text))
+        {
+            return;
+        }
+        icon.Available = false;
+        icon.AvailableChanged += (_, _) =>
+        {
+            if (icon.Available)
+            {
+                icon.Available = false;
+            }
+        };
+    }
 
     /// <summary>Menu or submenu that only holds other items (no own function, so no "*").</summary>
     private static ToolStripMenuItem Menu(string text, params ToolStripItem[] items)

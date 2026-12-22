@@ -180,7 +180,7 @@ See file doc\netGrepWin\netGrepWin.code.md and the other files in folder doc\net
 
 
 ## Roadmap
-One step = one session. Steps 1–42 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b, 40b) and 44 are done.
+One step = one session. Steps 1–44 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b, 40b) are done.
 Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUicode.md`, section 8.
 31. [x] Search in found files ("Only in files of current result", Search → Search in Files),
        "search again" key (Search → Restart search)
@@ -208,7 +208,7 @@ Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUico
        line), copy entries of step 44; decided: one automatic editor, no Settings page
 41. [x] Separator line after Menu - "Settings" and before "Command line search parameter"
 42. [x] Time and size of file (columns Size and Date/Time in the file list; last change, not creation time)
-43. [ ] No icon on left of File menu
+43. [x] No icon on left of File menu (icon of a maximized result window)
 44. [x] Right click in filename top: offer copy filename, path, complete path (done with 40b)
 45. [ ] Search string select button "[...]": ? what did i have in the old Project ?
 46. [ ] File names select button "[...]": a form with the list of last file names inputs, check old solution
@@ -243,4 +243,4 @@ differ from the standard values; each option table line then gets both direction
 
 
 ## Current step
-Step 43 (no icon on left of File menu)
+Step 45 (search string select button "[...]")
