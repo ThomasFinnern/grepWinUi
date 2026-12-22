@@ -64,13 +64,18 @@ internal sealed class FileViewForm : Form
         _nextHit.Click += (_, _) => MoveHit(1);
         _previousFile.Click += (_, _) => MoveFile(-1);
         _nextFile.Click += (_, _) => MoveFile(1);
-        // Esc inside the page doesn't reach the form by itself.
+        // Keys pressed inside the page don't reach the window by themselves.
         _page.KeyDown += (_, e) =>
         {
-            if (e.KeyData == Keys.Escape)
+            if (e.KeyData is Keys.Escape or (Keys.Control | Keys.W))
             {
                 e.Handled = true;
                 BeginInvoke(Close);
+            }
+            else if (e.KeyData == (Keys.Control | Keys.N))
+            {
+                e.Handled = true;
+                BeginInvoke(StartNewSearch);
             }
         };
         // A hit button may have been pressed while the page was loading.
@@ -199,6 +204,32 @@ internal sealed class FileViewForm : Form
     }
 
     private static Button NavigationButton(string text) => new() { Text = text, Width = 44, Height = 27 };
+
+    /// <summary>Ctrl+N: File → New search query of the main window, which comes to the front; the file view stays open.</summary>
+    private void StartNewSearch()
+    {
+        if (Owner is { MainMenuStrip: MenuStrip menu } main && MainMenu.FindShortcut(menu, Keys.Control | Keys.N) is ToolStripMenuItem item)
+        {
+            main.Activate();
+            item.PerformClick();
+        }
+    }
+
+    /// <summary>Ctrl+W closes the file view, as it closes a search in the main window; Ctrl+N starts a new search.</summary>
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (keyData == (Keys.Control | Keys.W))
+        {
+            Close();
+            return true;
+        }
+        if (keyData == (Keys.Control | Keys.N))
+        {
+            BeginInvoke(StartNewSearch);
+            return true;
+        }
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
 
     /// <summary>Stops loading and removes the temporary page.</summary>
     protected override void OnFormClosed(FormClosedEventArgs e)

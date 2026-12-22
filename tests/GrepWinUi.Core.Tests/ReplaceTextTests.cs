@@ -19,6 +19,9 @@ public sealed class ReplaceTextTests : IDisposable
     }
 
     [Fact]
+    public void CloseQuestion_NamesTheSearch() => Assert.StartsWith("Replacing 'foo' is still running.", ReplaceText.CloseQuestion("foo"));
+
+    [Fact]
     public void Confirmation_CountsAndBackupNextToFiles()
     {
         string text = ReplaceText.Confirmation(new SearchQuery { ReplaceString = "bar" }, Result());

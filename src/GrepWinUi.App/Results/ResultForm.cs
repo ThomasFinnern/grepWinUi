@@ -179,10 +179,17 @@ internal sealed class ResultForm : Form
     /// <summary>
     /// Shortcut keys pressed inside a WebView2 pane don't reach the main menu by themselves
     /// (the browser would e.g. open its own find bar on Ctrl+F). A key that belongs to a working
-    /// menu item makes this form the active one and runs the item; other keys stay with the pane.
+    /// menu item makes this form the active one and runs the item (nothing when greyed out); Esc stops a running
+    /// search (not a replace); other keys stay with the pane.
     /// </summary>
     private void OnPaneKeyDown(object? sender, KeyEventArgs e)
     {
+        if (e.KeyData == Keys.Escape && IsSearching)
+        {
+            e.Handled = true;
+            CancelSearch();
+            return;
+        }
         if (MdiParent?.MainMenuStrip is not MenuStrip menu || MainMenu.FindShortcut(menu, e.KeyData) is not ToolStripMenuItem item)
         {
             return;
@@ -461,6 +468,21 @@ internal sealed class ResultForm : Form
         Result = result;
         _allLines = false;
         ResultChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>
+    /// Asks before closing stops a running replace, also when the program is closed (not when Windows shuts down).
+    /// "No" keeps the window (and the program) open; a running search is stopped without a question.
+    /// </summary>
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        base.OnFormClosing(e);
+        if (!e.Cancel && IsReplacing && e.CloseReason is not (CloseReason.WindowsShutDown or CloseReason.TaskManagerClosing)
+            && MessageBox.Show(this, ReplaceText.CloseQuestion(Query.SearchString), "Replace",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+        {
+            e.Cancel = true;
+        }
     }
 
     /// <summary>Stops a running search of this form when it is closed.</summary>

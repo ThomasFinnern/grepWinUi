@@ -150,6 +150,21 @@ internal sealed class SearchPropertiesForm : Form
     /// <summary>True when the dialog was closed with Start search.</summary>
     public bool StartSearchRequested { get; private set; }
 
+    /// <summary>True when the dialog was left with Ctrl+N: values kept as with Exit, then a new search opens.</summary>
+    public bool NewSearchRequested { get; private set; }
+
+    /// <summary>Ctrl+N: keeps the values like Exit and asks for a new search.</summary>
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (keyData == (Keys.Control | Keys.N))
+        {
+            NewSearchRequested = true;
+            Accept(startSearch: false);
+            return true;
+        }
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
+
     /// <summary>Fills the controls.</summary>
     private void LoadFrom(SearchQuery q, ResultViewOptions v)
     {

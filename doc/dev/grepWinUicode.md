@@ -468,7 +468,9 @@ On exit (`OnFormClosing`, only with "Reopen last open searches" or "Show last se
 problems are ignored.
 
 ### MainForm (MDI container)
-- `NewSearch()` (File → New search query, Ctrl+N): `OpenResultForm(lists.StartQuery(config))`.
+- `NewSearch()` (File → New search query, Ctrl+N): `OpenResultForm(lists.StartQuery(config))`. Ctrl+N in the file view:
+  `FileViewForm.StartNewSearch` (menu item of the owner); in the search properties dialog: like Exit, then `NewSearch`
+  (`NewSearchRequested`).
 - `OpenResultForm(query)`: new `ResultForm` with the query and a copy of `config.ResultView`,
   then the search properties dialog over it.
 - `OpenSearchQuery()` (File → Open search query, Ctrl+O): query file → `OpenQuery(query)`.
@@ -491,6 +493,11 @@ problems are ignored.
   (doubles "&", else WinForms hides it as access key mark).
 - `LoadSearchQuery()` (File → Load search query): query file → `form.ApplySearch(query, form.ViewOptions)`
   on the active result form (line counts stay), then the dialog; without one like Open.
+- `CloseSearches(scope)` (step 52, `MainForm.Close.cs`; File → Close search view, Ctrl+W / Close All
+  searches / Close All but this search): `CloseChoice.Of(open, active, CloseScope)` (Core) = windows to close, as a copy (old
+  program: closed while going through `OpenForms`). The file view is no MDI child (`Show(owner)`); it closes with
+  its result form, Ctrl+W in it closes only itself (`FileViewForm.ProcessCmdKey`). `ResultForm.OnFormClosing` asks while a replace runs (any way of
+  closing, also program exit; not at Windows shutdown).
 - `PrintResult()` (step 50, File → Print result, Ctrl+P; `MainForm.Print.cs`): `PrintForm` shows
   `ResultPrintHtml.Page(...)` and calls `ShowPrintUI` (browser dialog). It does not close by itself, so a running print job
   isn't cut off. `PageLoader` (shared with `FileViewForm`) shows long pages through a temporary file.
@@ -499,7 +506,7 @@ problems are ignored.
   (or the form with the same search; no dialog, no search);
   Save writes the active form's `Result` (greyed out without one; `ResultForm.ResultChanged` updates
   the menu). Both remember the file with `LastUsedFiles.RememberResultFile` (shared start folder).
-- `RestartSearch()` (Search → Restart search, Alt+R, step 31): active form → `RunSearchAsync` without dialog
+- `RestartSearch()` (Search → Restart search, F5 or Alt+R, step 31): active form → `RunSearchAsync` without dialog
   (past queries unchanged); without one → `NewSearch()`.
 - `SearchInFiles()` (Search → Search in Files, step 31, `MainMenu.SearchInFilesName`, enabled only when the
   active form's result has files, set in `UpdateMenuState`): `ShowSearchProperties(form, copy of the query
@@ -536,6 +543,9 @@ problems are ignored.
 - File → "Load search query" is new (not in the old program).
 - Items the main window must find get a name (`Named(...)`, e.g. `MainMenu.SaveSearchQueryName`).
 - Items without a handler get `*` automatically (`MenuText`).
+- Keys (step 52): F5, Ctrl+H, Ctrl+S, Ctrl+Shift+W, Ctrl+Shift+F; second key of an item in `Tag` (`WithSecondKey`, Alt+R beside
+  F5) and Esc (only a running search, not a replace) in `MainForm.ProcessCmdKey`. `FindShortcut` also finds greyed out
+  items, so their keys don't reach the browser in the pane (Ctrl+S = save page, F5 = reload).
 - `HideWindowIcon` (step 43): hides the icon a maximized result window puts to the left of File.
 
 ### MainStatusBar
@@ -631,7 +641,7 @@ program, Search string token, File name token, Folder name token. Works on `AppC
 - **Keys in the WebView2 panes:** the WinForms WebView2 control only raises its own `KeyDown` for
   shortcut keys and doesn't pass them to the window, so the main menu never sees them (Ctrl+F would
   open the browser's find bar). `OnPaneKeyDown` looks the key up with `MainMenu.FindShortcut`
-  (enabled items without `*` only, so e.g. Ctrl+A still selects text in the pane), marks it handled,
+  (items without `*` only, so e.g. Ctrl+A still selects text in the pane), marks it handled,
   and later (`BeginInvoke`, the item may open a modal dialog) activates this form and runs the item.
 
 ### Search/SearchPropertiesForm (modal dialog)

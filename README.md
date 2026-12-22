@@ -26,6 +26,7 @@ redesign from start with the help of AI
 - **Settings:** stored per user in `%AppData%\GrepWinUi\Config.json` (no admin rights needed).
   Until you change a setting, the standard values from `Defaults\Config.json` next to the exe are used.
 - **File → New search query (Ctrl+N):** opens a new search result window inside the main window.
+  Ctrl+N also works in the file view and in the search properties dialog (there it keeps the values, like Exit).
   It has a header line with view options (copied from the settings) and two panes, the file list on
   top and the matching lines below (drag the splitter between them).
   Needs the Microsoft Edge WebView2 Runtime (built into Windows 11).
@@ -50,7 +51,7 @@ redesign from start with the help of AI
 - **Click on a file** in the file list: the matching lines pane scrolls to that file's lines, and the
   file's row stays marked (light blue).
 - **Double click on a file** in the file list: opens the **file view**, a window with the whole file (read-only) and
-  line numbers. All hits are green and bold, the current one has a yellow background. `<` / `>` go to the previous /
+  line numbers. All hits are green and bold on yellow, the current one is orange. `<` / `>` go to the previous /
   next hit, `<<` / `>>` to the previous / next file of the result; **Edit** opens the file in
   an external editor at the line of the current hit (Notepad++, else VS Code, else Windows Notepad, which opens it at
   the start); **Exit** (Esc) closes the window. The file is read
@@ -68,6 +69,13 @@ redesign from start with the help of AI
   only the found parts of a matching line, separated by ` … `. **Fixed font** shows the lines in
   Consolas instead of Verdana. **Whitespace** (on by default) shows
   indents and runs of spaces and tabs as in the file; off reduces them to one blank.
+- **Keys:** Ctrl+N new search, Ctrl+F search properties, F5 (or Alt+R) restart search, Esc stop a running search,
+  Ctrl+Shift+F search in the found files, Ctrl+H replace, Ctrl+O open query, Alt+S save query, Ctrl+S save search
+  result, Ctrl+P print, Ctrl+W close search, Ctrl+Shift+W close all searches. They also work inside the result panes.
+- **Close search windows (File menu):** **Close search view** (Ctrl+W) closes the active search,
+  **Close All searches** closes all of them, **Close All but this search** keeps the active one. A file view closes with
+  its search; Ctrl+W in the file view closes only the file view. A running search is stopped; while a replace runs, the program asks first (also
+  on exit), because stopping it leaves some files changed and others not.
 - **File → Open search query (Ctrl+O):** opens a saved search query file in a new result window,
   together with its search properties dialog.
 - **File → Load search query:** loads a saved search query into the active result window
@@ -99,7 +107,7 @@ redesign from start with the help of AI
   has no result with files). The next search reads only the files of the window's current result: folder,
   file names and other file filters are not used then. The option stays ticked, so each further search
   narrows the list. Without a current result the folder is searched (a note in the file list says so).
-- **Search → Restart search (Alt+R):** searches the active window's search again at once, without the dialog
+- **Search → Restart search (F5 or Alt+R):** searches the active window's search again at once, without the dialog
   (without a window: like New search query).
 - **File names, one per line** (search properties dialog, `...` button of the file names): the same window for the
   file names; OK writes them as `*.cs *.md`. `.cs` becomes `*.cs`; a file name with blanks works too (`my file*.txt`

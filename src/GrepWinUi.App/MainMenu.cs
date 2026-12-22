@@ -20,6 +20,15 @@ internal static class MainMenu
     /// <summary>Name of File → Last used search queries (filled by the main window when it opens).</summary>
     public const string RecentQueriesName = "recentQueries";
 
+    /// <summary>Name of File → Close search view (enabled only while a result form is open).</summary>
+    public const string CloseSearchName = "closeSearch";
+
+    /// <summary>Name of File → Close All searches (enabled only while a result form is open).</summary>
+    public const string CloseAllName = "closeAll";
+
+    /// <summary>Name of File → Close All but this search (enabled only with two or more result forms).</summary>
+    public const string CloseOthersName = "closeOthers";
+
     /// <summary>Name of Search → Search in Files (enabled only while the active result form has a result).</summary>
     public const string SearchInFilesName = "searchInFiles";
 
@@ -68,12 +77,12 @@ internal static class MainMenu
         Item("Open search query", Keys.Control | Keys.O, actions.OpenSearchQuery),
         Item("Load search query", onClick: actions.LoadSearchQuery),
         Named(Item("Save search query", Keys.Alt | Keys.S, actions.SaveSearchQuery), SaveSearchQueryName),
-        Item("Close search view"),
-        Item("Close All searches"),
-        Item("Close All but this search"),
+        Named(Item("Close search view", Keys.Control | Keys.W, () => actions.CloseSearches(CloseScope.Active)), CloseSearchName),
+        Named(Item("Close All searches", Keys.Control | Keys.Shift | Keys.W, () => actions.CloseSearches(CloseScope.All)), CloseAllName),
+        Named(Item("Close All but this search", onClick: () => actions.CloseSearches(CloseScope.AllButActive)), CloseOthersName),
         Separator(),
         Item("Open search result", onClick: actions.OpenSearchResult),
-        Named(Item("Save search result", onClick: actions.SaveSearchResult), SaveSearchResultName),
+        Named(Item("Save search result", Keys.Control | Keys.S, actions.SaveSearchResult), SaveSearchResultName),
         Menu("Save search result as ...",
             Item("Save as text"),
             Item("Save file list html"),
@@ -90,10 +99,10 @@ internal static class MainMenu
 
     private static ToolStripMenuItem CreateSearchMenu(MainMenuActions actions) => Menu("&Search",
         Item("Search", Keys.Control | Keys.F, actions.EditSearch),
-        Item("Restart search", Keys.Alt | Keys.R, actions.RestartSearch),
-        Named(Item("Search in Files", onClick: actions.SearchInFiles), SearchInFilesName),
+        WithSecondKey(Item("Restart search", Keys.F5, actions.RestartSearch), Keys.Alt | Keys.R, "F5, Alt+R"),
+        Named(Item("Search in Files", Keys.Control | Keys.Shift | Keys.F, actions.SearchInFiles), SearchInFilesName),
         Separator(),
-        Named(Item("Replace", onClick: actions.Replace), ReplaceName),
+        Named(Item("Replace", Keys.Control | Keys.H, actions.Replace), ReplaceName),
         Separator(),
         Item("Select all", Keys.Control | Keys.A),
         Named(Item("&Cancel Search", onClick: actions.CancelSearch), CancelSearchName));
@@ -166,7 +175,8 @@ internal static class MainMenu
     }
 
     /// <summary>
-    /// The enabled, implemented menu item with shortcut <paramref name="keys"/>, or null.
+    /// The implemented menu item with shortcut (or second key) <paramref name="keys"/>, or null. It may be greyed out
+    /// (<c>PerformClick</c> then does nothing), so its key doesn't do something else in the pane, e.g. Ctrl+S = save page.
     /// Used for keys the menu doesn't get by itself (e.g. pressed inside a WebView2 pane).
     /// Items marked with "*" (no function yet) are skipped so their keys stay with the pane.
     /// </summary>
@@ -177,7 +187,7 @@ internal static class MainMenu
     {
         foreach (ToolStripMenuItem item in items.OfType<ToolStripMenuItem>())
         {
-            if (item.ShortcutKeys == keys && item.Enabled && !item.Text!.StartsWith(MenuText.NotImplementedMarker, StringComparison.Ordinal))
+            if ((item.ShortcutKeys == keys || item.Tag is Keys second && second == keys) && !item.Text!.StartsWith(MenuText.NotImplementedMarker, StringComparison.Ordinal))
             {
                 return item;
             }
@@ -187,6 +197,14 @@ internal static class MainMenu
             }
         }
         return null;
+    }
+
+    /// <summary>Second key of an item (WinForms knows only one): kept in <c>Tag</c>, handled by <c>MainForm.ProcessCmdKey</c>.</summary>
+    private static ToolStripMenuItem WithSecondKey(ToolStripMenuItem item, Keys second, string shownKeys)
+    {
+        item.Tag = second;
+        item.ShortcutKeyDisplayString = shownKeys;
+        return item;
     }
 
     /// <summary>Sets the item's name so the main window can find it (e.g. to enable or disable it).</summary>
@@ -216,6 +234,7 @@ internal static class MainMenu
 /// <param name="OpenSearchResult">File → Open search result: result file in a new result form.</param>
 /// <param name="SaveSearchResult">File → Save search result: active form's result to a file.</param>
 /// <param name="PrintResult">File → Print result: file list and matching lines of the active form's result.</param>
+/// <param name="CloseSearches">File → Close search view / Close All searches / Close All but this search.</param>
 /// <param name="CancelSearch">Search → Cancel Search: stops the active form's running search.</param>
 /// <param name="EditSearchStringTokens">Options → Search string token: edit the search string list.</param>
 /// <param name="EditFileNameTokens">Options → File name token: edit the file names list.</param>
@@ -236,6 +255,7 @@ internal sealed record MainMenuActions(
     Action OpenSearchResult,
     Action SaveSearchResult,
     Action PrintResult,
+    Action<CloseScope> CloseSearches,
     Action CancelSearch,
     Action EditSearchStringTokens,
     Action EditFileNameTokens,

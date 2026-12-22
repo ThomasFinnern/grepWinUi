@@ -25,6 +25,9 @@ public sealed partial class MainForm : Form
     private readonly ToolStripItem _saveQueryItem;
     private readonly ToolStripItem _saveResultItem;
     private readonly ToolStripItem _printResultItem;
+    private readonly ToolStripItem _closeItem;
+    private readonly ToolStripItem _closeAllItem;
+    private readonly ToolStripItem _closeOthersItem;
     private readonly ToolStripItem _cancelSearchItem;
     private readonly ToolStripItem _searchInFilesItem;
     private readonly ToolStripItem _replaceItem;
@@ -58,7 +61,7 @@ public sealed partial class MainForm : Form
 
         MenuStrip menuStrip = MainMenu.Create(new MainMenuActions(
             OpenSettings, ExitApp, NewSearch, EditSearch, RestartSearch, SearchInFiles, Replace, OpenSearchQuery, LoadSearchQuery, SaveSearchQuery,
-            OpenSearchResult, SaveSearchResult, PrintResult, CancelSearch,
+            OpenSearchResult, SaveSearchResult, PrintResult, CloseSearches, CancelSearch,
             EditSearchStringTokens, EditFileNameTokens, EditFolderNameTokens, ShowCommandLineParameters, LayoutMdi));
         MainMenuStrip = menuStrip;
         Controls.Add(menuStrip);
@@ -67,6 +70,9 @@ public sealed partial class MainForm : Form
         _saveQueryItem = menuStrip.Items.Find(MainMenu.SaveSearchQueryName, searchAllChildren: true).Single();
         _saveResultItem = menuStrip.Items.Find(MainMenu.SaveSearchResultName, searchAllChildren: true).Single();
         _printResultItem = menuStrip.Items.Find(MainMenu.PrintResultName, searchAllChildren: true).Single();
+        _closeItem = menuStrip.Items.Find(MainMenu.CloseSearchName, searchAllChildren: true).Single();
+        _closeAllItem = menuStrip.Items.Find(MainMenu.CloseAllName, searchAllChildren: true).Single();
+        _closeOthersItem = menuStrip.Items.Find(MainMenu.CloseOthersName, searchAllChildren: true).Single();
         _cancelSearchItem = menuStrip.Items.Find(MainMenu.CancelSearchName, searchAllChildren: true).Single();
         _searchInFilesItem = menuStrip.Items.Find(MainMenu.SearchInFilesName, searchAllChildren: true).Single();
         _replaceItem = menuStrip.Items.Find(MainMenu.ReplaceName, searchAllChildren: true).Single();
@@ -83,6 +89,26 @@ public sealed partial class MainForm : Form
         Shown += (_, _) => OnFirstShown();
     }
 
+    /// <summary>Keys the menu bar doesn't handle itself: Esc stops the running search, second keys of menu items (Alt+R).</summary>
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (keyData == Keys.Escape && ActiveMdiChild is ResultForm { IsSearching: true } form)
+        {
+            form.CancelSearch();
+            return true;
+        }
+        if (base.ProcessCmdKey(ref msg, keyData))
+        {
+            return true;
+        }
+        if (MainMenuStrip is MenuStrip menu && MainMenu.FindShortcut(menu, keyData) is { Enabled: true } item)
+        {
+            item.PerformClick();
+            return true;
+        }
+        return false;
+    }
+
     /// <summary>Items that need an active result form (or its result) are greyed out without one.</summary>
     private void UpdateMenuState()
     {
@@ -92,6 +118,7 @@ public sealed partial class MainForm : Form
         _cancelSearchItem.Enabled = ActiveMdiChild is ResultForm form && (form.IsSearching || form.IsReplacing);
         _replaceItem.Enabled = ActiveMdiChild is ResultForm { Result.Files.Count: > 0, IsSearching: false, IsReplacing: false };
         _searchInFilesItem.Enabled = ActiveMdiChild is ResultForm { Result.Files.Count: > 0 };
+        UpdateCloseItems();
     }
 
     /// <summary>Status bar shows the status of the active result form; without one all fields are empty.</summary>
@@ -352,7 +379,7 @@ public sealed partial class MainForm : Form
     }
 
     /// <summary>
-    /// Search → Restart search (Alt+R): the active result form searches its query again at once, without the
+    /// Search → Restart search (F5, Alt+R): the active result form searches its query again at once, without the
     /// dialog (past queries unchanged); without one like File → New search query.
     /// </summary>
     private void RestartSearch()
@@ -386,7 +413,7 @@ public sealed partial class MainForm : Form
     /// Search properties dialog, modal over <paramref name="form"/>, filled with its query (or
     /// <paramref name="startQuery"/>) and line counts. Exit / Start search: the form takes over the edited values,
     /// the lists remember them and are saved (Start search also remembers the whole query and starts the search).
-    /// Cancel changes nothing.
+    /// Cancel changes nothing. Ctrl+N: like Exit, then a new search with its own dialog.
     /// </summary>
     private void ShowSearchProperties(ResultForm form, SearchQuery? startQuery = null)
     {
@@ -411,6 +438,11 @@ public sealed partial class MainForm : Form
         {
             // Runs in the background; RunSearchAsync shows its own problems and never throws.
             _ = form.RunSearchAsync(Config.ShowFileNamesWhileSearching);
+        }
+        else if (dialog.NewSearchRequested)
+        {
+            // After this dialog is gone: the new search opens the next one.
+            BeginInvoke(NewSearch);
         }
     }
 

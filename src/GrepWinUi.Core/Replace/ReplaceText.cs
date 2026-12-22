@@ -88,6 +88,10 @@ public static class ReplaceText
         return text.ToString();
     }
 
+    /// <summary>Question before a window with a running replace is closed.</summary>
+    public static string CloseQuestion(string searchString) =>
+        $"Replacing '{searchString}' is still running.\n\nClosing stops it after the current file: some files are then changed and others not.\n\nStop the replace and close?";
+
     /// <summary>Status bar while replacing: "Replacing 'foo'", the current file, files done / all, percent.</summary>
     public static SearchStatus Running(string searchString, int done, IReadOnlyList<FileResult> files, TimeSpan elapsed)
     {

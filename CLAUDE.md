@@ -184,7 +184,7 @@ See file doc\netGrepWin\netGrepWin.code.md and the other files in folder doc\net
 
 
 ## Roadmap
-One step = one session. Steps 1–51 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b, 40b, 47b, 47c) and 59 are done.
+One step = one session. Steps 1–52 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b, 40b, 47b, 47c) and 59 are done.
 Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUicode.md`, section 8.
 31. [x] Search in found files ("Only in files of current result", Search → Search in Files),
        "search again" key (Search → Restart search)
@@ -231,13 +231,16 @@ Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUico
        of WebView2 (preview, PDF); old project: two menu entries without code
 51. [x] fixed-width/delimited field search: "Only in columns" (`10-20, 35-`) and "Only in fields" (`2, 4-5` with separator,
        quotes as in CSV); old project: inputs without function. No field names from the first line (decided)
-52. [ ] . 
-53. [ ] . 
-54. [ ] . 
-55. [ ] . 
-56. [ ] . 
-57. [ ] . 
-58. [ ] . 
+52. [x] File menu: Close search view (Ctrl+W), Close All searches, Close All but this search; question while a replace runs;
+       keys Ctrl+N everywhere, F5, Ctrl+H, Ctrl+S, Ctrl+Shift+W, Ctrl+Shift+F, Esc
+53. [ ] View menu for the result window: Previous / Next match, Previous / Next File
+54. [ ] File → Save search result as ...: text, file list HTML, token lines HTML, PDF; remove rtf
+55. [ ] Search → Select all (active pane) and Tools → Copy result file/folder names 2 clipboard
+56. [ ] Help menu: Info, RegEx Info (with Tools → Reference: Regular search expressions), one item "Help" (README) instead of
+       Contents / Index / Search
+57. [ ] Window to test a regular expression on a sample text (Tools → Test Text Search / Test Regular Search as one item)
+58. [ ] Clean up the other `*` items, look them up in the old program, then build or remove: View → All matches / Matches in
+       selected file / Selected file, Tools → Copy search ID 2 clipboard / Feed back on error
 59. [x] Skip folders with regex: checkbox "Regular expression" (`SkipFoldersAsRegex`), checked against the folder name and the
        path below the start folder
 60. [ ] . 
@@ -258,4 +261,4 @@ differ from the standard values; each option table line then gets both direction
 
 
 ## Current step
-No step planned: 59 is done, 52–58 and 60 and later are empty
+53 (previous / next match and file in the result window) is next; 53–58 = the menu items that still have a `*`, 60 and later are empty
