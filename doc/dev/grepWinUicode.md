@@ -649,6 +649,11 @@ program, Search string token, File name token, Folder name token. Works on `AppC
   Edit (`FileResult.FirstLineNumber()`), `FileCopyEntry.All`. Beside the rows the browser's menu stays. A WinForms menu
   was not used: it doesn't close on a click inside a WebView2. Decided: one automatic editor, no Settings page; not the
   Windows standard program (it would run a `.bat` or `.exe`).
+- **Select all** (step 55, `ResultForm.Select.cs`): the focused text box, else the pane with the focus
+  (`ResultPageScript.SelectAll`), so Ctrl+C copies from it. A click into a WebView2 page changes neither `ActiveControl` nor raises
+  `Enter` when the focus was in the other pane or a field: ask `ContainsFocus`.
+- **Copy file/folder names** (step 55): `CopyNamesForm` with `FileNameList.Create(paths, kind, withDuplicates)` (Core; whole names
+  compared, case ignored; old program: `doc/netGrepWin/copyNames.code.md`). `ClipboardText.Copy` is shared with the right click menu.
 - **Keys in the WebView2 panes:** the WinForms WebView2 control only raises its own `KeyDown` for
   shortcut keys and doesn't pass them to the window, so the main menu never sees them (Ctrl+F would
   open the browser's find bar). `OnPaneKeyDown` looks the key up with `MainMenu.FindShortcut`

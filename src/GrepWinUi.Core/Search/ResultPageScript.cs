@@ -27,6 +27,9 @@ public static class ResultPageScript
         });
         """;
 
+    /// <summary>Selects everything on the page (Search → Select all).</summary>
+    public const string SelectAll = "window.getSelection().selectAllChildren(document.body);";
+
     /// <summary>True for the message of the button "Show all".</summary>
     public static bool IsShowAll(string json) => Parse(json, ShowAllKind, _ => true);
 

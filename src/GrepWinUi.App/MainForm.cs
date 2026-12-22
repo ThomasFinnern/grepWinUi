@@ -25,6 +25,8 @@ public sealed partial class MainForm : Form
     private readonly ToolStripItem _saveQueryItem;
     private readonly ToolStripItem _saveResultItem;
     private readonly ToolStripItem _exportResultItem;
+    private readonly ToolStripItem _selectAllItem;
+    private readonly ToolStripItem _copyNamesItem;
     private readonly ToolStripItem _printResultItem;
     private readonly ToolStripItem[] _matchItems;
     private readonly ToolStripItem[] _fileItems;
@@ -64,7 +66,7 @@ public sealed partial class MainForm : Form
 
         MenuStrip menuStrip = MainMenu.Create(new MainMenuActions(
             OpenSettings, ExitApp, NewSearch, EditSearch, RestartSearch, SearchInFiles, Replace, OpenSearchQuery, LoadSearchQuery, SaveSearchQuery,
-            OpenSearchResult, SaveSearchResult, kind => _ = ExportResultAsync(kind), PrintResult, CloseSearches,
+            OpenSearchResult, SaveSearchResult, kind => _ = ExportResultAsync(kind), SelectAll, CopyNames, PrintResult, CloseSearches,
             step => (ActiveMdiChild as ResultForm)?.MoveMatch(step), step => (ActiveMdiChild as ResultForm)?.MoveFile(step), CancelSearch,
             EditSearchStringTokens, EditFileNameTokens, EditFolderNameTokens, ShowCommandLineParameters, LayoutMdi));
         MainMenuStrip = menuStrip;
@@ -74,6 +76,8 @@ public sealed partial class MainForm : Form
         _saveQueryItem = menuStrip.Items.Find(MainMenu.SaveSearchQueryName, searchAllChildren: true).Single();
         _saveResultItem = menuStrip.Items.Find(MainMenu.SaveSearchResultName, searchAllChildren: true).Single();
         _exportResultItem = menuStrip.Items.Find(MainMenu.ExportResultName, searchAllChildren: true).Single();
+        _selectAllItem = menuStrip.Items.Find(MainMenu.SelectAllName, searchAllChildren: true).Single();
+        _copyNamesItem = menuStrip.Items.Find(MainMenu.CopyNamesName, searchAllChildren: true).Single();
         _printResultItem = menuStrip.Items.Find(MainMenu.PrintResultName, searchAllChildren: true).Single();
         ToolStripItem[] Find(params string[] names) => [.. names.Select(name => menuStrip.Items.Find(name, searchAllChildren: true).Single())];
         _matchItems = Find(MainMenu.PreviousMatchName, MainMenu.NextMatchName);
@@ -123,6 +127,8 @@ public sealed partial class MainForm : Form
         _saveQueryItem.Enabled = ActiveMdiChild is ResultForm;
         _saveResultItem.Enabled = ActiveMdiChild is ResultForm { Result: not null };
         _exportResultItem.Enabled = ActiveMdiChild is ResultForm { Result: not null };
+        _selectAllItem.Enabled = ActiveMdiChild is ResultForm { Result: not null };
+        _copyNamesItem.Enabled = ActiveMdiChild is ResultForm { Result.Files.Count: > 0 };
         _printResultItem.Enabled = ActiveMdiChild is ResultForm { Result.Files.Count: > 0 };
         _cancelSearchItem.Enabled = ActiveMdiChild is ResultForm form && (form.IsSearching || form.IsReplacing);
         _replaceItem.Enabled = ActiveMdiChild is ResultForm { Result.Files.Count: > 0, IsSearching: false, IsReplacing: false };

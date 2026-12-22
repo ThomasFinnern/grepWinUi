@@ -54,6 +54,11 @@ redesign from start with the help of AI
   current match gets an orange background and scrolls into view (also sideways), its file is marked in the file list, and
   the status bar shows e.g. `Match 12 / 3841     File 3 / 689`. F3 goes on into the next file; after a click on a file it
   starts at that file. At the last match it stops. With "Non matching lines" it goes from line to line.
+- **Select all (Search menu, Ctrl+A):** selects everything in the pane you used last (file list or matching lines), Ctrl+C
+  copies it. With the cursor in an input field, only the text of that field is selected.
+- **Copy file/folder names to clipboard ... (Tools menu):** window with the names of all found files, one per line: file
+  names, file names without extension, file names with path or folders. Duplicates are left out unless **Show duplicates**
+  is ticked. **Copy to clipboard** copies the list and leaves the window open.
 - **Double click on a file** in the file list: opens the **file view**, a window with the whole file (read-only) and
   line numbers. All hits are green and bold on yellow, the current one is orange. `<` / `>` (Shift+F3 / F3) go to the previous /
   next hit, also into the previous / next file, `<<` / `>>` to the previous / next file of the result; **Edit** opens the file in
@@ -75,7 +80,7 @@ redesign from start with the help of AI
   indents and runs of spaces and tabs as in the file; off reduces them to one blank.
 - **Keys:** Ctrl+N new search, Ctrl+F search properties, F5 (or Alt+R) restart search, Esc stop a running search,
   Ctrl+Shift+F search in the found files, Ctrl+H replace, Ctrl+O open query, Alt+S save query, Ctrl+S save search
-  result, Ctrl+P print, F3 / Shift+F3 next / previous match, Ctrl+F3 / Ctrl+Shift+F3 next / previous file, Ctrl+W close search, Ctrl+Shift+W close all searches. They also work inside the result panes.
+  result, Ctrl+P print, Ctrl+A select all, F3 / Shift+F3 next / previous match, Ctrl+F3 / Ctrl+Shift+F3 next / previous file, Ctrl+W close search, Ctrl+Shift+W close all searches. They also work inside the result panes.
 - **Close search windows (File menu):** **Close search view** (Ctrl+W) closes the active search,
   **Close All searches** closes all of them, **Close All but this search** keeps the active one. A file view closes with
   its search; Ctrl+W in the file view closes only the file view, in the search properties

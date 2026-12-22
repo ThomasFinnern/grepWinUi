@@ -15,6 +15,12 @@ internal static class MainMenu
     /// <summary>Name of File → Save search result as ... (enabled only while the active result form has a result).</summary>
     public const string ExportResultName = "exportResult";
 
+    /// <summary>Name of Search → Select all (enabled only while the active result form has a result).</summary>
+    public const string SelectAllName = "selectAll";
+
+    /// <summary>Name of Tools → Copy file/folder names to clipboard (enabled only when files were found).</summary>
+    public const string CopyNamesName = "copyNames";
+
     /// <summary>Name of File → Print result (enabled only while the active result form has a result with files).</summary>
     public const string PrintResultName = "printResult";
 
@@ -79,7 +85,7 @@ internal static class MainMenu
             CreateSearchMenu(actions),
             CreateViewMenu(actions),
             CreateOptionsMenu(actions),
-            CreateToolsMenu(),
+            CreateToolsMenu(actions),
             windowsMenu,
             helpMenu,
         });
@@ -119,7 +125,7 @@ internal static class MainMenu
         Separator(),
         Named(Item("Replace", Keys.Control | Keys.H, actions.Replace), ReplaceName),
         Separator(),
-        Item("Select all", Keys.Control | Keys.A),
+        Named(Item("Select all", Keys.Control | Keys.A, actions.SelectAll), SelectAllName),
         Named(Item("&Cancel Search", onClick: actions.CancelSearch), CancelSearchName));
 
     private static ToolStripMenuItem CreateViewMenu(MainMenuActions actions) => Menu("&View",
@@ -142,11 +148,11 @@ internal static class MainMenu
         Separator(),
         Item("Command line search parameters", onClick: actions.ShowCommandLineParameters));
 
-    private static ToolStripMenuItem CreateToolsMenu() => Menu("&Tools",
+    private static ToolStripMenuItem CreateToolsMenu(MainMenuActions actions) => Menu("&Tools",
         Item("Test Text Search"),
         Item("Test Regular Search"),
         Item("Reference: Regular search expressions"),
-        Item("Copy result file/folder names 2 clipboard"),
+        Named(Item("Copy file/folder names to clipboard ...", onClick: actions.CopyNames), CopyNamesName),
         Item("Copy search ID 2 clipboard"),
         Item("Feed back on error"));
 
@@ -249,6 +255,8 @@ internal static class MainMenu
 /// <param name="OpenSearchResult">File → Open search result: result file in a new result form.</param>
 /// <param name="SaveSearchResult">File → Save search result: active form's result to a file.</param>
 /// <param name="ExportResult">File → Save search result as ...: active form's result as text, HTML or PDF.</param>
+/// <param name="SelectAll">Search → Select all: the active form's focused input field or last used pane.</param>
+/// <param name="CopyNames">Tools → Copy file/folder names to clipboard: names of the active form's found files.</param>
 /// <param name="PrintResult">File → Print result: file list and matching lines of the active form's result.</param>
 /// <param name="CloseSearches">File → Close search view / Close All searches / Close All but this search.</param>
 /// <param name="MoveMatch">View → Next match (1) / Previous match (-1).</param>
@@ -273,6 +281,8 @@ internal sealed record MainMenuActions(
     Action OpenSearchResult,
     Action SaveSearchResult,
     Action<ResultExportKind> ExportResult,
+    Action SelectAll,
+    Action CopyNames,
     Action PrintResult,
     Action<CloseScope> CloseSearches,
     Action<int> MoveMatch,

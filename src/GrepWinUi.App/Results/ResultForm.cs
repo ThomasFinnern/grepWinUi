@@ -141,24 +141,12 @@ internal sealed partial class ResultForm : Form
             AddSeparator();
             foreach (FileCopyEntry entry in FileCopyEntry.All)
             {
-                Add(entry.Label, () => CopyText(entry.TextOf(file.Path)));
+                Add(entry.Label, () => ClipboardText.Copy(this, entry.TextOf(file.Path)));
             }
         }
         catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.COMException)
         {
             // The form was closed meanwhile: no menu.
-        }
-    }
-
-    private void CopyText(string text)
-    {
-        try
-        {
-            Clipboard.SetText(text);
-        }
-        catch (System.Runtime.InteropServices.ExternalException ex)
-        {
-            MessageBox.Show(this, "The clipboard is in use by another program.\n" + ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 
