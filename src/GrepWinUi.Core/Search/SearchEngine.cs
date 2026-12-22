@@ -115,7 +115,7 @@ public static class SearchEngine
             FileResult? file = SearchFile(path, matcher, problems, cancel, keep, mode, kind);
             if (file is not null)
             {
-                files.Add(file);
+                files.Add(WithSizeAndTime(file));
                 matchCount += mode.CountOf(file);
             }
             if (cancel.IsCancellationRequested)
@@ -128,6 +128,20 @@ public static class SearchEngine
         return new SearchResult(
             query, files, filesSearched, finder.FoldersSearched, matchCount, time.Elapsed,
             cancel.IsCancellationRequested, [.. finder.Problems, .. problems], InFilesOfPreviousResult: onlyFiles is not null);
+    }
+
+    /// <summary>The file result with size and time of the last change; unchanged when they can't be read.</summary>
+    private static FileResult WithSizeAndTime(FileResult file)
+    {
+        try
+        {
+            FileInfo info = new(file.Path);
+            return file with { Size = info.Length, Modified = info.LastWriteTime };
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return file;
+        }
     }
 
     /// <summary>The given files that still exist, each once (case ignored); a missing one is noted in <paramref name="problems"/>.</summary>

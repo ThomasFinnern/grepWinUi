@@ -319,7 +319,9 @@ No admin rights needed: nothing is written next to the exe.
   - `Hint(text, css, background)`; `Summary(result)` ("In files '…': found n matches in n files from n
     files searched in folder '…' (0.4 s)", plus " — cancelled").
   - All text HTML encoded; at most `MaxLines` (5000) lines, because `NavigateToString` takes only about 2 MB.
-  - Size / date columns of the old file list are not there yet (the result model has no size/date).
+  - Columns Size and Date/Time (step 42): `FileResult.Size` / `Modified` (nullable; null in older result files → empty
+    cells), read by `SearchEngine` when a file is added to the result; Windows number / date format. Last change, not the
+    creation time as in the old program (the file date filter uses the last change too).
 - `ResultPageScript` (step 28): `FileList` script: a click on a row marks it (`tr.highlight`, other rows
   lose it; CSS rule in `FileList.css`) and posts `{"kind":"click","file":i}` (WebView2
   `chrome.webview.postMessage`). `ParseFileClick(json)` → index or null (other kind, broken JSON,
@@ -671,7 +673,6 @@ Taken from `netGrepWin.code.md`; details per step in the roadmap.
 - **MDI commands and keys** act on the active result form.
 - **Lists** are saved on each change.
 - **Result form:**
-  - File list: Size and Date columns.
   - Matching lines: styling details compared with the old program are open (font size 9pt vs. 8pt).
 - **Old drawbacks to avoid:** UI freezes while searching (→ async), results lost after a popup
   question, admin rights for config (→ `%AppData%`).

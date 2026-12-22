@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Net;
 using GrepWinUi.Core.AppData.Config;
 using GrepWinUi.Core.AppData.Search;
 using GrepWinUi.Core.Search;
@@ -83,6 +85,24 @@ public sealed class ResultPageHtmlTests
         LineMatch line = new(3, "a<b> FOO x foo", [new Hit(5, 3), new Hit(11, 3)]);
 
         Assert.Equal(@"a&lt;b&gt; <span class=""Token"">FOO</span> x <span class=""Token"">foo</span>", ResultPageHtml.MarkHits(line));
+    }
+
+    [Fact]
+    public void FileList_SizeAndDateColumns_EmptyWhenUnknown()
+    {
+        DateTime modified = new(2026, 4, 21, 14, 51, 35);
+        SearchResult result = Result(cancelled: false, problems: []) with
+        {
+            Files = [new FileResult("a.cs", [], Size: 1234567, Modified: modified), new FileResult("old.cs", [])],
+        };
+
+        string html = ResultPageHtml.FileList(result, Css, "white");
+
+        CultureInfo culture = CultureInfo.CurrentCulture;
+        Assert.Contains(@"<th class=""Size"">Size</th><th class=""Modified"">Date/Time</th></tr>", html);
+        Assert.Contains($@"<td class=""Size"">{WebUtility.HtmlEncode(1234567.ToString("N0", culture))}</td>"
+            + $@"<td class=""Modified"">{WebUtility.HtmlEncode(modified.ToString("G", culture))}</td></tr>", html);
+        Assert.Contains(@"<td class=""Size""></td><td class=""Modified""></td></tr>", html);
     }
 
     [Fact]

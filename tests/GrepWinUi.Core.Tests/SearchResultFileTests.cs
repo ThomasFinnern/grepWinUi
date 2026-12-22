@@ -56,6 +56,40 @@ public sealed class SearchResultFileTests : IDisposable
     }
 
     [Fact]
+    public void SearchSaveAndLoad_SizeAndTimeOfTheFile()
+    {
+        string folder = Path.Combine(_root, "files");
+        Directory.CreateDirectory(folder);
+        string file = Path.Combine(folder, "a.txt");
+        File.WriteAllText(file, "foo 12345");
+        DateTime modified = new(2026, 4, 21, 14, 51, 35, DateTimeKind.Local);
+        File.SetLastWriteTime(file, modified);
+        string path = Path.Combine(_root, "r" + SearchResultFile.Extension);
+
+        SearchResult result = SearchEngine.Run(new SearchQuery { SearchString = "foo", FolderName = folder }, null, CancellationToken.None);
+        SearchResultFile.Save(result, path);
+        FileResult loaded = Assert.Single(SearchResultFile.Load(path).Files);
+
+        Assert.Equal((9L, modified), (result.Files[0].Size, result.Files[0].Modified));
+        Assert.Equal((9L, modified), (loaded.Size, loaded.Modified));
+    }
+
+    [Fact]
+    public void Load_FileWithoutSizeAndTime_Null()
+    {
+        string path = Path.Combine(_root, "r" + SearchResultFile.Extension);
+        SearchResultFile.Save(Sample(), path);
+        string json = File.ReadAllText(path);
+        File.WriteAllText(path, System.Text.RegularExpressions.Regex.Replace(json, @",\s*""(Size|Modified)"": null", ""));
+
+        FileResult loaded = SearchResultFile.Load(path).Files[0];
+
+        Assert.DoesNotContain("\"Size\"", File.ReadAllText(path));
+        Assert.Null(loaded.Size);
+        Assert.Null(loaded.Modified);
+    }
+
+    [Fact]
     public void Load_FileWithoutContextLines_EmptyList()
     {
         string path = Path.Combine(_root, "r" + SearchResultFile.Extension);

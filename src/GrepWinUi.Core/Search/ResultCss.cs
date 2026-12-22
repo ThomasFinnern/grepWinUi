@@ -190,7 +190,7 @@ public static class ResultCss
             font-weight: bold;
         }
 
-        /* File table: File name, Folder, Matches. Every column is as small as its content
+        /* File table: File name, Folder, Matches, Size, Date/Time. Every column is as small as its content
            (File name at most 30em) and left aligned, also columns added later. */
         table {
             border-collapse: collapse;

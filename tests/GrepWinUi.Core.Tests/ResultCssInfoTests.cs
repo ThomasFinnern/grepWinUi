@@ -9,7 +9,7 @@ namespace GrepWinUi.Core.Tests;
 public sealed class ResultCssInfoTests
 {
     /// <summary>Selectors described without a rule in the standard style sheet (columns only named).</summary>
-    private static readonly string[] WithoutStandardRule = [".FileName", ".Folder", ".Matches"];
+    private static readonly string[] WithoutStandardRule = [".FileName", ".Folder", ".Matches", ".Size", ".Modified"];
 
     [Fact]
     public void Rules_CommentsListsAndMerge()

@@ -33,7 +33,11 @@ public sealed record SearchResult(
 /// Non-matching lines kept before / after the matching lines (<see cref="KeepLines"/>), in file order,
 /// each line once; null gives an empty list (e.g. result files saved before step 22).
 /// </param>
-public sealed record FileResult(string Path, IReadOnlyList<LineMatch> Lines, IReadOnlyList<ContextLine>? ContextLines = null)
+/// <param name="Size">Size in bytes when the file was searched; null when unknown (e.g. result files saved before step 42).</param>
+/// <param name="Modified">Local time of the last change when the file was searched; null when unknown.</param>
+public sealed record FileResult(
+    string Path, IReadOnlyList<LineMatch> Lines, IReadOnlyList<ContextLine>? ContextLines = null,
+    long? Size = null, DateTime? Modified = null)
 {
     /// <summary>Non-matching lines kept before / after the matching lines, in file order.</summary>
     public IReadOnlyList<ContextLine> ContextLines { get; init; } = ContextLines ?? [];

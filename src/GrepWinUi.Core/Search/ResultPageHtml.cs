@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Text;
 using GrepWinUi.Core.AppData.Config;
@@ -22,7 +23,8 @@ public static class ResultPageHtml
 
     /// <summary>
     /// File list pane: header (searched string, <see cref="Summary"/>), problems, then a table
-    /// File name / Folder / Matches (Lines with "Non matching lines", none without lines), or "Found no …".
+    /// File name / Folder / Matches (Lines with "Non matching lines", none without lines) / Size (bytes) / Date/Time
+    /// (last change; Windows number and date format, empty when unknown), or "Found no …".
     /// Each row has <c>data-file</c> = index in <see cref="SearchResult.Files"/>; the page script
     /// <see cref="ResultPageScript.FileList"/> reports clicks on rows.
     /// </summary>
@@ -46,7 +48,8 @@ public static class ResultPageHtml
         ResultMode mode = ResultMode.Of(result.Query);
         string? countTitle = mode.NoLines ? null : mode.NonMatchingLines ? "Lines" : "Matches";
         body.Append("<table><tr><th class=\"FileName\">File name</th><th class=\"Folder\">Folder</th>")
-            .Append(countTitle is null ? "" : $"<th class=\"Matches\">{countTitle}</th>").Append("</tr>");
+            .Append(countTitle is null ? "" : $"<th class=\"Matches\">{countTitle}</th>")
+            .Append("<th class=\"Size\">Size</th><th class=\"Modified\">Date/Time</th></tr>");
         for (int index = 0; index < result.Files.Count; index++)
         {
             FileResult file = result.Files[index];
@@ -54,7 +57,10 @@ public static class ResultPageHtml
             body.Append("<tr data-file=\"").Append(index).Append("\"><td class=\"FileName\"><div title=\"").Append(name).Append("\">").Append(name)
                 .Append("</div></td><td class=\"Folder\">").Append(Encode(Path.GetDirectoryName(file.Path) ?? ""))
                 .Append("</td>")
-                .Append(countTitle is null ? "" : $"<td class=\"Matches\">{mode.CountOf(file)}</td>").Append("</tr>");
+                .Append(countTitle is null ? "" : $"<td class=\"Matches\">{mode.CountOf(file)}</td>")
+                .Append("<td class=\"Size\">").Append(Encode(file.Size?.ToString("N0", CultureInfo.CurrentCulture) ?? ""))
+                .Append("</td><td class=\"Modified\">").Append(Encode(file.Modified?.ToString("G", CultureInfo.CurrentCulture) ?? ""))
+                .Append("</td></tr>");
         }
         body.Append("</table>");
         return Page(css, background, body.ToString(), script: ResultPageScript.FileList);

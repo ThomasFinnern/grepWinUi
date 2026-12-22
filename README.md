@@ -54,6 +54,8 @@ redesign from start with the help of AI
   the start); **Exit** (Esc) closes the window. The file is read
   again, so the hits are right even when it has changed since the search. Each result window has one file view, a
   double click on another file shows that file in it. Very large files are cut (note at the top).
+- **Size and Date/Time** in the file list: size in bytes and the last change of each file at the time of the search.
+  They are saved with the result; results saved by older versions show empty columns.
 - **Right click on a file** in the file list: menu with **File view** (same as a double click), **Edit** (opens the
   file in the external editor at its first found line, same editor as in the file view), **Copy file name**,
   **Copy path** (the folder) and **Copy complete path**.
