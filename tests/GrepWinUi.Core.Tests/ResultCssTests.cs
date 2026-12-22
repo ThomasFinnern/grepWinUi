@@ -80,6 +80,18 @@ public sealed class ResultCssTests : IDisposable
         Assert.Equal("", ResultCss.BuiltIn("Other.css"));
     }
 
+    [Theory]
+    [InlineData(ResultCss.FileListFileName)]
+    [InlineData(ResultCss.MatchingLinesFileName)]
+    public void BuiltIn_BodyHasWhiteBackground(string fileName)
+    {
+        string css = Normalize(ResultCss.BuiltIn(fileName));
+        int start = css.IndexOf("body {", StringComparison.Ordinal);
+        string body = css[start..css.IndexOf('}', start)];
+
+        Assert.Contains("background-color: #FFFFFF;", body);
+    }
+
     [Fact]
     public void BuiltIn_UsesClassesOfThePages()
     {

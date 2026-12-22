@@ -153,8 +153,8 @@ internal sealed class ResultForm : Form
 
     private void UpdateTitle() => Text = $"[{_number}] {SearchQueryText.Title(Query)}";
 
-    /// <summary>Result pane; background like the form (no white flash before the page is shown).</summary>
-    private static WebView2 Pane() => new() { Dock = DockStyle.Fill, DefaultBackgroundColor = SystemColors.Control };
+    /// <summary>Result pane; background like the pages (no grey flash before the page is shown).</summary>
+    private static WebView2 Pane() => new() { Dock = DockStyle.Fill, DefaultBackgroundColor = SystemColors.Window };
 
     /// <summary>
     /// Runs the search of <see cref="Query"/> in the background and shows the result in both panes.
@@ -354,12 +354,12 @@ internal sealed class ResultForm : Form
         base.OnFormClosed(e);
     }
 
-    /// <summary>Form background color as HTML color (e.g. #F0F0F0), so the panes look like the window.</summary>
+    /// <summary>Windows window color (normally white) as HTML color, used when the CSS sets no background.</summary>
     private static string Background
     {
         get
         {
-            Color color = SystemColors.Control;
+            Color color = SystemColors.Window;
             return $"#{color.R:X2}{color.G:X2}{color.B:X2}";
         }
     }

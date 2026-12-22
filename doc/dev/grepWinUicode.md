@@ -289,8 +289,8 @@ No admin rights needed: nothing is written next to the exe.
   split, same selector merged) and `Text(fileName, standardCss)` (selector, element, meaning, standard values or
   "(no standard rule)"). Tests keep the lists equal to the classes the generated HTML really uses.
 - `ResultPageHtml` (step 18, replaces the interim `ResultListHtml`): pages with the CSS text inside
-  `<style>`, after a rule `body { background: … }` (window colour from the App, no WinForms in Core),
-  so the CSS can override it. CSS class names from the old program:
+  `<style>`, after a rule `body { background: … }` (`SystemColors.Window` from the App, no WinForms in Core),
+  so the CSS can override it; the standard CSS sets white like the old program (step 39; before: window grey). CSS class names from the old program:
   - `FileList(result, css, background)`: `div.HeaderFoundFiles` with h1 "Results for searched string: '…'"
     and h2 `Summary(result)`; `p.Problem` per problem; table File name / Folder / Matches
     (classes `FileName`, `Folder`, `Matches` on `th` and `td`; every column is as small as its content and

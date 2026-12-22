@@ -114,6 +114,7 @@ public static class ResultCss
             font-family: Verdana, sans-serif;
             font-size: 8pt;
             color: #000000;
+            background-color: #FFFFFF;
             margin: 4px;
         }
 
@@ -190,6 +191,7 @@ public static class ResultCss
             font-family: Verdana, sans-serif;
             font-size: 9pt;
             color: #000000;
+            background-color: #FFFFFF;
             margin: 4px;
         }
 

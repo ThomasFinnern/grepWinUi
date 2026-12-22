@@ -18,7 +18,7 @@ public static partial class ResultCssInfo
     /// <summary>Selectors of the file list pane (<see cref="ResultCss.FileListFileName"/>).</summary>
     public static IReadOnlyList<CssClassInfo> FileList { get; } =
     [
-        new("body", "body", "Whole pane: font, size, colour, margin (the program sets the window colour as background first)."),
+        new("body", "body", "Whole pane: font, size, text and background colour, margin (without a background colour: the Windows window colour)."),
         new(".HeaderFoundFiles", "div", "Blue header block: searched string and summary."),
         new(".HeaderFoundFiles h1", "h1", "Header line 1: \"Results for searched string: '…'\"."),
         new(".HeaderFoundFiles h2", "h2", "Header line 2: summary (found matches, files, folder, time)."),
@@ -38,7 +38,7 @@ public static partial class ResultCssInfo
     /// <summary>Selectors of the matching lines pane (<see cref="ResultCss.MatchingLinesFileName"/>).</summary>
     public static IReadOnlyList<CssClassInfo> MatchingLines { get; } =
     [
-        new("body", "body", "Whole pane: font, size, colour, margin (the program sets the window colour as background first)."),
+        new("body", "body", "Whole pane: font, size, text and background colour, margin (without a background colour: the Windows window colour)."),
         new(".HeaderFoundToken", "div", "Blue header block (view option Title)."),
         new(".HeaderFoundToken h1", "h1", "Header text: \"Lines with '…'\" (or Lines without / Files with / Files without)."),
         new(".NotFound", "p", "\"Found no matches for '…'\", also the note when only the first lines are shown."),

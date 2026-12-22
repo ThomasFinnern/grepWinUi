@@ -137,6 +137,7 @@ redesign from start with the help of AI
 - **Result colours and fonts (CSS):** each pane has its own style sheet, `FileList.css` and
   `MatchingLines.css`. The standard files are in `Defaults\` next to the exe; to change the look,
   copy one to `%AppData%\GrepWinUi\` and edit it there. Your copy is used from the next search on.
+  Both panes are white by default (`background-color` of `body`).
 - **Search → Cancel Search:** stops the running search of the active result window. The panes show
   what was found until then, marked "cancelled". Greyed out while no search runs.
 - **File → Save search result:** saves the result of the active window to a `*.result.json` file:
