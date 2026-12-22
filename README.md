@@ -116,7 +116,8 @@ redesign from start with the help of AI
     case ignored, a part of the name is enough), e.g. `\.(cs|md)$`.
   - **Skip by extension:** e.g. `*.exe .dll obj` skips files with these extensions.
   - **Skip folders:** e.g. `.git bin obj*` (wildcards allowed); these subfolders and everything below
-    them are not searched.
+    them are not searched. The `...` button opens a window with one name per line and common names to add
+    (`.git`, `bin`, `node_modules`, …); of a pasted path only the last name is used.
   - **Folder names as RegEx:** a regular expression on the path **below** the start folder, either
     "path and file name" (`src\tests\a.cs`) or "path name" (`src\tests`, empty for files in the start
     folder). Example: `\\tests$` with "path name" searches only folders named `tests`.

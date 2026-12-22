@@ -423,11 +423,15 @@ internal sealed class SearchPropertiesForm : Form
 
     /// <summary>"..." of the search string: several search strings, one per line, combined into one.</summary>
     private void EditSearchStrings() => EditLines(
-        LinesFormContent.SearchStrings, SearchStringLines.Split(_searchString.Text, _useRegex.Checked), _searchString, _useRegex);
+        LinesFormContent.SearchStrings, SearchStringLines.Split(_searchString.Text, _useRegex.Checked), _searchString.Items.Cast<string>(), _searchString, _useRegex);
 
     /// <summary>"..." of the file names: one pattern per line.</summary>
     private void EditFileNames() => EditLines(
-        LinesFormContent.FileNames, FileNameLines.Split(_fileSpec.Text, _regexFileNames.Checked), _fileSpec, _regexFileNames);
+        LinesFormContent.FileNames, FileNameLines.Split(_fileSpec.Text, _regexFileNames.Checked), _fileSpec.Items.Cast<string>(), _fileSpec, _regexFileNames);
+
+    /// <summary>"..." of "Skip folders": one folder name per line, common names to add.</summary>
+    private void EditSkippedFolders() => EditLines(
+        LinesFormContent.SkippedFolders, SkippedFolderLines.Split(_skipFolderNames.Text), SkippedFolderLines.CommonNames, _skipFolderNames);
 
     /// <summary>"..." of the folder name: one folder per row, with the last used ones.</summary>
     private void EditFolders()
@@ -439,14 +443,17 @@ internal sealed class SearchPropertiesForm : Form
         }
     }
 
-    /// <summary>Edits an input as lines; OK writes the text and its regular expression option back.</summary>
-    private void EditLines(LinesFormContent content, ILineList current, ComboBox input, CheckBox regex)
+    /// <summary>Edits an input as lines; OK writes the text and its regular expression option (if any) back.</summary>
+    private void EditLines(LinesFormContent content, ILineList current, IEnumerable<string> savedEntries, ComboBox input, CheckBox? regex = null)
     {
-        using LinesForm dialog = new(content, current, input.Items.Cast<string>());
+        using LinesForm dialog = new(content, current, savedEntries);
         if (dialog.ShowDialog(this) == DialogResult.OK)
         {
             input.Text = dialog.ResultText;
-            regex.Checked = dialog.ResultIsRegex;
+            if (regex is not null)
+            {
+                regex.Checked = dialog.ResultIsRegex;
+            }
         }
     }
 
@@ -485,7 +492,7 @@ internal sealed class SearchPropertiesForm : Form
         return Column(
             table,
             _skipFolders,
-            DependentRow(_skipFolders, _skipFolderNames, ListButton()));
+            DependentRow(_skipFolders, _skipFolderNames, ListButton(EditSkippedFolders)));
     }
 
     /// <summary>One row per direction: lines shown and lines kept (prepared) around a match.</summary>

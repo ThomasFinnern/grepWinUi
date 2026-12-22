@@ -5,7 +5,7 @@ namespace GrepWinUi.App.Search;
 /// <summary>
 /// Window of the "..." buttons in the search dialog: one entry per line on the left, the saved entries of the
 /// dropdown on the right (double click or "Add" puts one on a new line). OK combines the lines into one input text
-/// (<see cref="ILineList"/>: search strings or file names).
+/// (<see cref="ILineList"/>: search strings, file names, skipped folders).
 /// </summary>
 internal sealed class LinesForm : Form
 {
@@ -38,6 +38,7 @@ internal sealed class LinesForm : Form
 
         _lines.Lines = [.. current.Lines];
         _areRegex.Checked = current.AreRegex;
+        _areRegex.Visible = content.HasRegex;
         _saved.Items.AddRange([.. savedEntries.Where(text => text.Length > 0)]);
         _saved.DoubleClick += (_, _) => AddSaved();
 
@@ -112,13 +113,15 @@ internal sealed class LinesForm : Form
 /// <param name="Create">Makes the line list from the edited lines and "Lines are regular expressions".</param>
 /// <param name="LinesOfEntry">Lines of one saved entry (true: lines are regular expressions).</param>
 /// <param name="Comparer">Decides if two lines are the same.</param>
+/// <param name="HasRegex">False hides "Lines are regular expressions".</param>
 internal sealed record LinesFormContent(
     string Title,
     string LinesLabel,
     string SavedLabel,
     Func<IReadOnlyList<string>, bool, ILineList> Create,
     Func<string, bool, IReadOnlyList<string>> LinesOfEntry,
-    StringComparer Comparer)
+    StringComparer Comparer,
+    bool HasRegex = true)
 {
     /// <summary>Search string: several strings, a line with any of them is found.</summary>
     public static LinesFormContent SearchStrings { get; } = new(
@@ -130,4 +133,9 @@ internal sealed record LinesFormContent(
         "File names", "One file name per line, e.g. *.cs", "Saved file names",
         (lines, areRegex) => new FileNameLines(lines, areRegex),
         (entry, areRegex) => FileNameLines.Split(entry, areRegex).Lines, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Skip folders: one folder name per line, common names to add.</summary>
+    public static LinesFormContent SkippedFolders { get; } = new(
+        "Skip folders", "One folder name per line, e.g. bin or obj*", "Common names",
+        (lines, _) => new SkippedFolderLines(lines), (entry, _) => [entry], StringComparer.OrdinalIgnoreCase, HasRegex: false);
 }
