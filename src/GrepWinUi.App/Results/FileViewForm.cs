@@ -22,7 +22,7 @@ internal sealed class FileViewForm : Form
     private readonly ToolTip _toolTip = new();
     private readonly StorageFolders _cssFolders;
     private readonly Task<bool> _pageReady;
-    private readonly string _largePage = Path.Combine(Path.GetTempPath(), "GrepWinUi", $"FileView_{Guid.NewGuid():N}.html");
+    private readonly PageLoader _loader = new("FileView");
     private CancellationTokenSource? _loading;
     private SearchResult? _result;
     private FileContent? _content;
@@ -160,21 +160,9 @@ internal sealed class FileViewForm : Form
     {
         string css = ResultCss.Load(_cssFolders, ResultCss.FileViewFileName).Text;
         string html = FileViewHtml.Page(content, css, ResultForm.Background, _position.Hit);
-        if (html.Length <= FileViewHtml.MaxDirectLength)
+        if (_loader.Show(_page, html) is string problem)
         {
-            _page.NavigateToString(html);
-            return;
-        }
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(_largePage)!);
-            File.WriteAllText(_largePage, html);
-            // The query makes the address new, so the same file name is loaded again.
-            _page.CoreWebView2.Navigate($"{new Uri(_largePage).AbsoluteUri}?{Environment.TickCount64}");
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            _page.NavigateToString(ResultPageHtml.Hint("File view not possible: " + ex.Message, css, ResultForm.Background));
+            _page.NavigateToString(ResultPageHtml.Hint("File view not possible: " + problem, css, ResultForm.Background));
         }
     }
 
@@ -216,14 +204,7 @@ internal sealed class FileViewForm : Form
     {
         _loading?.Cancel();
         _toolTip.Dispose();
-        try
-        {
-            File.Delete(_largePage);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            // Only a temporary file; Windows cleans the folder up.
-        }
+        _loader.Dispose();
         base.OnFormClosed(e);
     }
 }

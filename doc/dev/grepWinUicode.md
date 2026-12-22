@@ -355,6 +355,9 @@ No admin rights needed: nothing is written next to the exe.
   `chrome.webview.postMessage`). `ParseFileClick(json)` → index or null (other kind, broken JSON,
   negative / not whole number). `ScrollToFile(i)`: script that scrolls `file-i` to the top, nothing if
   it isn't on the page (e.g. cut after `MaxLines`).
+- **Print page** (step 50): `ResultPrintHtml.Page(result, view, printedAt)` = title, `Summary`, print time, problems,
+  `ResultPageHtml.FileTable`, `ResultPageHtml.Lines` (same parts as in the panes; lines left out when there are none to
+  show). Fixed style for paper, not the CSS of the panes; limit `ResultPageHtml.MaxLines` as in the pane.
 - **File view** (step 40): `FileContent.Load(path, query, cancel)` reads the whole file again (`FileKind` encoding) and
   finds the hits again with `LineMatcher` (old program: stored positions); no hits for Non matching lines / List files
   without match; never throws except when cancelled, `Problem` = note (not readable, invalid / too slow RegEx, cut at
@@ -476,6 +479,9 @@ problems are ignored.
   (doubles "&", else WinForms hides it as access key mark).
 - `LoadSearchQuery()` (File → Load search query): query file → `form.ApplySearch(query, form.ViewOptions)`
   on the active result form (line counts stay), then the dialog; without one like Open.
+- `PrintResult()` (step 50, File → Print result, Ctrl+P; `MainForm.Print.cs`): `PrintForm` shows
+  `ResultPrintHtml.Page(...)` and calls `ShowPrintUI` (browser dialog). It does not close by itself, so a running print job
+  isn't cut off. `PageLoader` (shared with `FileViewForm`) shows long pages through a temporary file.
 - `OpenSearchResult()` / `SaveSearchResult()` (File → Open / Save search result, in
   `MainForm.ResultFiles.cs`): Open loads a `*.result.json` with `ShowResult(result)` into a new result form
   (or the form with the same search; no dialog, no search);

@@ -24,6 +24,7 @@ public sealed partial class MainForm : Form
     private readonly CommandLineResult<AppCommandLine>? _commandLine;
     private readonly ToolStripItem _saveQueryItem;
     private readonly ToolStripItem _saveResultItem;
+    private readonly ToolStripItem _printResultItem;
     private readonly ToolStripItem _cancelSearchItem;
     private readonly ToolStripItem _searchInFilesItem;
     private readonly ToolStripItem _replaceItem;
@@ -57,7 +58,7 @@ public sealed partial class MainForm : Form
 
         MenuStrip menuStrip = MainMenu.Create(new MainMenuActions(
             OpenSettings, ExitApp, NewSearch, EditSearch, RestartSearch, SearchInFiles, Replace, OpenSearchQuery, LoadSearchQuery, SaveSearchQuery,
-            OpenSearchResult, SaveSearchResult, CancelSearch,
+            OpenSearchResult, SaveSearchResult, PrintResult, CancelSearch,
             EditSearchStringTokens, EditFileNameTokens, EditFolderNameTokens, ShowCommandLineParameters, LayoutMdi));
         MainMenuStrip = menuStrip;
         Controls.Add(menuStrip);
@@ -65,6 +66,7 @@ public sealed partial class MainForm : Form
 
         _saveQueryItem = menuStrip.Items.Find(MainMenu.SaveSearchQueryName, searchAllChildren: true).Single();
         _saveResultItem = menuStrip.Items.Find(MainMenu.SaveSearchResultName, searchAllChildren: true).Single();
+        _printResultItem = menuStrip.Items.Find(MainMenu.PrintResultName, searchAllChildren: true).Single();
         _cancelSearchItem = menuStrip.Items.Find(MainMenu.CancelSearchName, searchAllChildren: true).Single();
         _searchInFilesItem = menuStrip.Items.Find(MainMenu.SearchInFilesName, searchAllChildren: true).Single();
         _replaceItem = menuStrip.Items.Find(MainMenu.ReplaceName, searchAllChildren: true).Single();
@@ -86,6 +88,7 @@ public sealed partial class MainForm : Form
     {
         _saveQueryItem.Enabled = ActiveMdiChild is ResultForm;
         _saveResultItem.Enabled = ActiveMdiChild is ResultForm { Result: not null };
+        _printResultItem.Enabled = ActiveMdiChild is ResultForm { Result.Files.Count: > 0 };
         _cancelSearchItem.Enabled = ActiveMdiChild is ResultForm form && (form.IsSearching || form.IsReplacing);
         _replaceItem.Enabled = ActiveMdiChild is ResultForm { Result.Files.Count: > 0, IsSearching: false, IsReplacing: false };
         _searchInFilesItem.Enabled = ActiveMdiChild is ResultForm { Result.Files.Count: > 0 };

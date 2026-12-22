@@ -34,22 +34,30 @@ public static class ResultPageHtml
         body.Append("<div class=\"HeaderFoundFiles\"><h1>Results for searched string: '")
             .Append(Encode(result.Query.SearchString)).Append("'</h1><h2>")
             .Append(Encode(Summary(result))).Append("</h2></div>");
-        foreach (string problem in result.Problems)
-        {
-            body.Append("<p class=\"Problem\">").Append(Encode(problem)).Append("</p>");
-        }
-
+        body.Append(Problems(result));
         if (result.Files.Count == 0)
         {
             body.Append(NotFound(result));
             return Page(css, background, body.ToString());
         }
 
+        body.Append(FileTable(result));
+        return Page(css, background, body.ToString(), script: ResultPageScript.FileList);
+    }
+
+    /// <summary>The problems of a result, each as a paragraph.</summary>
+    internal static string Problems(SearchResult result) =>
+        string.Concat(result.Problems.Select(problem => $"<p class=\"Problem\">{Encode(problem)}</p>"));
+
+    /// <summary>Table of the found files (see <see cref="FileList"/>).</summary>
+    internal static string FileTable(SearchResult result)
+    {
+        StringBuilder body = new();
         ResultMode mode = ResultMode.Of(result.Query);
         string? countTitle = mode.NoLines ? null : mode.NonMatchingLines ? "Lines" : "Matches";
-        body.Append("<table><tr><th class=\"FileName\">File name</th><th class=\"Folder\">Folder</th>")
+        body.Append("<table><thead><tr><th class=\"FileName\">File name</th><th class=\"Folder\">Folder</th>")
             .Append(countTitle is null ? "" : $"<th class=\"Matches\">{countTitle}</th>")
-            .Append("<th class=\"Size\">Size</th><th class=\"Modified\">Date/Time</th></tr>");
+            .Append("<th class=\"Size\">Size</th><th class=\"Modified\">Date/Time</th></tr></thead><tbody>");
         for (int index = 0; index < result.Files.Count; index++)
         {
             FileResult file = result.Files[index];
@@ -62,8 +70,7 @@ public static class ResultPageHtml
                 .Append("</td><td class=\"Modified\">").Append(Encode(file.Modified?.ToString("G", CultureInfo.CurrentCulture) ?? ""))
                 .Append("</td></tr>");
         }
-        body.Append("</table>");
-        return Page(css, background, body.ToString(), script: ResultPageScript.FileList);
+        return body.Append("</tbody></table>").ToString();
     }
 
     /// <summary>
@@ -93,7 +100,14 @@ public static class ResultPageHtml
             body.Append(NotFound(result));
             return Page(css, background, body.ToString(), bodyClass);
         }
+        body.Append(Lines(result, view));
+        return Page(css, background, body.ToString(), bodyClass);
+    }
 
+    /// <summary>File names and lines of the matching lines pane (see <see cref="MatchingLines"/>), at most <see cref="MaxLines"/>.</summary>
+    internal static string Lines(SearchResult result, ResultViewOptions view)
+    {
+        StringBuilder body = new();
         int written = 0;
         for (int index = 0; index < result.Files.Count; index++)
         {
@@ -115,12 +129,12 @@ public static class ResultPageHtml
                 if (written++ == MaxLines)
                 {
                     body.Append($"<p class=\"NotFound\">… only the first {MaxLines} lines are shown.</p>");
-                    return Page(css, background, body.ToString(), bodyClass);
+                    return body.ToString();
                 }
                 body.Append(LineHtml(shown, view));
             }
         }
-        return Page(css, background, body.ToString(), bodyClass);
+        return body.ToString();
     }
 
     /// <summary>One shown line as &lt;div&gt; with line number and text, formed by the view options.</summary>

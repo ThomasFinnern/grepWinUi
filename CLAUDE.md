@@ -184,7 +184,7 @@ See file doc\netGrepWin\netGrepWin.code.md and the other files in folder doc\net
 
 
 ## Roadmap
-One step = one session. Steps 1–49 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b, 40b, 47b, 47c) are done.
+One step = one session. Steps 1–50 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b, 40b, 47b, 47c) are done.
 Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUicode.md`, section 8.
 31. [x] Search in found files ("Only in files of current result", Search → Search in Files),
        "search again" key (Search → Restart search)
@@ -227,7 +227,8 @@ Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUico
        `installer\grepWinUi.iss`
 49. [x] Inside ZIP search: a ZIP file is searched like a folder (`x.zip\src\a.cs`), also file view and "only in files of
        current result"; no Edit, no Replace, no ZIP in ZIP, no Office files; old project: disabled checkbox
-50. [ ] Printing results 
+50. [x] Printing results: File → Print result... (Ctrl+P), file list and matching lines on one page for paper, print dialog
+       of WebView2 (preview, PDF); old project: two menu entries without code
 51. [ ] fixed-width/delimited field search
 52. [ ] . 
 53. [ ] . 
@@ -255,4 +256,4 @@ differ from the standard values; each option table line then gets both direction
 
 
 ## Current step
-Step 50 (printing results)
+Step 51 (fixed-width/delimited field search)

@@ -173,6 +173,11 @@ redesign from start with the help of AI
   Both panes are white by default (`background-color` of `body`).
 - **Search → Cancel Search:** stops the running search of the active result window. The panes show
   what was found until then, marked "cancelled". Greyed out while no search runs.
+- **File → Print result... (Ctrl+P):** prints the result of the active window: search details, the file list, then the
+  matching lines with the view settings of the window (line numbers, lines before / after, fixed font, …). The print
+  dialog has a preview, printer, page range, paper settings and **Save as PDF**. Long lines wrap, text is black on
+  white. At most 5000 lines are printed (the page says so). **Exit** closes the print window. Greyed out while the
+  active window has no result with files.
 - **File → Save search result:** saves the result of the active window to a `*.result.json` file:
   the search parameters, the file list and the matching lines (with line numbers and hit positions),
   plus the counts and problems. Greyed out while the active window has no result.
