@@ -30,6 +30,7 @@ public sealed class ResultCssInfoTests
     [Theory]
     [InlineData(ResultCss.FileListFileName)]
     [InlineData(ResultCss.MatchingLinesFileName)]
+    [InlineData(ResultCss.FileViewFileName)]
     public void EverySelector_HasStandardRule(string fileName)
     {
         IReadOnlyDictionary<string, string> rules = ResultCssInfo.Rules(ResultCss.BuiltIn(fileName));
@@ -58,6 +59,17 @@ public sealed class ResultCssInfoTests
         HashSet<string> described = [.. ResultCssInfo.MatchingLines.SelectMany(info => ClassesIn(info.Selector))];
 
         Assert.Equal(used.Order(), described.Order());
+    }
+
+    [Fact]
+    public void Info_DescribesExactlyTheClassesOfTheFileViewPage()
+    {
+        FileContent content = new("a.cs", [new LineMatch(1, "foo", [new Hit(0, 3)])], "A problem");
+        HashSet<string> used = [.. ClassesIn(FileViewHtml.Page(content, "", "white")), "Current"];
+        HashSet<string> described = [.. ResultCssInfo.FileView.SelectMany(info => ClassesIn(info.Selector))];
+
+        Assert.Equal(used.Order(), described.Order());
+        Assert.Contains("CSS selectors of the file view (FileView.css)", ResultCssInfo.Text(ResultCss.FileViewFileName, ""));
     }
 
     [Fact]

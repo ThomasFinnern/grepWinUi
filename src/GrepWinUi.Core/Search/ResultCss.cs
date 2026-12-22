@@ -9,8 +9,8 @@ namespace GrepWinUi.Core.Search;
 public sealed record CssText(string Text, LoadSource Source, string? Problem);
 
 /// <summary>
-/// Style sheets of the two result panes, one file per pane (<see cref="FileListFileName"/>,
-/// <see cref="MatchingLinesFileName"/>). Read order: user file (%AppData%\GrepWinUi) → standard file
+/// Style sheets of the two result panes and the file view, one file each (<see cref="FileListFileName"/>,
+/// <see cref="MatchingLinesFileName"/>, <see cref="FileViewFileName"/>). Read order: user file (%AppData%\GrepWinUi) → standard file
 /// (&lt;exe&gt;\Defaults) → built-in text. The standard files must equal the built-in texts (test).
 /// </summary>
 public static class ResultCss
@@ -20,6 +20,9 @@ public static class ResultCss
 
     /// <summary>Style sheet of the matching lines pane.</summary>
     public const string MatchingLinesFileName = "MatchingLines.css";
+
+    /// <summary>Style sheet of the file view (double click on a file).</summary>
+    public const string FileViewFileName = "FileView.css";
 
     /// <summary>Reads the CSS of <paramref name="fileName"/>; never throws.</summary>
     public static CssText Load(StorageFolders folders, string fileName)
@@ -102,8 +105,49 @@ public static class ResultCss
     {
         FileListFileName => FileList,
         MatchingLinesFileName => MatchingLines,
+        FileViewFileName => FileView,
         _ => "",
     };
+
+    /// <summary>Built-in CSS of the file view (same as Defaults\FileView.css).</summary>
+    public const string FileView = """
+        /* Style sheet of the file view of grepWinUi (double click on a file).
+           Your own copy: %AppData%\GrepWinUi\FileView.css (used instead of this file). */
+
+        body {
+            font-family: Consolas, monospace;
+            font-size: 10pt;
+            color: #000000;
+            background-color: #FFFFFF;
+            margin: 4px;
+        }
+
+        .Problem {
+            color: #B00000;
+            font-weight: bold;
+        }
+
+        /* One line of the file: line number and text */
+        .Line {
+            white-space: pre;
+        }
+
+        .LineNumber {
+            color: #00007F;
+            font-weight: bold;
+        }
+
+        /* A hit of the search string */
+        .Token {
+            color: green;
+            font-weight: bold;
+        }
+
+        /* The current hit (buttons < and >) */
+        .Token.Current {
+            background-color: #FFE36E;
+        }
+        """;
 
     /// <summary>Built-in CSS of the file list pane (same as Defaults\FileList.css).</summary>
     public const string FileList = """

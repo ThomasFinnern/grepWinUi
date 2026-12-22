@@ -29,6 +29,7 @@ internal sealed class SettingsForm : Form
             new TokenListPage("Folder name token", config => config.FolderNameTokens),
             new CssPage("File list CSS", ResultCss.FileListFileName, cssFolders),
             new CssPage("Matching lines CSS", ResultCss.MatchingLinesFileName, cssFolders),
+            new CssPage("File view CSS", ResultCss.FileViewFileName, cssFolders),
         ];
 
         Text = "Settings";

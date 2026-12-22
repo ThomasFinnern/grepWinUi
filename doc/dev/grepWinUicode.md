@@ -30,7 +30,7 @@ No global "main" object: `Program.cs` creates the `ObjectStore` and loads `AppCo
 |---|---|
 | User data (settings, lists, session) | `%AppData%\GrepWinUi\*.json` (written on first save) |
 | Standard data files | `<exe>\Defaults\*.json` (read only, used when no user file exists) |
-| Result pane style sheets | `%AppData%\GrepWinUi\FileList.css`, `MatchingLines.css` (user copies, optional) → `<exe>\Defaults\*.css` → built-in text in `ResultCss` |
+| Result pane style sheets | `%AppData%\GrepWinUi\FileList.css`, `MatchingLines.css`, `FileView.css` (user copies, optional) → `<exe>\Defaults\*.css` → built-in text in `ResultCss` |
 | WebView2 cache | `%LocalAppData%\GrepWinUi\WebView2` (one shared environment in `MainForm`) |
 
 No admin rights needed: nothing is written next to the exe.
@@ -325,6 +325,14 @@ No admin rights needed: nothing is written next to the exe.
   `chrome.webview.postMessage`). `ParseFileClick(json)` → index or null (other kind, broken JSON,
   negative / not whole number). `ScrollToFile(i)`: script that scrolls `file-i` to the top, nothing if
   it isn't on the page (e.g. cut after `MaxLines`).
+- **File view** (step 40): `FileContent.Load(path, query, cancel)` reads the whole file again (`FileKind` encoding) and
+  finds the hits again with `LineMatcher` (old program: stored positions); no hits for Non matching lines / List files
+  without match; never throws except when cancelled, `Problem` = note (not readable, invalid / too slow RegEx, cut at
+  `MaxLines` 100,000 or `MaxCharacters` 10 million). Long lines are not cut otherwise.
+  `FileViewHtml.Page(content, css, background, currentHit)`: `div.Line` with `span.LineNumber` and `span.Token`, script
+  `showHit(i)` moves the class `Current` and scrolls; `MaxDirectLength` = longest page for `NavigateToString`.
+  `FileViewPosition(File, FileCount, Hit, HitCount)`: `MoveHit` / `MoveFile`, `Has…` for the buttons, `Text`.
+  Style sheet `ResultCss.FileViewFileName` (`FileView.css`). Double click message: `ResultPageScript.ParseFileOpen`.
 - `SearchScope` (step 31): `Of(query, current)` → `OnlyFiles` (paths of `current.Files` when
   `query.OnlyInFilesOfCurrentResult` and there are files, else null = folders) and `Problem`
   (`NoCurrentFilesProblem` when the option is set but there are no files: the folder is searched, as in
@@ -496,7 +504,7 @@ program, Search string token, File name token, Folder name token. Works on `AppC
   file name and folder name token pages.
 
 ### Options/CssPage (step 33)
-- Settings pages "File list CSS" and "Matching lines CSS": `TextBox` editor (monospace, no wrap, tabs),
+- Settings pages "File list CSS", "Matching lines CSS" and "File view CSS" (step 40): `TextBox` editor (monospace, no wrap, tabs),
   a line telling whether the user copy or the standard is shown (and its path), "Reset to standard"
   (puts `ResultCss.Standard` into the editor), "Classes and standard values..." (`TextInfoForm`: read-only
   window with `ResultCssInfo.Text` for the standard style sheet). `OptionsPage.SaveFiles()` (new, virtual, problem text or null):
@@ -556,6 +564,13 @@ program, Search string token, File name token, Folder name token. Works on `AppC
 - **Click on a file** (step 28): `OnFileListMessage` (`WebMessageReceived` of the file list pane) →
   `ResultPageScript.ParseFileClick` → `ExecuteScriptAsync(ScrollToFile(i))` on the matching lines pane.
   The file list page is not built again on view changes, so the marked row stays.
+- **Double click on a file** (step 40): `OpenFileView(i)` → `FileViewForm` (owned by the main window, one per result
+  form, used again; closed with the result form). `ShowFile(result, i)` loads in the background (a newer call wins) and
+  keeps that result, also when the form searches again. Pages above `MaxDirectLength` go through
+  `%TEMP%\GrepWinUi\FileView_<guid>.html` (deleted on close). `ShowAgain()` after a CSS change.
+  Edit: `ExternalEditor` (Core: `Standard` list, `FirstExisting`, `ArgumentsFor` with `{file}` / `{line}`) at
+  `FileContent.LineOfHit`; choosing the editors in Settings: step 40b. Buttons are disabled at
+  the first / last hit and file (old program: "End of file reached. Press again …").
 - **Keys in the WebView2 panes:** the WinForms WebView2 control only raises its own `KeyDown` for
   shortcut keys and doesn't pass them to the window, so the main menu never sees them (Ctrl+F would
   open the browser's find bar). `OnPaneKeyDown` looks the key up with `MainMenu.FindShortcut`
@@ -651,7 +666,7 @@ Taken from `netGrepWin.code.md`; details per step in the roadmap.
 - **MDI commands and keys** act on the active result form.
 - **Lists** are saved on each change.
 - **Result form:**
-  - File list: double click opens a single file view (approach to be chosen); Size and Date columns.
+  - File list: Size and Date columns; right click with external editors (step 40b).
   - Matching lines: styling details compared with the old program are open (font size 9pt vs. 8pt).
 - **Old drawbacks to avoid:** UI freezes while searching (→ async), results lost after a popup
   question, admin rights for config (→ `%AppData%`).

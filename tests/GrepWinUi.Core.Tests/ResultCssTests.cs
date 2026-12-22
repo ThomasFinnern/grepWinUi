@@ -83,6 +83,7 @@ public sealed class ResultCssTests : IDisposable
     [Theory]
     [InlineData(ResultCss.FileListFileName)]
     [InlineData(ResultCss.MatchingLinesFileName)]
+    [InlineData(ResultCss.FileViewFileName)]
     public void BuiltIn_BodyHasWhiteBackground(string fileName)
     {
         string css = Normalize(ResultCss.BuiltIn(fileName));
@@ -109,6 +110,7 @@ public sealed class ResultCssTests : IDisposable
     [Theory]
     [InlineData(ResultCss.FileListFileName)]
     [InlineData(ResultCss.MatchingLinesFileName)]
+    [InlineData(ResultCss.FileViewFileName)]
     public void DefaultsFile_EqualsBuiltIn(string fileName)
     {
         string defaultsFile = Path.Combine(AppContext.BaseDirectory, "Defaults", fileName);

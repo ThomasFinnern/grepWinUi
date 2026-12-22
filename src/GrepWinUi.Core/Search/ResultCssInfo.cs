@@ -51,11 +51,23 @@ public static partial class ResultCssInfo
         new(".Gap", "div", "Space between groups of lines that don't follow each other."),
     ];
 
+    /// <summary>Selectors of the file view (<see cref="ResultCss.FileViewFileName"/>).</summary>
+    public static IReadOnlyList<CssClassInfo> FileView { get; } =
+    [
+        new("body", "body", "Whole page: font, size, text and background colour, margin (without a background colour: the Windows window colour)."),
+        new(".Problem", "p", "Note above the text: file not readable, too large, …"),
+        new(".Line", "div", "One line of the file: line number and text."),
+        new(".LineNumber", "span", "Line number \"000012: \" in front of a line."),
+        new(".Token", "span", "A hit of the search string."),
+        new(".Token.Current", "span", "The current hit (buttons < and >)."),
+    ];
+
     /// <summary>Selectors of the pane of <paramref name="fileName"/>; empty for unknown names.</summary>
     public static IReadOnlyList<CssClassInfo> For(string fileName) => fileName switch
     {
         ResultCss.FileListFileName => FileList,
         ResultCss.MatchingLinesFileName => MatchingLines,
+        ResultCss.FileViewFileName => FileView,
         _ => [],
     };
 
@@ -90,9 +102,14 @@ public static partial class ResultCssInfo
     public static string Text(string fileName, string standardCss)
     {
         IReadOnlyDictionary<string, string> rules = Rules(standardCss);
-        string pane = fileName == ResultCss.FileListFileName ? "file list" : "matching lines";
+        string pane = fileName switch
+        {
+            ResultCss.FileListFileName => "file list pane",
+            ResultCss.FileViewFileName => "file view",
+            _ => "matching lines pane",
+        };
         StringBuilder text = new();
-        text.AppendLine($"CSS selectors of the {pane} pane ({fileName}) and their standard values.")
+        text.AppendLine($"CSS selectors of the {pane} ({fileName}) and their standard values.")
             .AppendLine("Your style sheet may set any CSS property for them; rules for other elements work too.")
             .AppendLine();
         foreach (CssClassInfo info in For(fileName))

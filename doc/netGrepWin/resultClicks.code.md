@@ -20,5 +20,4 @@ Notes from reading the old code (read only), for step 28 of grepWinUi.
   (`clsSearchResultTokenLinesAsRtf`).
 - Buttons: `<` / `>` previous / next hit (labels "Start / End of file reached. Press again …"),
   `<<` / `>>` previous / next file of the result, Edit, Open (no code behind them), Exit.
-- grepWinUi: not in step 28; a later step chooses the approach (viewer, own editor, Monaco,
-  Scintilla, external editor; see the roadmap in CLAUDE.md).
+- grepWinUi: step 40 (read-only viewer in WebView2); external editors: step 40b.

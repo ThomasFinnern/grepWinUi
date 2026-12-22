@@ -22,6 +22,7 @@ internal sealed class ResultForm : Form
     private readonly ViewOptionsBar _optionsBar = new();
     private readonly int _number;
     private readonly StorageFolders _cssFolders;
+    private FileViewForm? _fileView;
     private Task<bool> _panesReady = Task.FromResult(false);
     private CancellationTokenSource? _search;
     private CancellationTokenSource? _replace;
@@ -69,7 +70,7 @@ internal sealed class ResultForm : Form
 
     /// <summary>
     /// A click on a file in the file list (reported by the page script, <see cref="ResultPageScript"/>):
-    /// the matching lines pane scrolls to that file's lines.
+    /// the matching lines pane scrolls to that file's lines. A double click opens the file view.
     /// </summary>
     private void OnFileListMessage(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
     {
@@ -77,6 +78,30 @@ internal sealed class ResultForm : Form
         {
             _ = _matchingLinesPane.ExecuteScriptAsync(ResultPageScript.ScrollToFile(index));
         }
+        else if (ResultPageScript.ParseFileOpen(e.WebMessageAsJson) is int fileIndex)
+        {
+            // Run after the WebView2 event has returned: a new window with its own WebView2 opens.
+            BeginInvoke(() => OpenFileView(fileIndex));
+        }
+    }
+
+    /// <summary>
+    /// Shows file number <paramref name="index"/> of the result in the file view of this form (one window per
+    /// result form, used again for the next file).
+    /// </summary>
+    private void OpenFileView(int index)
+    {
+        if (Result is not SearchResult result || index >= result.Files.Count)
+        {
+            return;
+        }
+        if (_fileView is null || _fileView.IsDisposed)
+        {
+            _fileView = new FileViewForm(_webViewEnvironment, _cssFolders);
+            _fileView.Show(MdiParent);
+        }
+        _fileView.ShowFile(result, index);
+        _fileView.Activate();
     }
 
     /// <summary>
@@ -139,10 +164,11 @@ internal sealed class ResultForm : Form
 
     /// <summary>
     /// Style sheets changed (Settings "… CSS"): builds both panes again from the shown result, without searching
-    /// (nothing while searching or without a result).
+    /// (nothing while searching or without a result), also the open file view.
     /// </summary>
     public async Task ShowPagesAgainAsync()
     {
+        _fileView?.ShowAgain();
         if (Result is not SearchResult result || IsSearching || !await _panesReady || IsDisposed)
         {
             return;
@@ -349,13 +375,14 @@ internal sealed class ResultForm : Form
     {
         _search?.Cancel();
         _replace?.Cancel();
+        _fileView?.Close();
         StopStatusTimer();
         _statusTimer.Dispose();
         base.OnFormClosed(e);
     }
 
     /// <summary>Windows window color (normally white) as HTML color, used when the CSS sets no background.</summary>
-    private static string Background
+    internal static string Background
     {
         get
         {

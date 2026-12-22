@@ -5,7 +5,7 @@ using SaveAndLoad;
 namespace GrepWinUi.App.Options;
 
 /// <summary>
-/// Settings page with a text editor (fixed font) for the style sheet of one result pane
+/// Settings page with a text editor (fixed font) for the style sheet of one result pane or the file view
 /// (<see cref="ResultCss"/>). Save writes the user's copy (only when the text was changed);
 /// "Reset to standard" puts the standard text into the editor.
 /// </summary>
@@ -29,7 +29,7 @@ internal sealed class CssPage : OptionsPage
 
     /// <summary>Creates the page for the style sheet <paramref name="fileName"/>.</summary>
     /// <param name="title">Page title, e.g. "File list CSS".</param>
-    /// <param name="fileName"><see cref="ResultCss.FileListFileName"/> or <see cref="ResultCss.MatchingLinesFileName"/>.</param>
+    /// <param name="fileName">File name of a style sheet of <see cref="ResultCss"/>.</param>
     /// <param name="folders">User and defaults folder of the style sheets.</param>
     public CssPage(string title, string fileName, StorageFolders folders)
     {

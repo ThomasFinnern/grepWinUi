@@ -31,6 +31,15 @@ public sealed class ResultPageScriptTests
     }
 
     [Fact]
+    public void ParseFileOpen_OnlyDoubleClickMessage()
+    {
+        Assert.Equal(3, ResultPageScript.ParseFileOpen("""{"kind":"open","file":3}"""));
+        Assert.Null(ResultPageScript.ParseFileOpen("""{"kind":"click","file":3}"""));
+        Assert.Null(ResultPageScript.ParseFileOpen("""{"kind":"open","file":-1}"""));
+        Assert.Contains("'dblclick'", ResultPageScript.FileList);
+    }
+
+    [Fact]
     public void ScrollToFile_UsesFileId()
     {
         Assert.Equal("file-4", ResultPageScript.FileId(4));

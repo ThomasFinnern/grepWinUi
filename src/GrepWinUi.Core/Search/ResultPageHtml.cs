@@ -290,9 +290,9 @@ public static class ResultPageHtml
             + (result.Cancelled ? " (search cancelled)" : "") + "</p>";
     }
 
-    private static string Encode(string text) => WebUtility.HtmlEncode(text);
+    internal static string Encode(string text) => WebUtility.HtmlEncode(text);
 
-    private static string Page(string css, string background, string body, string? bodyClass = null, string? script = null) =>
+    internal static string Page(string css, string background, string body, string? bodyClass = null, string? script = null) =>
         "<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\"><style>\n"
         + $"body {{ background: {background}; }}\n"
         + css
