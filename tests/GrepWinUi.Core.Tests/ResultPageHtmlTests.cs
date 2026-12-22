@@ -181,9 +181,28 @@ public sealed class ResultPageHtmlTests
 
         string html = ResultPageHtml.MatchingLines(result, View, Css, "white");
 
-        Assert.Contains($"only the first {ResultPageHtml.MaxLines} lines", html);
+        int note = html.IndexOf($"Too many lines: {lines.Length:N0} in all, only the first {ResultPageHtml.MaxLines:N0} are shown.", StringComparison.Ordinal);
+        Assert.InRange(note, 0, html.IndexOf("big.txt", StringComparison.Ordinal));
+        Assert.Contains("<button id=\"showAll\">", html);
+        Assert.Contains(ResultPageScript.ShowAll, html);
         Assert.DoesNotContain($">{ResultPageHtml.LineNumber(ResultPageHtml.MaxLines + 1)}: <", html);
         Assert.Contains($">{ResultPageHtml.LineNumber(ResultPageHtml.MaxLines)}: <", html);
+
+        string all = ResultPageHtml.MatchingLines(result, View, Css, "white", allLines: true);
+        Assert.Contains($">{ResultPageHtml.LineNumber(lines.Length)}: <", all);
+        Assert.DoesNotContain("showAll", all);
+        Assert.Contains("<section style=\"content-visibility:auto;", all);
+        Assert.Contains("</section>", all);
+        Assert.DoesNotContain("<section", html);
+    }
+
+    [Fact]
+    public void MatchingLines_ExactlyMaxLines_NoNote()
+    {
+        LineMatch[] lines = [.. Enumerable.Range(1, ResultPageHtml.MaxLines).Select(i => new LineMatch(i, "foo", [new Hit(0, 3)]))];
+        SearchResult result = new(new SearchQuery(), [new FileResult("big.txt", lines)], 1, 1, lines.Length, TimeSpan.Zero, false, []);
+
+        Assert.DoesNotContain("Too many lines", ResultPageHtml.MatchingLines(result, View, Css, "white"));
     }
 
     [Fact]

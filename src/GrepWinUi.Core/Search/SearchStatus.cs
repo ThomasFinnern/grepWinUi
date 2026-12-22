@@ -74,6 +74,9 @@ public sealed record SearchStatus(
     public static SearchStatus Failed(SearchQuery query, string message, TimeSpan elapsed) =>
         new("Search failed", message, LastFolderName(query.FolderName), "", TimeText(elapsed), IsRunning: false);
 
+    /// <summary>This status when a page of the result can't be shown (the result itself is there).</summary>
+    public SearchStatus NotShown(string problem) => this with { Title = "Result not shown", Info = problem };
+
     /// <summary>
     /// Last name of a folder path: <c>e:\wamp64\www\api_6x</c> → <c>api_6x</c> (also with a trailing
     /// backslash); a drive root like <c>e:\</c> stays as it is.

@@ -16,6 +16,20 @@ public static class ResultPageScript
     /// <summary>Message kind of a double click on a file row.</summary>
     public const string OpenKind = "open";
 
+    /// <summary>Message kind of the button "Show all" (matching lines page).</summary>
+    public const string ShowAllKind = "showAll";
+
+    /// <summary>Script of a cut matching lines page: its button "Show all" posts <c>{"kind":"showAll"}</c>.</summary>
+    public const string ShowAll = """
+        document.getElementById('showAll').addEventListener('click', function () {
+            this.disabled = true;
+            if (window.chrome && window.chrome.webview) { window.chrome.webview.postMessage({ kind: 'showAll' }); }
+        });
+        """;
+
+    /// <summary>True for the message of the button "Show all".</summary>
+    public static bool IsShowAll(string json) => Parse(json, ShowAllKind, _ => true);
+
     /// <summary>
     /// Script of the file list page: a click on a row with <c>data-file</c> marks that row (CSS class
     /// <c>highlight</c>, as in the old program; any other row loses it) and posts
@@ -75,7 +89,14 @@ public static class ResultPageScript
     /// <summary>File index of a double click message, null for any other message (see <see cref="ParseFileClick"/>).</summary>
     public static int? ParseFileOpen(string json) => ParseFile(json, OpenKind);
 
-    private static int? ParseFile(string json, string wantedKind)
+    private static int? ParseFile(string json, string wantedKind) => Parse<int?>(json, wantedKind, root =>
+        root.TryGetProperty("file", out JsonElement file) && file.ValueKind == JsonValueKind.Number
+            && file.TryGetInt32(out int index) && index >= 0
+            ? index
+            : null);
+
+    /// <summary>Reads a message of the wanted kind; default for any other or broken message.</summary>
+    private static T? Parse<T>(string json, string wantedKind, Func<JsonElement, T> read)
     {
         try
         {
@@ -84,14 +105,12 @@ public static class ResultPageScript
             return root.ValueKind == JsonValueKind.Object
                 && root.TryGetProperty("kind", out JsonElement kind) && kind.ValueKind == JsonValueKind.String
                 && kind.GetString() == wantedKind
-                && root.TryGetProperty("file", out JsonElement file) && file.ValueKind == JsonValueKind.Number
-                && file.TryGetInt32(out int index) && index >= 0
-                ? index
-                : null;
+                ? read(root)
+                : default;
         }
         catch (JsonException)
         {
-            return null;
+            return default;
         }
     }
 }

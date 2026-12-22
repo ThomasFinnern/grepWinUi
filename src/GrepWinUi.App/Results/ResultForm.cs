@@ -22,7 +22,11 @@ internal sealed class ResultForm : Form
     private readonly ViewOptionsBar _optionsBar = new();
     private readonly int _number;
     private readonly StorageFolders _cssFolders;
+    private readonly PageLoader _fileListLoader = new("FileList");
+    private readonly PageLoader _matchingLinesLoader = new("MatchingLines");
     private FileViewForm? _fileView;
+    private bool _allLines;
+    private int _linesPageNumber;
     private Task<bool> _panesReady = Task.FromResult(false);
     private CancellationTokenSource? _search;
     private CancellationTokenSource? _replace;
@@ -66,6 +70,17 @@ internal sealed class ResultForm : Form
         _statusTimer.Tick += (_, _) => _updateRunningStatus?.Invoke();
         _optionsBar.ViewChanged += (_, _) => _ = ShowMatchingLinesAgainAsync();
         _fileListPane.WebMessageReceived += OnFileListMessage;
+        _matchingLinesPane.WebMessageReceived += OnMatchingLinesMessage;
+    }
+
+    /// <summary>Button "Show all" above the matching lines: shows all lines of this result (until the next search).</summary>
+    private void OnMatchingLinesMessage(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
+    {
+        if (ResultPageScript.IsShowAll(e.WebMessageAsJson))
+        {
+            _allLines = true;
+            _ = ShowMatchingLinesAgainAsync();
+        }
     }
 
     /// <summary>
@@ -208,7 +223,8 @@ internal sealed class ResultForm : Form
 
     /// <summary>
     /// Header line or dialog changed the view: builds the matching lines pane again from the shown result,
-    /// without searching (nothing while searching or without a result).
+    /// without searching (nothing while searching or without a result). All lines of a large result are built in the
+    /// background; a page that is no longer wanted by then is dropped.
     /// </summary>
     private async Task ShowMatchingLinesAgainAsync()
     {
@@ -216,7 +232,26 @@ internal sealed class ResultForm : Form
         {
             return;
         }
-        _matchingLinesPane.NavigateToString(MatchingLinesPage(result));
+        int number = ++_linesPageNumber;
+        string page;
+        if (_allLines)
+        {
+            ShowPage(_matchingLinesLoader, _matchingLinesPane, ResultCss.MatchingLinesFileName,
+                HintPage(ResultCss.MatchingLinesFileName, "Loading all lines …"));
+            ResultViewOptions view = ViewOptions with { };
+            string css = Css(ResultCss.MatchingLinesFileName);
+            string background = Background;
+            page = await Task.Run(() => ResultPageHtml.MatchingLines(result, view, css, background, allLines: true));
+            if (number != _linesPageNumber || !ReferenceEquals(result, Result) || IsDisposed)
+            {
+                return;
+            }
+        }
+        else
+        {
+            page = MatchingLinesPage(result);
+        }
+        ShowPage(_matchingLinesLoader, _matchingLinesPane, ResultCss.MatchingLinesFileName, page);
     }
 
     /// <summary>
@@ -230,8 +265,8 @@ internal sealed class ResultForm : Form
         {
             return;
         }
-        _fileListPane.NavigateToString(FileListPage(result));
-        _matchingLinesPane.NavigateToString(MatchingLinesPage(result));
+        ShowPage(_fileListLoader, _fileListPane, ResultCss.FileListFileName, FileListPage(result));
+        await ShowMatchingLinesAgainAsync();
     }
 
     private void UpdateTitle() => Text = $"[{_number}] {SearchQueryText.Title(Query)}";
@@ -424,6 +459,7 @@ internal sealed class ResultForm : Form
     private void SetResult(SearchResult? result)
     {
         Result = result;
+        _allLines = false;
         ResultChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -435,6 +471,8 @@ internal sealed class ResultForm : Form
         _fileView?.Close();
         StopStatusTimer();
         _statusTimer.Dispose();
+        _fileListLoader.Dispose();
+        _matchingLinesLoader.Dispose();
         base.OnFormClosed(e);
     }
 
@@ -487,7 +525,17 @@ internal sealed class ResultForm : Form
         {
             return;
         }
-        _fileListPane.NavigateToString(fileList);
-        _matchingLinesPane.NavigateToString(matchingLines);
+        ShowPage(_fileListLoader, _fileListPane, ResultCss.FileListFileName, fileList);
+        ShowPage(_matchingLinesLoader, _matchingLinesPane, ResultCss.MatchingLinesFileName, matchingLines);
+    }
+
+    /// <summary>Shows a page of any length in a pane; when that fails, the reason is shown there and in the status bar.</summary>
+    private void ShowPage(PageLoader loader, WebView2 pane, string cssFileName, string html)
+    {
+        if (loader.Show(pane, html) is string problem)
+        {
+            pane.NavigateToString(HintPage(cssFileName, "The result can't be shown: " + problem));
+            SetStatus(Status.NotShown(problem));
+        }
     }
 }

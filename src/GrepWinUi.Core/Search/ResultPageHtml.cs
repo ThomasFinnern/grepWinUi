@@ -10,11 +10,11 @@ namespace GrepWinUi.Core.Search;
 /// HTML pages of the two result panes: the file list and the matching lines. The CSS text of the pane
 /// (<see cref="ResultCss"/>) is put into the page as &lt;style&gt;, after a background rule, so the CSS
 /// can override the background. CSS class names as in the old program. All texts are HTML encoded.
-/// Very long results are cut (WebView2 shows at most about 2 MB of HTML).
+/// Very long results are cut at <see cref="MaxLines"/> lines, with a note on top and a button to show all.
 /// </summary>
 public static class ResultPageHtml
 {
-    /// <summary>Most matching lines written to the page.</summary>
+    /// <summary>Most matching lines written to the page, unless all are asked for.</summary>
     public const int MaxLines = 5000;
 
     /// <summary>Page with one hint text (before the first search, while searching, on errors).</summary>
@@ -84,9 +84,15 @@ public static class ResultPageHtml
     /// one (<see cref="ReduceBlanks(LineMatch)"/>). Option Fixed font: <c>&lt;body class="FixedFont"&gt;</c>.
     /// Each file starts with an element with id <see cref="ResultPageScript.FileId"/> (the file name title,
     /// or an empty span without option File names), the target of a click in the file list.
-    /// "Found no matches" when there are no files.
+    /// "Found no matches" when there are no files. More than <see cref="MaxLines"/> lines: only the first ones, with a
+    /// note on top (<c>TooManyLines</c>) and a button "Show all" (<see cref="ResultPageScript.ShowAll"/>).
     /// </summary>
-    public static string MatchingLines(SearchResult result, ResultViewOptions view, string css, string background)
+    /// <param name="result">Result to show.</param>
+    /// <param name="view">View options.</param>
+    /// <param name="css">Style sheet text.</param>
+    /// <param name="background">Background used when the CSS sets none.</param>
+    /// <param name="allLines">True: all lines, however many.</param>
+    public static string MatchingLines(SearchResult result, ResultViewOptions view, string css, string background, bool allLines = false)
     {
         StringBuilder body = new();
         string? bodyClass = view.FixedFont ? "FixedFont" : null;
@@ -100,13 +106,25 @@ public static class ResultPageHtml
             body.Append(NotFound(result));
             return Page(css, background, body.ToString(), bodyClass);
         }
-        body.Append(Lines(result, view));
-        return Page(css, background, body.ToString(), bodyClass);
+        string lines = Lines(result, view, allLines ? int.MaxValue : MaxLines, out string? tooMany);
+        if (tooMany is not null)
+        {
+            body.Append("<p class=\"TooManyLines\">").Append(Encode(tooMany)).Append(" <button id=\"showAll\">Show all</button></p>");
+        }
+        body.Append(lines);
+        return Page(css, background, body.ToString(), bodyClass, tooMany is null ? null : ResultPageScript.ShowAll);
     }
 
-    /// <summary>File names and lines of the matching lines pane (see <see cref="MatchingLines"/>), at most <see cref="MaxLines"/>.</summary>
-    internal static string Lines(SearchResult result, ResultViewOptions view)
+    /// <summary>File names and lines of the matching lines pane (see <see cref="MatchingLines"/>), at most <paramref name="maxLines"/>.</summary>
+    /// <param name="result">Result to show.</param>
+    /// <param name="view">View options.</param>
+    /// <param name="maxLines">Most lines (matching lines and lines before / after).</param>
+    /// <param name="tooMany">Note when lines were left out, else null.</param>
+    internal static string Lines(SearchResult result, ResultViewOptions view, int maxLines, out string? tooMany)
     {
+        IEnumerable<ShownLine> LinesOf(FileResult file) => ShownLines(file, Math.Max(0, view.ShowLinesBefore), Math.Max(0, view.ShowLinesAfter));
+        bool layoutWhenVisible = maxLines > MaxLines;
+        tooMany = null;
         StringBuilder body = new();
         LineParts? parts = LineParts.ForDisplay(result.Query);
         int written = 0;
@@ -114,29 +132,44 @@ public static class ResultPageHtml
         {
             FileResult file = result.Files[index];
             string id = ResultPageScript.FileId(index);
+            if (layoutWhenVisible)
+            {
+                body.Append(LazySection(view.ShowFileContents ? file.Lines.Count : 0));
+            }
             body.Append(view.ShowFileNames
                 ? $"<div class=\"FileNameTitle\" id=\"{id}\">{Encode(file.Path)}</div>"
                 : $"<span id=\"{id}\"></span>");
-            if (!view.ShowFileContents)
+            foreach (ShownLine shown in view.ShowFileContents ? LinesOf(file) : [])
             {
-                continue;
-            }
-            foreach (ShownLine shown in ShownLines(file, Math.Max(0, view.ShowLinesBefore), Math.Max(0, view.ShowLinesAfter)))
-            {
+                if (written == maxLines)
+                {
+                    tooMany = TooManyText(result.Files.Sum(each => LinesOf(each).Count()), maxLines);
+                    return body.ToString();
+                }
+                written++;
                 if (shown.GapBefore)
                 {
                     body.Append("<div class=\"Gap\"></div>");
                 }
-                if (written++ == MaxLines)
-                {
-                    body.Append($"<p class=\"NotFound\">… only the first {MaxLines} lines are shown.</p>");
-                    return body.ToString();
-                }
                 body.Append(LineHtml(shown, view, parts));
+            }
+            if (layoutWhenVisible)
+            {
+                body.Append("</section>");
             }
         }
         return body.ToString();
     }
+
+    /// <summary>
+    /// Start of a block for the lines of one file that the browser lays out only when it becomes visible (355,000 lines:
+    /// 4 s instead of over 45 s). The height is an estimate until then; the minimum width keeps long lines from being cut off.
+    /// </summary>
+    private static string LazySection(int lines) =>
+        $"<section style=\"content-visibility:auto;min-width:max-content;contain-intrinsic-height:auto {35 + 15L * lines}px\">";
+
+    private static string TooManyText(int all, int shown) =>
+        string.Create(CultureInfo.CurrentCulture, $"Too many lines: {all:N0} in all, only the first {shown:N0} are shown.");
 
     /// <summary>One shown line as &lt;div&gt; with line number and text, formed by the view options.</summary>
     /// <param name="shown">The line.</param>

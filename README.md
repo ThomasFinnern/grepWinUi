@@ -45,6 +45,8 @@ redesign from start with the help of AI
   editor; saving the standard text removes your copy, so future standard changes apply again.
   **Classes and standard values...** shows which CSS classes the pane uses, what each one marks (and which view
   option shows it) and its standard values.
+- **Too many lines:** the matching lines pane shows the first 5,000 lines; a red note on top tells how many there are,
+  and **Show all** loads the rest (takes some seconds for very large results). The file list always shows all files.
 - **Click on a file** in the file list: the matching lines pane scrolls to that file's lines, and the
   file's row stays marked (light blue).
 - **Double click on a file** in the file list: opens the **file view**, a window with the whole file (read-only) and

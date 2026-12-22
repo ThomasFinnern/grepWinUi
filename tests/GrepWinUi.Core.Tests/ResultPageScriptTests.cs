@@ -111,6 +111,13 @@ public sealed class ResultPageScriptTests
         Assert.DoesNotContain("FileNameTitle", html);
     }
 
+    [Theory]
+    [InlineData("""{"kind":"showAll"}""", true)]
+    [InlineData("""{"kind":"click","file":1}""", false)]
+    [InlineData("\"showAll\"", false)]
+    [InlineData("{broken", false)]
+    public void IsShowAll_OnlyTheButtonMessage(string json, bool expected) => Assert.Equal(expected, ResultPageScript.IsShowAll(json));
+
     [Fact]
     public void FileListCss_HasHighlightRule()
     {

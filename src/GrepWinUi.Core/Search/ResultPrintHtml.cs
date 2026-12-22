@@ -31,6 +31,7 @@ public static class ResultPrintHtml
         .LineNumber { font-weight: bold; }
         .Token { font-weight: bold; text-decoration: underline; }
         .NotSearched { color: #909090; }
+        .TooManyLines { font-weight: bold; }
         .ContextLine { color: #505050; }
         .Gap { height: 0.8em; }
         """;
@@ -54,7 +55,10 @@ public static class ResultPrintHtml
             // Without lines the second part would only repeat the file list.
             if (view.ShowFileContents && !ResultMode.Of(result.Query).NoLines)
             {
-                page.Append("<h2>Matching lines</h2>").Append(BreakAtBackslash(ResultPageHtml.Lines(result, view)));
+                string lines = ResultPageHtml.Lines(result, view, ResultPageHtml.MaxLines, out string? tooMany);
+                page.Append("<h2>Matching lines</h2>")
+                    .Append(tooMany is null ? "" : $"<p class=\"TooManyLines\">{ResultPageHtml.Encode(tooMany)}</p>")
+                    .Append(BreakAtBackslash(lines));
             }
         }
         return page.Append("</body></html>\n").ToString();

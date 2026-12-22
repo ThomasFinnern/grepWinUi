@@ -353,7 +353,10 @@ No admin rights needed: nothing is written next to the exe.
     without option File names).
   - `Hint(text, css, background)`; `Summary(result)` ("In files '…': found n matches in n files from n
     files searched in folder '…' (0.4 s)", plus " — cancelled").
-  - All text HTML encoded; at most `MaxLines` (5000) lines, because `NavigateToString` takes only about 2 MB.
+  - All text HTML encoded; at most `MaxLines` (5000) lines; more (0.2.2): `p.TooManyLines` on top with the number of all
+    lines and a button "Show all" (`ResultPageScript.ShowAll` posts `{"kind":"showAll"}`, `IsShowAll(json)`) →
+    `MatchingLines(…, allLines: true)`, there each file is a `<section>` with `content-visibility: auto` (laid out only
+    when visible; 355,000 lines in about 4 s instead of over 45 s). The file list is never cut.
   - Columns Size and Date/Time (step 42): `FileResult.Size` / `Modified` (nullable; null in older result files → empty
     cells), read by `SearchEngine` when a file is added to the result; Windows number / date format. Last change, not the
     creation time as in the old program (the file date filter uses the last change too).
@@ -571,6 +574,9 @@ program, Search string token, File name token, Folder name token. Works on `AppC
   lists saved.
 
 ### Results/ResultForm (MDI child)
+- Pages of any length (0.2.2): each pane has a `PageLoader`, because `NavigateToString` fails above about 2 MB (before,
+  a result with thousands of files stayed at "Searching …"). A page that can't be shown: reason in the pane and in
+  the status bar (`SearchStatus.NotShown`). "Show all" lasts until the next search; that page is built in the background.
 - Header line `ViewOptionsBar` (pre/post lines + view checkboxes), file list pane on top,
   matching lines pane below (two WebView2 in a `SplitContainer`).
 - Own `Query` and `ViewOptions` (copy of the settings). `ApplySearch(query, view)` takes over the

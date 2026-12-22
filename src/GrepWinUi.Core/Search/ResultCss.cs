@@ -263,6 +263,12 @@ public static class ResultCss
             font-weight: bold;
         }
 
+        /* Note on top when only the first lines are shown, with the button "Show all" */
+        .TooManyLines {
+            color: #B00000;
+            font-weight: bold;
+        }
+
         /* Full path of a file above its lines */
         .FileNameTitle {
             display: block;

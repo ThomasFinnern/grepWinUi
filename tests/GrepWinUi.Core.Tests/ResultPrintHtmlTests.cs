@@ -57,7 +57,10 @@ public sealed class ResultPrintHtmlTests
         LineMatch[] lines = [.. Enumerable.Range(1, ResultPageHtml.MaxLines + 1).Select(number => new LineMatch(number, "foo", [new Hit(0, 3)]))];
         SearchResult result = new(new SearchQuery { SearchString = "foo" }, [new FileResult(@"d:\a.cs", lines)], 1, 1, lines.Length, TimeSpan.Zero, false, []);
 
-        Assert.Contains($"only the first {ResultPageHtml.MaxLines} lines are shown", Page(result));
+        string html = Page(result);
+
+        Assert.Contains($"only the first {ResultPageHtml.MaxLines:N0} are shown", html);
+        Assert.DoesNotContain("<button", html);
     }
 
     private static string Page(SearchResult result, ResultViewOptions? view = null) => ResultPrintHtml.Page(result, view ?? new ResultViewOptions(), Now);

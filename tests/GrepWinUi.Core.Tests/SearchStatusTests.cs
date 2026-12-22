@@ -125,6 +125,14 @@ public sealed class SearchStatusTests
         Assert.Equal(new SearchStatus("Search failed", "boom", "api_6x", "", "00:00:01", IsRunning: false), status);
     }
 
+    [Fact]
+    public void NotShown_ProblemInInfo_RestStays()
+    {
+        SearchStatus done = SearchStatus.Done(Result(cancelled: false));
+
+        Assert.Equal(done with { Title = "Result not shown", Info = "disk full" }, done.NotShown("disk full"));
+    }
+
     private static SearchResult Result(bool cancelled) => new(
         Query,
         [new FileResult(@"e:\a.cs", []), new FileResult(@"e:\b.cs", [])],
