@@ -45,7 +45,7 @@ when any of them differs from its default.
    - Delimited List → Separation character, Search field number (shown only when checked)
    - `*`Use date and time → Not older than [value] [Seconds…Years], Date range from – to (not coded)
    - Hidden: Complete line, Show file names only
-2. **File types** (combo, `...` = file type list editor)
+2. **File types** (combo, `...` = `frmSearchFileTypeList`: text box, one file type per line, split / joined at blanks)
    - RegEx-file names; Search in Zip files (disabled)
    - Hidden/disabled: Skip binary files, Skip text files, Skip file types + combo
 3. **Folders** (combo, `...` = folder list editor; drag & drop of folders from Explorer

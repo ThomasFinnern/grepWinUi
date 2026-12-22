@@ -249,6 +249,9 @@ No admin rights needed: nothing is written next to the exe.
   duplicates dropped. `Split(searchString, regex)`: back to lines at "|" outside of brackets, plain when all parts are
   escaped text. `Problem()`: first invalid regex line. The search engine is unchanged. Limit: numbered back references
   (`\1`) in regex lines count the groups of all lines before.
+- `FileNameLines` (step 46, `...` of the file names): `Split` at blanks / `Combine` with blanks (regex: "|", like
+  `SearchStringLines`); ".cs" → "*.cs"; a line of words that all start with "*" or "." = several patterns, else blanks
+  belong to the name and become "?". Both implement `ILineList` (`Lines`, `AreRegex`, `Combine`, `Problem`).
 - `LineMatcher` (step 21): abstract, `Find(line)` = all hits left to right, not overlapping.
   `Create(query)` picks one of two kinds (decided in step 21: regex only when asked for):
   - `PlainText(text, matchCase, wholeWords)`: `IndexOf` with `Ordinal` / `OrdinalIgnoreCase`; whole
@@ -613,8 +616,8 @@ program, Search string token, File name token, Folder name token. Works on `AppC
   only visible and enabled inputs (`FocusOrder` in Core, tested). The three combo boxes sit in
   different sections, so normal `TabIndex` values can't give this order.
 - Cancel (Esc) discards; Exit and Start search (Enter) keep the values; Start search also sets
-  `StartSearchRequested` and the main window then starts the search. `...` of the search string opens
-  `SearchStringLinesForm` (step 45); the other `...` buttons have no function yet (`*...`, `ListButton(onClick)`).
+  `StartSearchRequested` and the main window then starts the search. `...` of the search string and
+  the file names open `LinesForm` (steps 45, 46; texts and functions per input: `LinesFormContent`); the other `...` buttons have no function yet (`*...`, `ListButton(onClick)`).
 - Parameters still without effect (`NoEffect`): "Fixed-width field" (Start column, Width), "Delimited field"
   (Separator, Field no.) and "Search inside ZIP archives"; all others work.
 - **`NoEffect(...)`**: parameter names without effect are struck through; remove it in the step

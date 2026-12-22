@@ -99,6 +99,10 @@ redesign from start with the help of AI
   narrows the list. Without a current result the folder is searched (a note in the file list says so).
 - **Search → Restart search (Alt+R):** searches the active window's search again at once, without the dialog
   (without a window: like New search query).
+- **File names, one per line** (search properties dialog, `...` button of the file names): the same window for the
+  file names; OK writes them as `*.cs *.md`. `.cs` becomes `*.cs`; a file name with blanks works too (`my file*.txt`
+  is written as `my?file*.txt`, `?` = any one character). A saved entry with several names adds a line for each.
+  With **Lines are regular expressions** the lines are combined with `|` and "File names as RegEx" is ticked.
 - **File and folder filters** (search properties dialog, `[+]` of File names and Folder name):
   - **Several folders:** separate them with blanks in "Folder name"; put a folder with blanks in
     double quotes (`"d:\My Folder" e:\src`). A single folder with blanks also works without quotes.

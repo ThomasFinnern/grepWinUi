@@ -180,7 +180,7 @@ See file doc\netGrepWin\netGrepWin.code.md and the other files in folder doc\net
 
 
 ## Roadmap
-One step = one session. Steps 1–45 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b, 40b) are done.
+One step = one session. Steps 1–46 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b, 40b) are done.
 Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUicode.md`, section 8.
 31. [x] Search in found files ("Only in files of current result", Search → Search in Files),
        "search again" key (Search → Restart search)
@@ -212,7 +212,8 @@ Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUico
 44. [x] Right click in filename top: offer copy filename, path, complete path (done with 40b)
 45. [x] Search string select button "[...]": window "Search for several strings" (one per line, combined with "|" into a
        regular expression; old project: button without code, unused form "One token per line")
-46. [ ] File names select button "[...]": a form with the list of last file names inputs, check old solution
+46. [x] File names select button "[...]": window "File names" (one pattern per line, list of the last file names inputs;
+       shared `LinesForm` with step 45; old project: text box "One file type per line")
 47. [ ] Skip folders select button "[...]": a form with list of folder inputs (min last 10 and one empty) where each has a button behind to used open folder, check old solution
 48. [ ] Add Installer
 49. [ ] Inside ZIP search 
@@ -244,4 +245,4 @@ differ from the standard values; each option table line then gets both direction
 
 
 ## Current step
-Step 46 (file names select button "[...]")
+Step 47 (skip folders select button "[...]")

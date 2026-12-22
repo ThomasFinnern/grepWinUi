@@ -108,7 +108,7 @@ internal sealed class SearchPropertiesForm : Form
         _content = Column(
             _title,
             Section(SectionTitle("Search string"), _searchString, SearchStringOptions(), expanded: true, EditSearchStrings),
-            Section(SectionTitle("File names"), _fileSpec, FileTypeOptions(), SearchQueryText.HasFileNameOptions(_query)),
+            Section(SectionTitle("File names"), _fileSpec, FileTypeOptions(), SearchQueryText.HasFileNameOptions(_query), EditFileNames),
             Section(SectionTitle("Folder name"), _folders, FolderOptions(), SearchQueryText.HasFolderOptions(_query)),
             _countFilesFirst,
             LineNumbers(),
@@ -422,13 +422,21 @@ internal sealed class SearchPropertiesForm : Form
     }
 
     /// <summary>"..." of the search string: several search strings, one per line, combined into one.</summary>
-    private void EditSearchStrings()
+    private void EditSearchStrings() => EditLines(
+        LinesFormContent.SearchStrings, SearchStringLines.Split(_searchString.Text, _useRegex.Checked), _searchString, _useRegex);
+
+    /// <summary>"..." of the file names: one pattern per line.</summary>
+    private void EditFileNames() => EditLines(
+        LinesFormContent.FileNames, FileNameLines.Split(_fileSpec.Text, _regexFileNames.Checked), _fileSpec, _regexFileNames);
+
+    /// <summary>Edits an input as lines; OK writes the text and its regular expression option back.</summary>
+    private void EditLines(LinesFormContent content, ILineList current, ComboBox input, CheckBox regex)
     {
-        using SearchStringLinesForm dialog = new(_searchString.Text, _useRegex.Checked, _searchString.Items.Cast<string>());
+        using LinesForm dialog = new(content, current, input.Items.Cast<string>());
         if (dialog.ShowDialog(this) == DialogResult.OK)
         {
-            _searchString.Text = dialog.SearchString;
-            _useRegex.Checked = dialog.RegularExpression;
+            input.Text = dialog.ResultText;
+            regex.Checked = dialog.ResultIsRegex;
         }
     }
 

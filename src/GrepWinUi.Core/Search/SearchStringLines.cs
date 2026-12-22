@@ -9,7 +9,7 @@ namespace GrepWinUi.Core.Search;
 /// </summary>
 /// <param name="Lines">The search strings.</param>
 /// <param name="AreRegex">True when the lines are regular expressions, false for plain text.</param>
-public sealed record SearchStringLines(IReadOnlyList<string> Lines, bool AreRegex)
+public sealed record SearchStringLines(IReadOnlyList<string> Lines, bool AreRegex) : ILineList
 {
     private const string SpecialCharacters = @"\*+?|{[()^$.";
 
@@ -18,7 +18,7 @@ public sealed record SearchStringLines(IReadOnlyList<string> Lines, bool AreRege
     /// duplicates are left out. Plain lines are escaped, longer ones first (so "foobar" wins over "foo"); a single
     /// plain line stays plain text.
     /// </summary>
-    public (string SearchString, bool RegularExpression) Combine()
+    public (string Text, bool IsRegex) Combine()
     {
         List<string> used = [.. Lines.Where(line => !string.IsNullOrWhiteSpace(line)).Distinct(StringComparer.Ordinal)];
         return used.Count == 0 ? ("", AreRegex)
@@ -42,12 +42,7 @@ public sealed record SearchStringLines(IReadOnlyList<string> Lines, bool AreRege
             return new SearchStringLines([searchString], AreRegex: false);
         }
 
-        List<string> parts = SplitAlternatives(searchString);
-        if (parts.Any(string.IsNullOrWhiteSpace))
-        {
-            // Combine would drop a blank part, so keep the expression whole.
-            return new SearchStringLines([searchString], AreRegex: true);
-        }
+        IReadOnlyList<string> parts = SplitRegex(searchString);
         List<string> plain = [];
         foreach (string part in parts)
         {
@@ -61,13 +56,12 @@ public sealed record SearchStringLines(IReadOnlyList<string> Lines, bool AreRege
     }
 
     /// <summary>Problem of the first line that is no valid regular expression by itself; null when all are fine.</summary>
-    public string? Problem()
+    public string? Problem() => AreRegex ? RegexProblem(Lines) : null;
+
+    /// <summary>Problem of the first line that is no valid regular expression; null when all are fine (blank lines too).</summary>
+    internal static string? RegexProblem(IReadOnlyList<string> lines)
     {
-        if (!AreRegex)
-        {
-            return null;
-        }
-        foreach (string line in Lines.Where(line => !string.IsNullOrWhiteSpace(line)))
+        foreach (string line in lines.Where(line => !string.IsNullOrWhiteSpace(line)))
         {
             if (LineMatcher.RegexError(line) is string error)
             {
@@ -117,6 +111,16 @@ public sealed record SearchStringLines(IReadOnlyList<string> Lines, bool AreRege
         }
         text = plain.ToString();
         return true;
+    }
+
+    /// <summary>
+    /// Parts of a regular expression at each "|" outside of brackets; the whole expression when a part is blank
+    /// (combining would drop it).
+    /// </summary>
+    internal static IReadOnlyList<string> SplitRegex(string pattern)
+    {
+        List<string> parts = SplitAlternatives(pattern);
+        return parts.Any(string.IsNullOrWhiteSpace) ? [pattern] : parts;
     }
 
     private static List<string> SplitAlternatives(string pattern)
