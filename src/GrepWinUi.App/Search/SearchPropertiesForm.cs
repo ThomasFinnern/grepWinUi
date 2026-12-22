@@ -76,6 +76,7 @@ internal sealed class SearchPropertiesForm : Form
     private readonly CheckBox _countFilesFirst = Check("Count files first (progress in %)");
     private readonly CheckBox _skipFolders = Check("Skip folders");
     private readonly ComboBox _skipFolderNames = TextCombo(400);
+    private readonly CheckBox _regexSkipFolders = Check("Regular expression");
 
     // --- Lines around a match ---
     private readonly NumericUpDown _showLinesBefore = Number();
@@ -190,6 +191,7 @@ internal sealed class SearchPropertiesForm : Form
         _baseNamePattern.Text = q.BaseNamePattern;
         _skipFolders.Checked = q.SkipFolders;
         _skipFolderNames.Text = q.SkippedFolders;
+        _regexSkipFolders.Checked = q.SkipFoldersAsRegex;
         _countFilesFirst.Checked = q.CountFilesFirst;
 
         SetNumber(_keepLinesBefore, v.KeepLinesBefore);
@@ -244,6 +246,7 @@ internal sealed class SearchPropertiesForm : Form
         q.BaseNamePattern = _baseNamePattern.Text;
         q.SkipFolders = _skipFolders.Checked;
         q.SkippedFolders = _skipFolderNames.Text;
+        q.SkipFoldersAsRegex = _regexSkipFolders.Checked;
         q.CountFilesFirst = _countFilesFirst.Checked;
 
         v.KeepLinesBefore = (int)_keepLinesBefore.Value;
@@ -435,7 +438,8 @@ internal sealed class SearchPropertiesForm : Form
 
     /// <summary>"..." of "Skip folders": one folder name per line, common names to add.</summary>
     private void EditSkippedFolders() => EditLines(
-        LinesFormContent.SkippedFolders, SkippedFolderLines.Split(_skipFolderNames.Text), SkippedFolderLines.CommonNames, _skipFolderNames);
+        LinesFormContent.SkippedFolders, SkippedFolderLines.Split(_skipFolderNames.Text, _regexSkipFolders.Checked),
+        SkippedFolderLines.CommonNames, _skipFolderNames, _regexSkipFolders);
 
     /// <summary>"..." of "Skip by extension": one extension per line, common ones to add.</summary>
     private void EditSkippedExtensions() => EditLines(
@@ -509,7 +513,7 @@ internal sealed class SearchPropertiesForm : Form
         return Column(
             table,
             _skipFolders,
-            DependentRow(_skipFolders, _skipFolderNames, ListButton(EditSkippedFolders)));
+            DependentRow(_skipFolders, _skipFolderNames, ListButton(EditSkippedFolders), _regexSkipFolders));
     }
 
     /// <summary>One row per direction: lines shown and lines kept (prepared) around a match.</summary>

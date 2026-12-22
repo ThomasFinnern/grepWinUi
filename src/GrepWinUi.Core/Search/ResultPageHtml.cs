@@ -169,7 +169,7 @@ public static class ResultPageHtml
         $"<section style=\"content-visibility:auto;min-width:max-content;contain-intrinsic-height:auto {35 + 15L * lines}px\">";
 
     private static string TooManyText(int all, int shown) =>
-        string.Create(CultureInfo.CurrentCulture, $"Too many lines: {all:N0} in all, only the first {shown:N0} are shown.");
+        string.Create(CultureInfo.CurrentCulture, $"First {shown:N0} of {all:N0} lines shown.");
 
     /// <summary>One shown line as &lt;div&gt; with line number and text, formed by the view options.</summary>
     /// <param name="shown">The line.</param>

@@ -256,7 +256,9 @@ No admin rights needed: nothing is written next to the exe.
     `FolderNamesAsRegex` the new `SearchQuery.FolderNamePattern` on the path below the start folder:
     `RegexTarget.PathName` = relative folder ("" in the start folder), `PathAndFileName` = relative folder
     + file name. The start folder's own path is never matched (user decision).
-  - `SkipsFolder(subfolder)`: "Skip folders" words as wildcards on the last name; not entered at all.
+  - `SkipsFolder(relativeFolder)`: "Skip folders" words as wildcards on the last name; not entered at all. With
+    `SkipFoldersAsRegex` (step 59) one RegEx, skipped when it matches the last name **or** the path below the start folder
+    (only the path would let `^bin$` skip just the top folder; user decision); an empty expression skips nothing.
   - `SearchesFilesIn(folder)`: "Base name as RegEx" on the folder's last name; all folders are still
     walked, only the files of non-matching folders are left out (user decision, also the start folder).
   - `RegexProblems(query)`: problems of all switched-on RegEx inputs ("Search string: …", "File names:
@@ -270,7 +272,7 @@ No admin rights needed: nothing is written next to the exe.
   `SearchStringLines`); ".cs" → "*.cs"; a line of words that all start with "*" or "." = several patterns, else blanks
   belong to the name and become "?".
 - `SkippedFolderLines` (step 47b, `...` of Skip folders): one name per line, `CommonNames` to add, last name of a path,
-  blank → "?", no regex (`LinesFormContent.HasRegex` false).
+  blank → "?". Regex lines (step 59) joined with "|"; `LineOf(name, regex)`: common name → `^\.git$`.
 - `SkippedExtensionLines` (step 47c, `...` of Skip by extension): one per line, all written as `*.exe`
   (`FileFilter.ExtensionPatterns`), `CommonExtensions` to add, no regex. All of them implement `ILineList` (`Lines`, `AreRegex`, `Combine`, `Problem`).
 - `LineParts` (step 51, "Only in columns" / "Only in fields"): `Of(line)` = start and length of the searched parts.

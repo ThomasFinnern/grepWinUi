@@ -90,6 +90,7 @@ public static class CommandLineMapping
             [nameof(AppCommandLine.BaseNamePattern)] = (items, target) => target.Query.BaseNamePattern = items.BaseNamePattern!,
             [nameof(AppCommandLine.SkipFolders)] = (items, target) => target.Query.SkipFolders = items.SkipFolders!.Value,
             [nameof(AppCommandLine.SkippedFolders)] = (items, target) => target.Query.SkippedFolders = items.SkippedFolders!,
+            [nameof(AppCommandLine.SkipFoldersAsRegex)] = (items, target) => target.Query.SkipFoldersAsRegex = items.SkipFoldersAsRegex!.Value,
             [nameof(AppCommandLine.CountFilesFirst)] = (items, target) => target.Query.CountFilesFirst = items.CountFilesFirst!.Value,
 
             // --- Replace ---

@@ -59,7 +59,7 @@ public sealed class ResultPrintHtmlTests
 
         string html = Page(result);
 
-        Assert.Contains($"only the first {ResultPageHtml.MaxLines:N0} are shown", html);
+        Assert.Contains($"First {ResultPageHtml.MaxLines:N0} of {lines.Length:N0} lines shown.", html);
         Assert.DoesNotContain("<button", html);
     }
 

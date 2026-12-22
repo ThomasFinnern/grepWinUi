@@ -50,6 +50,10 @@ public sealed class ZipSearchTests : IDisposable
     {
         SearchQuery skipFolders = Query();
         (skipFolders.SkipFolders, skipFolders.SkippedFolders) = (true, "bin");
+        SearchQuery skipByName = Query();
+        (skipByName.SkipFolders, skipByName.SkipFoldersAsRegex, skipByName.SkippedFolders) = (true, true, "^bin$");
+        SearchQuery skipByPath = Query();
+        (skipByPath.SkipFolders, skipByPath.SkipFoldersAsRegex, skipByPath.SkippedFolders) = (true, true, @"^b\.zip\\src$");
         SearchQuery skipZip = Query();
         (skipZip.SkipByExtension, skipZip.SkippedExtensions) = (true, "zip");
         SearchQuery baseName = Query();
@@ -62,6 +66,8 @@ public sealed class ZipSearchTests : IDisposable
         topOnly.IncludeSubfolders = false;
 
         Assert.Equal(["a.cs", @"b.zip\main.cs", @"b.zip\src\deep\x.cs", @"sub\c.ZIP\c.cs"], Found(skipFolders));
+        Assert.Equal(Found(skipFolders), Found(skipByName));
+        Assert.Equal(["a.cs", @"b.zip\main.cs", @"sub\c.ZIP\c.cs"], Found(skipByPath));
         Assert.Equal(["a.cs"], Found(skipZip));
         Assert.Equal([@"b.zip\src\deep\x.cs"], Found(baseName));
         Assert.Equal([@"b.zip\src\bin\y.cs", @"b.zip\src\deep\x.cs"], Found(folderRegex));

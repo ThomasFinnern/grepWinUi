@@ -90,6 +90,35 @@ public sealed class FileFilterTests : IDisposable
         Assert.Contains(@"src\bin\out.cs", Find(query));
     }
 
+    [Theory]
+    [InlineData("^(BIN|other)$", @".git\g.cs|a.cs|my folder\m.cs|src\tests\t.cs|src\x.cs")]
+    [InlineData(@"^src\\bin$", @".git\g.cs|a.cs|my folder\m.cs|other\o.cs|src\tests\t.cs|src\x.cs")]
+    [InlineData("^src$", @".git\g.cs|a.cs|my folder\m.cs|other\o.cs")]
+    [InlineData(@"^(?!src$)[^\\]+$", @"a.cs|src\x.cs")]
+    [InlineData(" ", @".git\g.cs|a.cs|my folder\m.cs|other\o.cs|src\bin\out.cs|src\tests\t.cs|src\x.cs")]
+    public void SkipFoldersAsRegex_NameOrPathBelowStartFolder(string pattern, string expected)
+    {
+        SearchQuery query = Query("*.cs");
+        (query.SkipFolders, query.SkipFoldersAsRegex, query.SkippedFolders) = (true, true, pattern);
+
+        Assert.Equal(expected.Split('|').Order(StringComparer.Ordinal), Find(query).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void SkipFoldersAsRegex_StartFolderNeverSkipped_InvalidReported()
+    {
+        SearchQuery query = Query("*.cs");
+        (query.SkipFolders, query.SkipFoldersAsRegex, query.SkippedFolders) = (true, true, "^" + Path.GetFileName(_root));
+        Assert.Contains("a.cs", Find(query));
+
+        query.SkippedFolders = "(";
+        Assert.StartsWith("Skip folders: ", Assert.Single(FileFilter.RegexProblems(query)));
+        Assert.StartsWith("Skip folders: ", Assert.Throws<ArgumentException>(() => FileFilter.Create(query)).Message);
+
+        query.SkipFolders = false;
+        Assert.Empty(FileFilter.RegexProblems(query));
+    }
+
     [Fact]
     public void FolderNamesAsRegex_PathName_PathBelowStartFolder()
     {

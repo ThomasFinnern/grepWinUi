@@ -59,7 +59,7 @@ public sealed class AppCommandLineTests
     {
         CommandLineTarget target = new(new SearchQuery { FileNames = "*.md", MatchCase = true }, new ResultViewOptions());
         CommandLineResult<AppCommandLine> parsed = Parse(
-            "/SearchString=foo", @"/FolderName=""c:\my src""", "/IncludeSubfolders=false", "/RegularExpressionOn=PathName",
+            "/SearchString=foo", @"/FolderName=""c:\my src""", "/IncludeSubfolders=false", "/RegularExpressionOn=PathName", "/SkipFoldersAsRegex=true",
             "/ModifiedWithinUnit=hours", "/ModifiedFrom=2026-11-01", "/ReplaceString=bar");
 
         Assert.Empty(parsed.Errors);
@@ -69,6 +69,7 @@ public sealed class AppCommandLineTests
         Assert.Equal(@"c:\my src", target.Query.FolderName);
         Assert.False(target.Query.IncludeSubfolders);
         Assert.Equal(RegexTarget.PathName, target.Query.RegularExpressionOn);
+        Assert.True(target.Query.SkipFoldersAsRegex);
         Assert.Equal(TimeUnit.Hours, target.Query.ModifiedWithinUnit);
         Assert.Equal(new DateTime(2026, 11, 1), target.Query.ModifiedFrom);
         Assert.Equal("bar", target.Query.ReplaceString);

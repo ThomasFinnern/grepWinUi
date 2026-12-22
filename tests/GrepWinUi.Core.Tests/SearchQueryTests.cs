@@ -179,5 +179,6 @@ public sealed class SearchQueryTests : IDisposable
         ModifiedFrom = new DateTime(2026, 1, 1),
         SkipFolders = true,
         SkippedFolders = ".git bin obj",
+        SkipFoldersAsRegex = true,
     };
 }

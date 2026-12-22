@@ -265,8 +265,7 @@ public static class ResultCss
 
         /* Note on top when only the first lines are shown, with the button "Show all" */
         .TooManyLines {
-            color: #B00000;
-            font-weight: bold;
+            color: #606060;
         }
 
         /* Full path of a file above its lines */

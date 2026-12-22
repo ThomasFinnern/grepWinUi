@@ -127,8 +127,11 @@ public sealed class SearchQuery
     /// <summary>Skip the folders in <see cref="SkippedFolders"/>.</summary>
     public bool SkipFolders { get; set; } = false;
 
-    /// <summary>Folder names to skip, space separated (e.g. ".git bin obj").</summary>
+    /// <summary>Folder names to skip, space separated (e.g. ".git bin obj"), or one regular expression (<see cref="SkipFoldersAsRegex"/>).</summary>
     public string SkippedFolders { get; set; } = "";
+
+    /// <summary><see cref="SkippedFolders"/> is one regular expression on the folder name and on the path below the start folder.</summary>
+    public bool SkipFoldersAsRegex { get; set; } = false;
 
     // --- General ---
 

@@ -45,7 +45,7 @@ redesign from start with the help of AI
   editor; saving the standard text removes your copy, so future standard changes apply again.
   **Classes and standard values...** shows which CSS classes the pane uses, what each one marks (and which view
   option shows it) and its standard values.
-- **Too many lines:** the matching lines pane shows the first 5,000 lines; a red note on top tells how many there are,
+- **Too many lines:** the matching lines pane shows the first 5,000 lines; a grey note on top tells how many there are,
   and **Show all** loads the rest (takes some seconds for very large results). The file list always shows all files.
 - **Click on a file** in the file list: the matching lines pane scrolls to that file's lines, and the
   file's row stays marked (light blue).
@@ -127,6 +127,10 @@ redesign from start with the help of AI
   - **Skip folders:** e.g. `.git bin obj*` (wildcards allowed); these subfolders and everything below
     them are not searched. The `...` button opens a window with one name per line and common names to add
     (`.git`, `bin`, `node_modules`, …); of a pasted path only the last name is used.
+    Tick **Regular expression** to use one regular expression instead. A folder is skipped when it matches the folder's
+    **name** or its **path below the start folder** (upper / lower case ignored, a part is enough): `^(bin|obj)$` skips
+    these names at any depth, `^test_\d+$` skips `test_1`, `^src\\old$` only the folder `src\old`. Common names added in
+    the `...` window then become expressions like `^\.git$`. Command line: `/SkipFoldersAsRegex`.
   - **Folder names as RegEx:** a regular expression on the path **below** the start folder, either
     "path and file name" (`src\tests\a.cs`) or "path name" (`src\tests`, empty for files in the start
     folder). Example: `\\tests$` with "path name" searches only folders named `tests`.

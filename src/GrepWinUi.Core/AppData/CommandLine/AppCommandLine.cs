@@ -183,6 +183,10 @@ public sealed class AppCommandLine
     [Option("Folder names to skip, space separated, e.g. \".git bin obj\"")]
     public string? SkippedFolders { get; set; }
 
+    /// <summary>See <see cref="SearchQuery.SkipFoldersAsRegex"/>.</summary>
+    [Option("SkippedFolders is a regular expression (folder name or path below the start folder)")]
+    public bool? SkipFoldersAsRegex { get; set; }
+
     /// <summary>See <see cref="SearchQuery.CountFilesFirst"/>.</summary>
     [Option("Count the files first (progress in %)")]
     public bool? CountFilesFirst { get; set; }

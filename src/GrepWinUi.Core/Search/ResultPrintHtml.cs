@@ -31,7 +31,7 @@ public static class ResultPrintHtml
         .LineNumber { font-weight: bold; }
         .Token { font-weight: bold; text-decoration: underline; }
         .NotSearched { color: #909090; }
-        .TooManyLines { font-weight: bold; }
+        .TooManyLines { color: #505050; }
         .ContextLine { color: #505050; }
         .Gap { height: 0.8em; }
         """;

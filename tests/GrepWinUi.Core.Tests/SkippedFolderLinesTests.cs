@@ -26,6 +26,25 @@ public sealed class SkippedFolderLinesTests
     }
 
     [Fact]
+    public void Regex_LinesJoinedAndSplitAgain()
+    {
+        SkippedFolderLines lines = new([@"^\.git$", "", @"^(a|b)\\bin$", @"^\.git$"], AreRegex: true);
+
+        Assert.Equal((@"^\.git$|^(a|b)\\bin$", true), lines.Combine());
+        Assert.Equal([@"^\.git$", @"^(a|b)\\bin$"], SkippedFolderLines.Split(lines.Combine().Text, regularExpression: true).Lines);
+        Assert.Null(lines.Problem());
+        Assert.NotNull(new SkippedFolderLines(["("], AreRegex: true).Problem());
+        Assert.Null(new SkippedFolderLines(["("]).Problem());
+    }
+
+    [Fact]
+    public void LineOf_CommonName_ExactNameAsRegex()
+    {
+        Assert.Equal(".git", SkippedFolderLines.LineOf(".git", regularExpression: false));
+        Assert.Equal(@"^\.git$", SkippedFolderLines.LineOf(".git", regularExpression: true));
+    }
+
+    [Fact]
     public void Split_Words()
     {
         Assert.Equal(["bin", "obj"], SkippedFolderLines.Split(" bin  obj ").Lines);

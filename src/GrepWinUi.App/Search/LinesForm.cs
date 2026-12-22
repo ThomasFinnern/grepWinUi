@@ -137,7 +137,8 @@ internal sealed record LinesFormContent(
     /// <summary>Skip folders: one folder name per line, common names to add.</summary>
     public static LinesFormContent SkippedFolders { get; } = new(
         "Skip folders", "One folder name per line, e.g. bin or obj*", "Common names",
-        (lines, _) => new SkippedFolderLines(lines), (entry, _) => [entry], StringComparer.OrdinalIgnoreCase, HasRegex: false);
+        (lines, areRegex) => new SkippedFolderLines(lines, areRegex),
+        (entry, areRegex) => [SkippedFolderLines.LineOf(entry, areRegex)], StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Skip by extension: one extension per line, common ones to add.</summary>
     public static LinesFormContent SkippedExtensions { get; } = new(

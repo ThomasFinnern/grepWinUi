@@ -138,7 +138,7 @@ public sealed class FileFinder
         }
         foreach (string subfolder in Read(folder, Directory.EnumerateDirectories))
         {
-            if (filter.SkipsFolder(subfolder))
+            if (filter.SkipsFolder(Path.GetRelativePath(root, subfolder)))
             {
                 continue;
             }
@@ -172,7 +172,9 @@ public sealed class FileFinder
                 string[] parts = inside.Split('\\');
                 string[] folders = parts[..^1];
                 string folder = string.Join('\\', [relative, .. folders]);
-                if (folders.Any(filter.SkipsFolder) || !filter.SearchesFilesIn(folder) || !filter.Accepts(folder, parts[^1]))
+                bool skipped = Enumerable.Range(1, folders.Length)
+                    .Any(count => filter.SkipsFolder(string.Join('\\', [relative, .. folders[..count]])));
+                if (skipped || !filter.SearchesFilesIn(folder) || !filter.Accepts(folder, parts[^1]))
                 {
                     continue;
                 }
