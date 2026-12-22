@@ -180,7 +180,7 @@ See file doc\netGrepWin\netGrepWin.code.md and the other files in folder doc\net
 
 
 ## Roadmap
-One step = one session. Steps 1–36 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b) are done.
+One step = one session. Steps 1–38 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b) are done.
 Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUicode.md`, section 8.
 31. [x] Search in found files ("Only in files of current result", Search → Search in Files),
        "search again" key (Search → Restart search)
@@ -195,9 +195,10 @@ Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUico
 34. [x] `lib_CommandLine` library for command line parsing (program only defines its items)
 35. [x] Command line
 36. [x] Options menu: "Command line search parameters" (list of all options with parameter and all commands)
-37. [ ] Discuss int input from commandline for keep variable: how does the conversion from string to
-       integer happen, for example: KeepLinesAfter
-38. [ ] Double blanks: Name it Whitespace and select at start
+37. [x] Discuss int input from commandline for keep variable: how does the conversion from string to
+       integer happen, for example: KeepLinesAfter. Done: `CommandLineParser.Convert` (`int.TryParse` for
+       `int?` properties); decided: no range check
+38. [x] Double blanks: Name it Whitespace and select at start
 39. [ ] Background color for both WebView2 like in old app
 40. [ ] Single file view (double click on a file in the file list should open an edit view): discuss first.
        Old program: read-only "File content view" (whole file, hits marked, previous/next hit and file; Edit/Open without code).
@@ -222,4 +223,4 @@ differ from the standard values; each option table line then gets both direction
 
 
 ## Current step
-Step 37 (discussion: int input from the command line)
+Step 39 (background color for both WebView2 like in old app)

@@ -67,7 +67,7 @@ public static class ResultPageHtml
     /// <see cref="ResultViewOptions.ShowLinesAfter"/> kept lines (<c>Line ContextLine</c>), each line once;
     /// lines after a match stop at the next match. Groups of lines that don't follow each other are parted
     /// by <c>Gap</c> (only when lines before / after are shown). Without option Whole line only the hits of a
-    /// matching line are written (<see cref="HitsOnly"/>); without option Double blanks runs of blanks become
+    /// matching line are written (<see cref="HitsOnly"/>); without option Whitespace runs of blanks become
     /// one (<see cref="ReduceBlanks(LineMatch)"/>). Option Fixed font: <c>&lt;body class="FixedFont"&gt;</c>.
     /// Each file starts with an element with id <see cref="ResultPageScript.FileId"/> (the file name title,
     /// or an empty span without option File names), the target of a click in the file list.
@@ -123,11 +123,11 @@ public static class ResultPageHtml
         string number = view.ShowLineNumbers ? $"<span class=\"LineNumber\">{LineNumber(shown.LineNumber)}: </span>" : "";
         if (shown.Match is LineMatch match)
         {
-            LineMatch line = view.ShowDoubleBlanks ? match : ReduceBlanks(match);
+            LineMatch line = view.ShowWhitespace ? match : ReduceBlanks(match);
             string text = view.ShowWholeLine ? MarkHits(line) : HitsOnly(line);
             return $"<div class=\"Line\">{number}{text}</div>";
         }
-        string context = view.ShowDoubleBlanks ? shown.Text : ReduceBlanks(shown.Text);
+        string context = view.ShowWhitespace ? shown.Text : ReduceBlanks(shown.Text);
         return $"<div class=\"Line ContextLine\">{number}{Encode(context)}</div>";
     }
 

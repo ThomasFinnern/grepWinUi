@@ -30,7 +30,7 @@ public sealed class AppConfigTests : IDisposable
         Assert.Equal(new ResultViewOptions(), config.ResultView);
         Assert.Equal(0, config.ResultView.KeepLinesBefore);
         Assert.True(config.ResultView.ShowLineNumbers);
-        Assert.False(config.ResultView.ShowDoubleBlanks);
+        Assert.True(config.ResultView.ShowWhitespace);
     }
 
     [Fact]
@@ -120,6 +120,23 @@ public sealed class AppConfigTests : IDisposable
         Assert.Equal(4, original.ResultView.KeepLinesAfter);
         Assert.Equal(9, copy.ResultView.KeepLinesAfter);
         Assert.NotSame(original.ResultView, copy.ResultView);
+    }
+
+    [Fact]
+    public void Load_OldShowDoubleBlanks_IsIgnored_WhitespaceStaysOn()
+    {
+        string userFolder = Path.Combine(_root, "User");
+        Directory.CreateDirectory(userFolder);
+        File.WriteAllText(
+            Path.Combine(userFolder, AppConfig.FileName),
+            """{ "ResultView": { "KeepLinesAfter": 4, "ShowDoubleBlanks": false } }""");
+        ObjectStore store = new(new StorageFolders(userFolder, Path.Combine(_root, "NoDefaults")));
+
+        LoadResult<AppConfig> result = store.Load<AppConfig>();
+
+        Assert.Null(result.Problem);
+        Assert.Equal(4, result.Value.ResultView.KeepLinesAfter);
+        Assert.True(result.Value.ResultView.ShowWhitespace);
     }
 
     [Fact]

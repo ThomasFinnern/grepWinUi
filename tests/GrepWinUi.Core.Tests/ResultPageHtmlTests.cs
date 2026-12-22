@@ -287,13 +287,13 @@ public sealed class ResultPageHtmlTests
     }
 
     [Fact]
-    public void MatchingLines_DoubleBlanks_KeptOrReduced()
+    public void MatchingLines_Whitespace_KeptOrReduced()
     {
         SearchResult result = new(new SearchQuery { SearchString = "foo" },
             [new FileResult("a.txt", [new LineMatch(1, "    x  foo", [new Hit(7, 3)])])], 1, 1, 1, TimeSpan.Zero, false, []);
 
-        Assert.Contains(@"</span>    x  <span class=""Token"">foo</span>", ResultPageHtml.MatchingLines(result, new ResultViewOptions { ShowDoubleBlanks = true }, Css, "white"));
-        Assert.Contains(@"</span> x <span class=""Token"">foo</span>", ResultPageHtml.MatchingLines(result, new ResultViewOptions { ShowDoubleBlanks = false }, Css, "white"));
+        Assert.Contains(@"</span>    x  <span class=""Token"">foo</span>", ResultPageHtml.MatchingLines(result, new ResultViewOptions { ShowWhitespace = true }, Css, "white"));
+        Assert.Contains(@"</span> x <span class=""Token"">foo</span>", ResultPageHtml.MatchingLines(result, new ResultViewOptions { ShowWhitespace = false }, Css, "white"));
     }
 
     private static SearchResult Result(bool cancelled, IReadOnlyList<string> problems) => new(

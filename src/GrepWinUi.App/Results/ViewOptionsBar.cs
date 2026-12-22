@@ -13,7 +13,7 @@ internal sealed class ViewOptionsBar : FlowLayoutPanel
     private readonly CheckBox _fileNames = Check("File names");
     private readonly CheckBox _fileContents = Check("File contents");
     private readonly CheckBox _wholeLine = Check("Whole line");
-    private readonly CheckBox _doubleBlanks = Check("Double blanks");
+    private readonly CheckBox _whitespace = Check("Whitespace");
     private ResultViewOptions? _view;
     private bool _loading;
 
@@ -29,14 +29,14 @@ internal sealed class ViewOptionsBar : FlowLayoutPanel
         [
             Caption("Pre. lines"), _preLines,
             Caption("Post. lines"), _postLines,
-            _title, _lineNumbers, _fixedFont, _fileNames, _fileContents, _wholeLine, _doubleBlanks,
+            _title, _lineNumbers, _fixedFont, _fileNames, _fileContents, _wholeLine, _whitespace,
         ]);
 
         foreach (NumericUpDown number in new[] { _preLines, _postLines })
         {
             number.ValueChanged += (_, _) => WriteBack();
         }
-        foreach (CheckBox check in new[] { _title, _lineNumbers, _fixedFont, _fileNames, _fileContents, _wholeLine, _doubleBlanks })
+        foreach (CheckBox check in new[] { _title, _lineNumbers, _fixedFont, _fileNames, _fileContents, _wholeLine, _whitespace })
         {
             check.CheckedChanged += (_, _) => WriteBack();
         }
@@ -63,7 +63,7 @@ internal sealed class ViewOptionsBar : FlowLayoutPanel
         _fileNames.Checked = view.ShowFileNames;
         _fileContents.Checked = view.ShowFileContents;
         _wholeLine.Checked = view.ShowWholeLine;
-        _doubleBlanks.Checked = view.ShowDoubleBlanks;
+        _whitespace.Checked = view.ShowWhitespace;
         _loading = false;
     }
 
@@ -90,7 +90,7 @@ internal sealed class ViewOptionsBar : FlowLayoutPanel
         view.ShowFileNames = _fileNames.Checked;
         view.ShowFileContents = _fileContents.Checked;
         view.ShowWholeLine = _wholeLine.Checked;
-        view.ShowDoubleBlanks = _doubleBlanks.Checked;
+        view.ShowWhitespace = _whitespace.Checked;
     }
 
     private static NumericUpDown Number() => new() { Minimum = 0, Maximum = 99, Width = 50, Margin = new Padding(3, 3, 12, 3) };

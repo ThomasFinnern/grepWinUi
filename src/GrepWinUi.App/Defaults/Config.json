@@ -16,7 +16,7 @@
     "ShowFileNames": true,
     "ShowFileContents": true,
     "ShowWholeLine": true,
-    "ShowDoubleBlanks": false
+    "ShowWhitespace": true
   },
   "SearchStringTokens": {
     "PreFixedCount": 7,

@@ -52,7 +52,8 @@ redesign from start with the help of AI
   **Title** shows the blue header, **Line numbers** the `000012:` numbers, **File names** the path above
   each file's lines, **File contents** the lines (off: only the list of paths). **Whole line** off shows
   only the found parts of a matching line, separated by ` … `. **Fixed font** shows the lines in
-  Consolas instead of Verdana. **Double blanks** off reduces runs of spaces and tabs to one blank.
+  Consolas instead of Verdana. **Whitespace** (on by default) shows
+  indents and runs of spaces and tabs as in the file; off reduces them to one blank.
 - **File → Open search query (Ctrl+O):** opens a saved search query file in a new result window,
   together with its search properties dialog.
 - **File → Load search query:** loads a saved search query into the active result window

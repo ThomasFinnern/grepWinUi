@@ -110,7 +110,7 @@ No admin rights needed: nothing is written next to the exe.
   section get the defaults.
 - `ResultViewOptions` (record): `KeepLinesBefore/After`, `ShowLinesBefore/After`, and the view
   checkboxes `ShowTitle`, `ShowLineNumbers`, `FixedFont`, `ShowFileNames`, `ShowFileContents`,
-  `ShowWholeLine`, `ShowDoubleBlanks`.
+  `ShowWholeLine`, `ShowWhitespace`.
 
 ### AppData/CommandLine (step 35)
 - `AppCommandLine`: items for lib_CommandLine. Search options = names of `SearchQuery` fields (only working
@@ -309,8 +309,8 @@ No admin rights needed: nothing is written next to the exe.
     `ShowLineNumbers`; one line by `LineHtml(shown, view)`. `ShowWholeLine` off → `HitsOnly(line)`: only
     the hits, parted by `HitSeparator` " … " (old program: no separator); a line without hits and
     kept lines stay whole. `FixedFont` (new, old program: unused) → `<body class="FixedFont">`, the CSS
-    sets Consolas only in `.FixedFont .Line` (Verdana otherwise). `ShowDoubleBlanks` off (default; new,
-    old program: unused) → `ReduceBlanks`: every run of spaces / tabs becomes one space, also the indent;
+    sets Consolas only in `.FixedFont .Line` (Verdana otherwise). `ShowWhitespace` (step 38: on by default;
+    until then `ShowDoubleBlanks`, off; the old name in saved files is ignored; old program: unused) off → `ReduceBlanks`: every run of spaces / tabs becomes one space, also the indent;
     the hits are moved to mark the same text (a hit that shrinks to nothing is dropped).
   - Step 28, clicks: file list rows carry `data-file` = index in `result.Files`, the page ends with the
     script `ResultPageScript.FileList` (only when there are files); each file in the matching lines page

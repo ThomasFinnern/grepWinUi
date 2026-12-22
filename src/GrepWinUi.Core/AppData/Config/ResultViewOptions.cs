@@ -36,8 +36,8 @@ public sealed record ResultViewOptions
     /// <summary>Show the whole line, not only the matching part.</summary>
     public bool ShowWholeLine { get; set; } = true;
 
-    /// <summary>Keep double blanks in lines (false: reduce them to one).</summary>
-    public bool ShowDoubleBlanks { get; set; } = false;
+    /// <summary>Show indents and runs of blanks as in the file (false: reduce them to one blank).</summary>
+    public bool ShowWhitespace { get; set; } = true;
 
     /// <summary>Shown lines can't be more than the kept (prepared) lines: lowers the Show values if needed.</summary>
     public void LimitShowToKeep()

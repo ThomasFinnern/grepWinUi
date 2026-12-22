@@ -15,7 +15,7 @@ internal sealed class ResultViewPage : OptionsPage
     private readonly CheckBox _fileNames = Check("File names");
     private readonly CheckBox _fileContents = Check("File contents");
     private readonly CheckBox _wholeLine = Check("Whole line");
-    private readonly CheckBox _doubleBlanks = Check("Double blanks");
+    private readonly CheckBox _whitespace = Check("Whitespace");
 
     /// <summary>Creates the page controls.</summary>
     public ResultViewPage()
@@ -26,7 +26,7 @@ internal sealed class ResultViewPage : OptionsPage
         AddRow(lines, "Show lines before match", _showBefore);
         AddRow(lines, "Show lines after match", _showAfter);
 
-        Controls.Add(Column(lines, _title, _lineNumbers, _fixedFont, _fileNames, _fileContents, _wholeLine, _doubleBlanks));
+        Controls.Add(Column(lines, _title, _lineNumbers, _fixedFont, _fileNames, _fileContents, _wholeLine, _whitespace));
     }
 
     /// <inheritdoc/>
@@ -46,7 +46,7 @@ internal sealed class ResultViewPage : OptionsPage
         _fileNames.Checked = view.ShowFileNames;
         _fileContents.Checked = view.ShowFileContents;
         _wholeLine.Checked = view.ShowWholeLine;
-        _doubleBlanks.Checked = view.ShowDoubleBlanks;
+        _whitespace.Checked = view.ShowWhitespace;
     }
 
     /// <inheritdoc/>
@@ -63,7 +63,7 @@ internal sealed class ResultViewPage : OptionsPage
         view.ShowFileNames = _fileNames.Checked;
         view.ShowFileContents = _fileContents.Checked;
         view.ShowWholeLine = _wholeLine.Checked;
-        view.ShowDoubleBlanks = _doubleBlanks.Checked;
+        view.ShowWhitespace = _whitespace.Checked;
     }
 
     private static NumericUpDown Number() => new() { Minimum = 0, Maximum = 99, Width = 60 };
