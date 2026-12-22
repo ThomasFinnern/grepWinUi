@@ -48,7 +48,7 @@ when any of them differs from its default.
 2. **File types** (combo, `...` = `frmSearchFileTypeList`: text box, one file type per line, split / joined at blanks)
    - RegEx-file names; Search in Zip files (disabled)
    - Hidden/disabled: Skip binary files, Skip text files, Skip file types + combo
-3. **Folders** (combo, `...` = folder list editor; drag & drop of folders from Explorer
+3. **Folders** (combo, `...` = `frmSearchFolderList`: 13 rows with path and folder dialog button; drag & drop of folders from Explorer
    → space-separated folder names)
    - Recourse folders (default on; section opens when off)
    - Disabled: RegEx-folder names, RegExp path and file name / RegExp path name,

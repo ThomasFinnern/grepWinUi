@@ -109,7 +109,7 @@ internal sealed class SearchPropertiesForm : Form
             _title,
             Section(SectionTitle("Search string"), _searchString, SearchStringOptions(), expanded: true, EditSearchStrings),
             Section(SectionTitle("File names"), _fileSpec, FileTypeOptions(), SearchQueryText.HasFileNameOptions(_query), EditFileNames),
-            Section(SectionTitle("Folder name"), _folders, FolderOptions(), SearchQueryText.HasFolderOptions(_query)),
+            Section(SectionTitle("Folder name"), _folders, FolderOptions(), SearchQueryText.HasFolderOptions(_query), EditFolders),
             _countFilesFirst,
             LineNumbers(),
             _buttons);
@@ -428,6 +428,16 @@ internal sealed class SearchPropertiesForm : Form
     /// <summary>"..." of the file names: one pattern per line.</summary>
     private void EditFileNames() => EditLines(
         LinesFormContent.FileNames, FileNameLines.Split(_fileSpec.Text, _regexFileNames.Checked), _fileSpec, _regexFileNames);
+
+    /// <summary>"..." of the folder name: one folder per row, with the last used ones.</summary>
+    private void EditFolders()
+    {
+        using FolderListForm dialog = new(_folders.Text, _folders.Items.Cast<string>());
+        if (dialog.ShowDialog(this) == DialogResult.OK)
+        {
+            _folders.Text = dialog.FolderNames;
+        }
+    }
 
     /// <summary>Edits an input as lines; OK writes the text and its regular expression option back.</summary>
     private void EditLines(LinesFormContent content, ILineList current, ComboBox input, CheckBox regex)

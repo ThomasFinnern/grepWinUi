@@ -103,6 +103,10 @@ redesign from start with the help of AI
   file names; OK writes them as `*.cs *.md`. `.cs` becomes `*.cs`; a file name with blanks works too (`my file*.txt`
   is written as `my?file*.txt`, `?` = any one character). A saved entry with several names adds a line for each.
   With **Lines are regular expressions** the lines are combined with `|` and "File names as RegEx" is ticked.
+- **Folders to search** (search properties dialog, `...` button of the folder name): one folder per row; the ticked
+  ones are searched. The current folders are on top, then the last used ones (10 rows), then an empty row; filling it
+  adds a new one. `...` opens the folder dialog, folders can be dropped from Explorer, missing folders are red.
+  Quotes around folders with blanks are added for you.
 - **File and folder filters** (search properties dialog, `[+]` of File names and Folder name):
   - **Several folders:** separate them with blanks in "Folder name"; put a folder with blanks in
     double quotes (`"d:\My Folder" e:\src`). A single folder with blanks also works without quotes.

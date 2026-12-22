@@ -232,6 +232,9 @@ No admin rights needed: nothing is written next to the exe.
 - `FolderList.Split(text, folderExists)` (step 23): blanks separate, double quotes keep blanks (as the old
   `ExtractFolderListWithApostrophes`), duplicates (case ignored) dropped; a whole text with blanks that is
   an existing folder is one folder (old inputs without quotes keep working).
+- `FolderRow(Path, IsSearched)` (step 47): `Create(text, recentTexts)` = current folders ticked, then last used ones up to
+  `FilledRows` (10), each once; `Combine(rows)` = "Folder name" text of the ticked rows (quotes for blanks, none for a
+  single existing folder).
 - `FileFilter` (step 23), all case-insensitive, RegEx = `IsMatch` (part is enough), `CultureInvariant`,
   timeout `LineMatcher.RegexTimeout`:
   - `Accepts(relativeFolder, fileName)`: file names (wildcards, or one RegEx with `FileNamesAsRegex`),
@@ -617,7 +620,8 @@ program, Search string token, File name token, Folder name token. Works on `AppC
   different sections, so normal `TabIndex` values can't give this order.
 - Cancel (Esc) discards; Exit and Start search (Enter) keep the values; Start search also sets
   `StartSearchRequested` and the main window then starts the search. `...` of the search string and
-  the file names open `LinesForm` (steps 45, 46; texts and functions per input: `LinesFormContent`); the other `...` buttons have no function yet (`*...`, `ListButton(onClick)`).
+  the file names open `LinesForm` (steps 45, 46; texts and functions per input: `LinesFormContent`), the one of the
+  folder name `FolderListForm` (step 47: tick, path, folder dialog per row, drag & drop; always one empty row); the other `...` buttons have no function yet (`*...`, `ListButton(onClick)`).
 - Parameters still without effect (`NoEffect`): "Fixed-width field" (Start column, Width), "Delimited field"
   (Separator, Field no.) and "Search inside ZIP archives"; all others work.
 - **`NoEffect(...)`**: parameter names without effect are struck through; remove it in the step
