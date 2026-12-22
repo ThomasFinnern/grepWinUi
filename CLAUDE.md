@@ -208,14 +208,31 @@ Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUico
 42. [ ] Time and size of file 
 43. [ ] No icon on left of File menu
 44. [ ] Right click in filename top: offer copy filename, path, complete path
-45. [ ] Add Installer
-46. [ ] Inside ZIP search 
-47. [ ] Printing results 
-48. [ ] fixed-width/delimited field search
-49. [ ] . 
-50. [ ] . 
-51. [ ] . 
-52. [ ] .
+45. [ ] Search string select  button "[...}": ? what did i have in the old Project ?
+46. [ ] File names select button "[...}": a form with list of folder inputs where each can be 
+47. [ ] Skip folders select button "[...}": a form with list of folder inputs where each can be  
+48. [ ] Add Installer
+49. [ ] Inside ZIP search 
+50. [ ] Printing results 
+51. [ ] fixed-width/delimited field search
+52. [ ] . 
+53. [ ] . 
+54. [ ] . 
+55. [ ] . 
+56. [ ] . 
+57. [ ] . 
+58. [ ] . 
+59. [ ] Skip folders with regex 
+60. [ ] . 
+61. [ ] . 
+62. [ ] . 
+63. [ ] . 
+64. [ ] . 
+65. [ ] . 
+66. [ ] . 
+67. [ ] . 
+68. [ ] . 
+69. [ ] . 
 
 Ideas for later (not planned): Explorer right-click entry,
 command line of the active search (window with "grepWinUi.exe /SearchString=… … Search" to copy; only options that

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "GrepWinUi": {
+      "commandName": "Project"
+    },
+    "GrepWinUi (command line)": {
+      "commandName": "Project",
+      "commandLineArgs": "/SearchString=TODO /FileNames=\"*.svg\" /FolderName=\"d:\\Entwickl\\2026\\_gitHub\\imageCirclesWall\" /IncludeSubfolders /SkipFolders /SkippedFolders=\"bin obj .git\" /KeepLinesBefore=10 /KeepLinesAfter=11 /ReopenLastSearches=false Search"
+    }
+  }
+}
