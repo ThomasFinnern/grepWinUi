@@ -33,9 +33,13 @@ internal static class SearchFormControls
     public static ComboBox TextCombo(int width = 480) =>
         new() { Width = width, DropDownStyle = ComboBoxStyle.DropDown };
 
-    /// <summary>"..." button next to a combo box; "*" until it opens its list editor.</summary>
-    public static Button ListButton() =>
-        new() { Text = "*...", Width = 32, Height = 23 };
+    /// <summary>"..." button next to a combo box; "*..." while it has no function (<paramref name="onClick"/> is null).</summary>
+    public static Button ListButton(Action? onClick = null)
+    {
+        Button button = new() { Text = onClick is null ? "*..." : "...", Width = 32, Height = 23 };
+        button.Click += (_, _) => onClick?.Invoke();
+        return button;
+    }
 
     /// <summary>Controls side by side.</summary>
     public static FlowLayoutPanel Row(params Control[] controls) => Flow(FlowDirection.LeftToRight, controls);

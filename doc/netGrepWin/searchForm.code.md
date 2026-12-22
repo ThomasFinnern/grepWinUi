@@ -37,7 +37,8 @@ Green title bar "Search properties". Three sections, each a bold label, a `[+]` 
 combo box with a `...` button. `[+]` shows/hides the section's extra options; it starts open
 when any of them differs from its default.
 
-1. **Search string** (combo: current value first, then the recent list; `...` = token list)
+1. **Search string** (combo: current value first, then the recent list; `...` has no code: only an
+   unused form `frmSearchTokenList`, a text box "Token list" with "One token per line")
    - Whole words only, Match Case, Use Regular expression, Stop after first Match,
      Files with no match, Lines with no match, Search in found files
    - Fixed width list → Begin position, Size (shown only when checked)

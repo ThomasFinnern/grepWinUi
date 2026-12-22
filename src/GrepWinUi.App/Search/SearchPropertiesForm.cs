@@ -107,7 +107,7 @@ internal sealed class SearchPropertiesForm : Form
 
         _content = Column(
             _title,
-            Section(SectionTitle("Search string"), _searchString, SearchStringOptions(), expanded: true),
+            Section(SectionTitle("Search string"), _searchString, SearchStringOptions(), expanded: true, EditSearchStrings),
             Section(SectionTitle("File names"), _fileSpec, FileTypeOptions(), SearchQueryText.HasFileNameOptions(_query)),
             Section(SectionTitle("Folder name"), _folders, FolderOptions(), SearchQueryText.HasFolderOptions(_query)),
             _countFilesFirst,
@@ -403,7 +403,7 @@ internal sealed class SearchPropertiesForm : Form
     }
 
     /// <summary>Section caption with "[+]" toggle, combo box with "..." button, options shown while "[+]" is checked.</summary>
-    private FlowLayoutPanel Section(Label caption, ComboBox combo, Control options, bool expanded = false)
+    private FlowLayoutPanel Section(Label caption, ComboBox combo, Control options, bool expanded = false, Action? onList = null)
     {
         CheckBox more = Check("[+]", expanded);
         options.Visible = expanded;
@@ -416,9 +416,20 @@ internal sealed class SearchPropertiesForm : Form
             }
         };
 
-        FlowLayoutPanel section = Column(Row(caption, more), Row(combo, ListButton()), options);
+        FlowLayoutPanel section = Column(Row(caption, more), Row(combo, ListButton(onList)), options);
         section.Margin = new Padding(0, 0, 0, 12);
         return section;
+    }
+
+    /// <summary>"..." of the search string: several search strings, one per line, combined into one.</summary>
+    private void EditSearchStrings()
+    {
+        using SearchStringLinesForm dialog = new(_searchString.Text, _useRegex.Checked, _searchString.Items.Cast<string>());
+        if (dialog.ShowDialog(this) == DialogResult.OK)
+        {
+            _searchString.Text = dialog.SearchString;
+            _useRegex.Checked = dialog.RegularExpression;
+        }
     }
 
     /// <summary>Search string options in four columns: three of check boxes, one with the special list types.</summary>

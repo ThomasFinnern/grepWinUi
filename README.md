@@ -115,6 +115,11 @@ redesign from start with the help of AI
   - **Base name as RegEx:** only files whose own folder's last name matches are searched, e.g.
     `^(src|tests)$`; all subfolders are still looked into.
   - Start search checks every regular expression that is switched on and shows what is wrong.
+- **Search for several strings** (search properties dialog, `...` button of the search string): enter one search
+  string per line; a line is found when it contains at least one of them. A double click on a saved search string
+  (right) adds it. **OK** combines the lines into one regular expression (`TODO|foo\(bar\)`; special characters are
+  escaped for you) and ticks "Regular expression"; a single line stays a normal search string. Opened again, the
+  window shows the lines again. Tick **Lines are regular expressions** to use expressions like `\d+` in the lines.
 - **Search string options** (search properties dialog, Search string section):
   - **Match case:** upper and lower case must match; without it case is ignored.
   - **Whole words only:** a hit must not have a letter, digit or `_` directly before or after it

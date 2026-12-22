@@ -244,6 +244,11 @@ No admin rights needed: nothing is written next to the exe.
     walked, only the files of non-matching folders are left out (user decision, also the start folder).
   - `RegexProblems(query)`: problems of all switched-on RegEx inputs ("Search string: …", "File names:
     …", "Folder names: …", "Base name: …"); the dialog's Start search shows them and stays open.
+- `SearchStringLines(Lines, AreRegex)` (step 45, `...` of the search string): `Combine()` → (search string, regular
+  expression needed): plain lines escaped, longest first, joined with "|"; one plain line stays plain; blank lines and
+  duplicates dropped. `Split(searchString, regex)`: back to lines at "|" outside of brackets, plain when all parts are
+  escaped text. `Problem()`: first invalid regex line. The search engine is unchanged. Limit: numbered back references
+  (`\1`) in regex lines count the groups of all lines before.
 - `LineMatcher` (step 21): abstract, `Find(line)` = all hits left to right, not overlapping.
   `Create(query)` picks one of two kinds (decided in step 21: regex only when asked for):
   - `PlainText(text, matchCase, wholeWords)`: `IndexOf` with `Ordinal` / `OrdinalIgnoreCase`; whole
@@ -608,7 +613,8 @@ program, Search string token, File name token, Folder name token. Works on `AppC
   only visible and enabled inputs (`FocusOrder` in Core, tested). The three combo boxes sit in
   different sections, so normal `TabIndex` values can't give this order.
 - Cancel (Esc) discards; Exit and Start search (Enter) keep the values; Start search also sets
-  `StartSearchRequested` and the main window then starts the search. `...` has no function yet.
+  `StartSearchRequested` and the main window then starts the search. `...` of the search string opens
+  `SearchStringLinesForm` (step 45); the other `...` buttons have no function yet (`*...`, `ListButton(onClick)`).
 - Parameters still without effect (`NoEffect`): "Fixed-width field" (Start column, Width), "Delimited field"
   (Separator, Field no.) and "Search inside ZIP archives"; all others work.
 - **`NoEffect(...)`**: parameter names without effect are struck through; remove it in the step
