@@ -235,14 +235,16 @@ internal sealed partial class ResultForm : Form
         _stops = null;
         int number = ++_linesPageNumber;
         string page;
-        if (_allLines)
+        int? onlyFile = OnlySelectedFile && result.Files.Count > 0 ? Math.Max(0, _position.File) : null;
+        if (onlyFile is int file ? result.Files[file].Lines.Count > ResultPageHtml.MaxLines : _allLines)
         {
+            _pageFile = onlyFile;
             ShowPage(_matchingLinesLoader, _matchingLinesPane, ResultCss.MatchingLinesFileName,
                 HintPage(ResultCss.MatchingLinesFileName, "Loading all lines …"));
             ResultViewOptions view = ViewOptions with { };
             string css = Css(ResultCss.MatchingLinesFileName);
             string background = Background;
-            page = await Task.Run(() => ResultPageHtml.MatchingLines(result, view, css, background, allLines: true));
+            page = await Task.Run(() => ResultPageHtml.MatchingLines(result, view, css, background, allLines: true, onlyFile));
             if (number != _linesPageNumber || !ReferenceEquals(result, Result) || IsDisposed)
             {
                 return;
@@ -471,7 +473,7 @@ internal sealed partial class ResultForm : Form
         Result = result;
         _allLines = false;
         _stops = null;
-        _position = new ResultPosition();
+        _position = WithSelectedFile(result, new ResultPosition());
         ResultChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -516,8 +518,11 @@ internal sealed partial class ResultForm : Form
     private string FileListPage(SearchResult result) =>
         ResultPageHtml.FileList(result, Css(ResultCss.FileListFileName), Background);
 
-    private string MatchingLinesPage(SearchResult result) =>
-        ResultPageHtml.MatchingLines(result, ViewOptions, Css(ResultCss.MatchingLinesFileName), Background);
+    private string MatchingLinesPage(SearchResult result)
+    {
+        _pageFile = OnlySelectedFile && result.Files.Count > 0 ? Math.Max(0, _position.File) : null;
+        return ResultPageHtml.MatchingLines(result, ViewOptions, Css(ResultCss.MatchingLinesFileName), Background, onlyFile: _pageFile);
+    }
 
     private string HintPage(string cssFileName, string text) => ResultPageHtml.Hint(text, Css(cssFileName), Background);
 
@@ -534,6 +539,7 @@ internal sealed partial class ResultForm : Form
             _fileListPane.CoreWebView2.ContextMenuRequested += OnFileListMenu;
             await _matchingLinesPane.EnsureCoreWebView2Async(environment);
             _matchingLinesPane.NavigationCompleted += (_, _) => ShowPosition();
+            _fileListPane.NavigationCompleted += (_, _) => MarkFile();
             _fileListPane.NavigateToString(HintPage(ResultCss.FileListFileName, "No search yet: Search → Search (Ctrl+F), then Start search."));
             _matchingLinesPane.NavigateToString(HintPage(ResultCss.MatchingLinesFileName, ""));
             return true;

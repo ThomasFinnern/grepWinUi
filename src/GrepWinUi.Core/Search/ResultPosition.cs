@@ -71,6 +71,15 @@ public sealed class MatchStops
     /// <summary>First stop at or after the start of a file (<see cref="Count"/> when there is none).</summary>
     public int FirstFrom(int file) => _starts[file];
 
+    /// <summary>
+    /// Number of the marked element on a page that shows only file <paramref name="onlyFile"/> (null: all files); -1 when
+    /// <paramref name="stop"/> is not on that page.
+    /// </summary>
+    public int IndexOnPage(int stop, int? onlyFile) =>
+        onlyFile is not int file ? stop
+        : stop >= _starts[file] && stop < _starts[file + 1] ? stop - _starts[file]
+        : -1;
+
     /// <summary>File a stop belongs to.</summary>
     public int FileOf(int stop)
     {

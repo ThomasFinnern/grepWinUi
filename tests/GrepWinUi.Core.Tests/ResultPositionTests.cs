@@ -11,6 +11,29 @@ public sealed class ResultPositionTests
     private static readonly ResultViewOptions View = new();
 
     [Fact]
+    public void OnlyFile_PageAndNumbersOfThatFile()
+    {
+        SearchResult few = Result([2, 0, 0, 1]);
+        LineMatch[] many = [.. Enumerable.Range(1, ResultPageHtml.MaxLines + 1).Select(number => new LineMatch(number, "a", [new Hit(0, 1)]))];
+        SearchResult result = few with { Files = [few.Files[0], few.Files[1], new FileResult("f2", many), few.Files[3]] };
+        string page = ResultPageHtml.MatchingLines(result, View, "", "white", onlyFile: 2);
+
+        // All lines of the file, although they are too many for the page of all files.
+        Assert.Equal(ResultPageHtml.MaxLines + 1, page.Split("<div class=\"Line\">").Length - 1);
+        Assert.Contains($"id=\"{ResultPageScript.FileId(2)}\"", page);
+        Assert.DoesNotContain($"id=\"{ResultPageScript.FileId(0)}\"", page);
+        Assert.DoesNotContain("showAll", page);
+
+        MatchStops stops = MatchStops.Of(result, View, allLines: true);
+        Assert.Equal(0, stops.IndexOnPage(2, 2));
+        Assert.Equal(ResultPageHtml.MaxLines, stops.IndexOnPage(ResultPageHtml.MaxLines + 2, 2));
+        Assert.Equal(-1, stops.IndexOnPage(1, 2));
+        Assert.Equal(-1, stops.IndexOnPage(ResultPageHtml.MaxLines + 3, 2));
+        Assert.Equal(-1, stops.IndexOnPage(-1, 0));
+        Assert.Equal(1, stops.IndexOnPage(1, null));
+    }
+
+    [Fact]
     public void MoveMatch_ThroughAllFilesStopsAtTheEnds()
     {
         // Hits per file: 2, 0, 0, 1

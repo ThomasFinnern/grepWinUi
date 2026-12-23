@@ -36,6 +36,9 @@ public sealed partial class MainForm
         return reader.ReadToEnd();
     }
 
+    /// <summary>Help → Report a problem ...: opens the page in the browser; nothing is sent.</summary>
+    private void ReportProblem() => WebLink.Open(this, InfoText.ProblemUrl);
+
     /// <summary>Help → Info...</summary>
     private void ShowInfo()
     {

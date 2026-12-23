@@ -230,6 +230,38 @@ public sealed class SearchFormLogicTests : IDisposable
     }
 
     [Fact]
+    public void Description_FullFolderAndOptions()
+    {
+        SearchQuery query = new() { SearchString = "foo", FileNames = "*.cs", FolderName = @"d:\a very long folder name\with more\than 32 characters" };
+        Assert.Equal(@"foo :: *.cs :: d:\a very long folder name\with more\than 32 characters", SearchQueryText.Description(query));
+
+        query.MatchCase = true;
+        query.SkipFolders = true;
+        query.SkippedFolders = "bin obj";
+        query.FilterByFileDate = true;
+        query.ModifiedBetween = true;
+        query.ModifiedFrom = new DateTime(2026, 11, 1);
+        query.ModifiedTo = new DateTime(2026, 11, 30);
+        Assert.EndsWith(" :: Match case, Modified between 2026-11-01 and 2026-11-30, Skip folders (bin obj)", SearchQueryText.Description(query));
+    }
+
+    [Fact]
+    public void Description_NamesEachOptionThatDecidesTheHits()
+    {
+        // Parts of another option, or without effect on what is found.
+        string[] others = [nameof(SearchQuery.FilterByFileDate), nameof(SearchQuery.ModifiedWithinLast), nameof(SearchQuery.ModifiedBetween),
+            nameof(SearchQuery.SkipFoldersAsRegex), nameof(SearchQuery.CountFilesFirst), nameof(SearchQuery.ConfirmEachFile),
+            nameof(SearchQuery.CreateBackup), nameof(SearchQuery.ReplaceOriginalFile), nameof(SearchQuery.UseBackupFolder)];
+        string standard = SearchQueryText.Description(new SearchQuery());
+        foreach (System.Reflection.PropertyInfo option in typeof(SearchQuery).GetProperties().Where(one => one.PropertyType == typeof(bool)))
+        {
+            SearchQuery query = new();
+            option.SetValue(query, !(bool)option.GetValue(query)!);
+            Assert.True(others.Contains(option.Name) || SearchQueryText.Description(query) != standard, option.Name);
+        }
+    }
+
+    [Fact]
     public void LimitShowToKeep_ShowNotAboveKeep()
     {
         ResultViewOptions view = new() { KeepLinesBefore = 2, ShowLinesBefore = 5, KeepLinesAfter = 4, ShowLinesAfter = 3 };

@@ -96,7 +96,8 @@ public static class ResultPageHtml
     /// <param name="css">Style sheet text.</param>
     /// <param name="background">Background used when the CSS sets none.</param>
     /// <param name="allLines">True: all lines, however many.</param>
-    public static string MatchingLines(SearchResult result, ResultViewOptions view, string css, string background, bool allLines = false)
+    /// <param name="onlyFile">Index of the only file to show (all its lines), null for all files.</param>
+    public static string MatchingLines(SearchResult result, ResultViewOptions view, string css, string background, bool allLines = false, int? onlyFile = null)
     {
         StringBuilder body = new();
         string? bodyClass = view.FixedFont ? "FixedFont" : null;
@@ -110,7 +111,7 @@ public static class ResultPageHtml
             body.Append(NotFound(result));
             return Page(css, background, body.ToString(), bodyClass);
         }
-        string lines = Lines(result, view, allLines ? int.MaxValue : MaxLines, out string? tooMany);
+        string lines = Lines(result, view, allLines || onlyFile is not null ? int.MaxValue : MaxLines, out string? tooMany, onlyFile);
         if (tooMany is not null)
         {
             body.Append("<p class=\"TooManyLines\">").Append(Encode(tooMany)).Append(" <button id=\"showAll\">Show all</button></p>");
@@ -124,14 +125,15 @@ public static class ResultPageHtml
     /// <param name="view">View options.</param>
     /// <param name="maxLines">Most lines (matching lines and lines before / after).</param>
     /// <param name="tooMany">Note when lines were left out, else null.</param>
-    internal static string Lines(SearchResult result, ResultViewOptions view, int maxLines, out string? tooMany)
+    /// <param name="onlyFile">Index of the only file to write, null for all.</param>
+    internal static string Lines(SearchResult result, ResultViewOptions view, int maxLines, out string? tooMany, int? onlyFile = null)
     {
         bool layoutWhenVisible = maxLines > MaxLines;
         tooMany = null;
         StringBuilder body = new();
         LineParts? parts = LineParts.ForDisplay(result.Query);
         int written = 0;
-        for (int index = 0; index < result.Files.Count; index++)
+        for (int index = onlyFile ?? 0; index < (onlyFile + 1 ?? result.Files.Count); index++)
         {
             FileResult file = result.Files[index];
             string id = ResultPageScript.FileId(index);

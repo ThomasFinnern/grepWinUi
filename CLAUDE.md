@@ -185,7 +185,7 @@ See file doc\netGrepWin\netGrepWin.code.md and the other files in folder doc\net
 
 
 ## Roadmap
-One step = one session. Steps 1–57 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b, 40b, 47b, 47c) and 59, 60 are done.
+One step = one session. Steps 1–58 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b, 40b, 47b, 47c) and 59, 60 are done.
 Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUicode.md`, section 8.
 31. [x] Search in found files ("Only in files of current result", Search → Search in Files),
        "search again" key (Search → Restart search)
@@ -242,8 +242,8 @@ Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUico
 56. [x] Help menu: Help (F1, README as page, package Markdig), RegEx Info (own reference; Tools → Reference removed), Info...
 57. [x] Tools → Test search string: hits and groups in a sample text while typing (one window instead of Test Text Search /
        Test Regular Search)
-58. [ ] Clean up the other `*` items, look them up in the old program, then build or remove: View → All matches / Matches in
-       selected file / Selected file, Tools → Copy search ID 2 clipboard / Feed back on error
+58. [x] Last `*` items: View → All matches / Matches in selected file / File view (F4), Tools → Copy search description to clipboard
+       (was "Copy search ID"), Help → Report a problem ... (was "Feed back on error")
 59. [x] Skip folders with regex: checkbox "Regular expression" (`SkipFoldersAsRegex`), checked against the folder name and the
        path below the start folder
 60. [x] Limit the folder depth to a number of levels (`LimitFolderDepth`, `MaxFolderDepth`), Folder name section
@@ -264,4 +264,4 @@ differ from the standard values; each option table line then gets both direction
 
 
 ## Current step
-58 (clean up) is next; 58 = the menu items that still have a `*`, 61 and later are empty
+All steps up to 60 are done, no menu item has a `*` any more; 61 and later are empty: choose from the ideas above or new ones

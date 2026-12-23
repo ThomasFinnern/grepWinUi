@@ -567,6 +567,14 @@ problems are ignored.
 - `THIRD-PARTY-NOTICES.txt` (licenses of Markdig and WebView2) is copied next to the exe. Add new packages there.
 - Old program: "Info" and a RegEx page copied from Microsoft (not taken over); Contents / Index / Search had no function.
 
+### Last menu items (step 58)
+- View → Matches in selected file: `ResultForm.OnlySelectedFile` (per window, not saved). The page holds one file
+  (`MatchingLines(onlyFile)`, all its lines), `_pageFile` = its index; another file → page built again, `ShowPosition` runs when it
+  is loaded. Match numbers stay those of the whole result; `MatchStops.IndexOnPage` gives the element on the page.
+- View → File view (F4) = `OpenSelectedFile`; Tools → Copy search description = `SearchQueryText.Description` (a test checks that each
+  option is named; old program: "Copy search ID" with short codes like `WwMc`); Help → Report a problem = `InfoText.ProblemUrl`.
+- No item has a `*` now; `MenuText.Display` still adds it to new items without a handler.
+
 ### MainMenu
 - Built in code from the screenshots (`*Menu.png`). Handlers come in `MainMenuActions`.
 - File → "Load search query" is new (not in the old program).

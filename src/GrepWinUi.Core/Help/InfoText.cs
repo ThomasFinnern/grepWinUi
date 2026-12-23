@@ -6,6 +6,9 @@ public static class InfoText
     /// <summary>Home page of the program.</summary>
     public const string ProjectUrl = "https://github.com/ThomasFinnern/grepWinUi";
 
+    /// <summary>Page for problems and wishes.</summary>
+    public const string ProblemUrl = ProjectUrl + "/issues";
+
     /// <summary>The text.</summary>
     /// <param name="version">Application version.</param>
     /// <param name="windows">Windows version.</param>

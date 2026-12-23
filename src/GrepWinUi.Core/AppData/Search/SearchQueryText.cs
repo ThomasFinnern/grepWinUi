@@ -19,6 +19,43 @@ public static class SearchQueryText
     }
 
     /// <summary>
+    /// The whole search as one readable line (Tools → Copy search description): "foo :: *.cs :: d:\src :: Match case, Skip
+    /// folders (bin obj)". Full folder, then the options that differ from the standard, named as in the dialog.
+    /// </summary>
+    public static string Description(SearchQuery query)
+    {
+        string options = string.Join(", ", Options(query));
+        return $"{query.SearchString} :: {query.FileNames} :: {query.FolderName}" + (options.Length > 0 ? " :: " + options : "");
+    }
+
+    private static IEnumerable<string> Options(SearchQuery q) => new[]
+    {
+        (q.WholeWordsOnly, "Whole words only"),
+        (q.MatchCase, "Match case"),
+        (q.RegularExpression, "Regular expression"),
+        (q.FirstMatchPerFileOnly, "First match per file only"),
+        (q.ListFilesWithoutMatch, "List files without match"),
+        (q.NonMatchingLines, "Non matching lines"),
+        (q.OnlyInFilesOfCurrentResult, "Only in files of current result"),
+        (q.MatchWholeLine, "Match whole line"),
+        (q.FileNamesOnly, "File names only"),
+        (q.OnlyInColumns, $"Only in columns ({q.Columns})"),
+        (q.OnlyInFields, $"Only in fields ({q.Fields}, separator {q.FieldSeparator})"),
+        (q.FilterByFileDate && q.ModifiedWithinLast, $"Modified within last {q.ModifiedWithinValue} {q.ModifiedWithinUnit}"),
+        (q.FilterByFileDate && q.ModifiedBetween, $"Modified between {q.ModifiedFrom:yyyy-MM-dd} and {q.ModifiedTo:yyyy-MM-dd}"),
+        (q.FileNamesAsRegex, "File names as RegEx"),
+        (q.SearchInsideZipArchives, "Search inside ZIP archives"),
+        (q.SkipBinaryFiles, "Skip binary files"),
+        (q.OnlyBinaryFiles, "Only binary files"),
+        (q.SkipByExtension, $"Skip by extension ({q.SkippedExtensions})"),
+        (!q.IncludeSubfolders, "Without subfolders"),
+        (q.IncludeSubfolders && q.LimitFolderDepth, $"Limit depth to {q.MaxFolderDepth} levels"),
+        (q.FolderNamesAsRegex, $"Folder names as RegEx ({q.FolderNamePattern})"),
+        (q.BaseNameAsRegex, $"Base name as RegEx ({q.BaseNamePattern})"),
+        (q.SkipFolders, $"Skip folders{(q.SkipFoldersAsRegex ? " as RegEx" : "")} ({q.SkippedFolders})"),
+    }.Where(option => option.Item1).Select(option => option.Item2);
+
+    /// <summary>
     /// Dropdown items: the current value first (if not empty), then the list items without it.
     /// </summary>
     public static IReadOnlyList<string> DropDownItems(string current, IEnumerable<string> items, StringComparer comparer)

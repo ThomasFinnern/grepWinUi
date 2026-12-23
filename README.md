@@ -30,7 +30,6 @@ window, you can refine it, save it, and continue tomorrow where you stopped toda
 
 - **Main window:** an MDI window titled "grepWinUi" plus version, which holds the search windows.
 - **Menu bar:** File, Search, View, Options, Tools, Windows, Help (Help on the right).
-  Items marked with `*` have no function yet.
 - **Status bar:** shows the search of the active result window. While searching: **Title**
   "Searching '…'", **Info** the file being read (Options → Settings → While searching →
   "Show file names in status bar"), **Working** a running animation, **Folder** the last name of the
@@ -69,12 +68,13 @@ window, you can refine it, save it, and continue tomorrow where you stopped toda
 - **Help menu:** **Help** (F1) shows this text; a click on a heading at the top jumps there, Ctrl+F searches it. **RegEx Info** is a
   short reference of regular expressions with examples. Both windows can stay open while you work, Esc closes them.
   **Info...** shows the versions and the license, **Copy text** copies them for an error report.
+  **Report a problem ...** opens the page for problems and wishes of the project in your browser; nothing is sent automatically.
 
 ### Keys
 
 - **Keys:** F1 help, Ctrl+N new search, Ctrl+F search properties, F5 (or Alt+R) restart search, Esc stop a running search,
   Ctrl+Shift+F search in the found files, Ctrl+H replace, Ctrl+O open query, Alt+S save query, Ctrl+S save search
-  result, Ctrl+P print, Ctrl+A select all, F3 / Shift+F3 next / previous match, Ctrl+F3 / Ctrl+Shift+F3 next / previous file, Ctrl+W close search, Ctrl+Shift+W close all searches. They also work inside the result panes.
+  result, Ctrl+P print, Ctrl+A select all, F4 file view, F3 / Shift+F3 next / previous match, Ctrl+F3 / Ctrl+Shift+F3 next / previous file, Ctrl+W close search, Ctrl+Shift+W close all searches. They also work inside the result panes.
 
 ### Searching
 
@@ -231,11 +231,15 @@ window, you can refine it, save it, and continue tomorrow where you stopped toda
   and **Show all** loads the rest (takes some seconds for very large results). The file list always shows all files.
 - **Click on a file** in the file list: the matching lines pane scrolls to that file's lines, and the
   file's row stays marked (light blue).
+- **All matches / Matches in selected file (View menu):** choose what the matching lines pane shows: the lines of all files, or
+  only those of the file selected in the file list (all of them, also when "All matches" shows only the first 5,000). A click on
+  another file, F3 or Ctrl+F3 switches to that file. Each window has its own setting and starts with "All matches"; printing
+  and saving always contain all files.
 - **Next / Previous match (F3 / Shift+F3)** and **Next / Previous file (Ctrl+F3 / Ctrl+Shift+F3)** in the View menu: the
   current match gets an orange background and scrolls into view (also sideways), its file is marked in the file list, and
   the status bar shows e.g. `Match 12 / 3841     File 3 / 689`. F3 goes on into the next file; after a click on a file it
   starts at that file. At the last match it stops. With "Non matching lines" it goes from line to line.
-- **Double click on a file** in the file list: opens the **file view**, a window with the whole file (read-only) and
+- **Double click on a file** in the file list, or **View → File view (F4)** for the selected file: opens the **file view**, a window with the whole file (read-only) and
   line numbers. All hits are green and bold on yellow, the current one is orange. `<` / `>` (Shift+F3 / F3) go to the previous /
   next hit, also into the previous / next file, `<<` / `>>` to the previous / next file of the result; **Edit** opens the file in
   an external editor at the line of the current hit (Notepad++, else VS Code, else Windows Notepad, which opens it at
@@ -249,6 +253,8 @@ window, you can refine it, save it, and continue tomorrow where you stopped toda
   They are saved with the result; results saved by older versions show empty columns.
 - **Select all (Search menu, Ctrl+A):** selects everything in the pane you used last (file list or matching lines), Ctrl+C
   copies it. With the cursor in an input field, only the text of that field is selected.
+- **Copy search description to clipboard (Tools menu):** the active search as one line, e.g.
+  `foo :: *.cs :: d:\src :: Match case, Skip folders (bin obj)`, to note it or send it to someone.
 - **Copy file/folder names to clipboard ... (Tools menu):** window with the names of all found files, one per line: file
   names, file names without extension, file names with path or folders. Duplicates are left out unless **Show duplicates**
   is ticked. **Copy to clipboard** copies the list and leaves the window open.

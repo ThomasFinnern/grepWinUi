@@ -21,6 +21,18 @@ internal static class MainMenu
     /// <summary>Name of Tools → Copy file/folder names to clipboard (enabled only when files were found).</summary>
     public const string CopyNamesName = "copyNames";
 
+    /// <summary>Name of View → All matches (checked while the active result form shows the lines of all files).</summary>
+    public const string AllMatchesName = "allMatches";
+
+    /// <summary>Name of View → Matches in selected file (checked while the active result form shows only these).</summary>
+    public const string SelectedFileMatchesName = "selectedFileMatches";
+
+    /// <summary>Name of View → File view (enabled only when files were found).</summary>
+    public const string FileViewName = "fileView";
+
+    /// <summary>Name of Tools → Copy search description to clipboard (enabled only with an active result form).</summary>
+    public const string CopyDescriptionName = "copyDescription";
+
     /// <summary>Name of File → Print result (enabled only while the active result form has a result with files).</summary>
     public const string PrintResultName = "printResult";
 
@@ -72,6 +84,7 @@ internal static class MainMenu
         ToolStripMenuItem helpMenu = Menu("&Help",
             Item("Help", Keys.F1, actions.ShowHelp),
             Item("RegEx Info", onClick: actions.ShowRegexInfo),
+            Item("Report a problem ...", onClick: actions.ReportProblem),
             Separator(),
             Item("Info...", onClick: actions.ShowInfo));
         helpMenu.Alignment = ToolStripItemAlignment.Right;
@@ -127,9 +140,9 @@ internal static class MainMenu
         Named(Item("&Cancel Search", onClick: actions.CancelSearch), CancelSearchName));
 
     private static ToolStripMenuItem CreateViewMenu(MainMenuActions actions) => Menu("&View",
-        Item("All matches"),
-        Item("Matches in selected file"),
-        Item("Selected file"),
+        Named(Item("All matches", onClick: () => actions.ShowOnlySelectedFile(false)), AllMatchesName),
+        Named(Item("Matches in selected file", onClick: () => actions.ShowOnlySelectedFile(true)), SelectedFileMatchesName),
+        Named(Item("File view", Keys.F4, actions.OpenFileView), FileViewName),
         Separator(),
         Named(Item("Previous match", Keys.Shift | Keys.F3, () => actions.MoveMatch(-1)), PreviousMatchName),
         Named(Item("Next match", Keys.F3, () => actions.MoveMatch(1)), NextMatchName),
@@ -149,8 +162,7 @@ internal static class MainMenu
     private static ToolStripMenuItem CreateToolsMenu(MainMenuActions actions) => Menu("&Tools",
         Item("Test search string ...", onClick: actions.TestSearchString),
         Named(Item("Copy file/folder names to clipboard ...", onClick: actions.CopyNames), CopyNamesName),
-        Item("Copy search ID 2 clipboard"),
-        Item("Feed back on error"));
+        Named(Item("Copy search description to clipboard", onClick: actions.CopySearchDescription), CopyDescriptionName));
 
     /// <summary>
     /// A maximized MDI child adds its window icon (system menu) at the left of the menu bar: an item without text.
@@ -257,6 +269,10 @@ internal static class MainMenu
 /// <param name="ShowRegexInfo">Help → RegEx Info: reference of regular expressions.</param>
 /// <param name="ShowInfo">Help → Info...: versions and license.</param>
 /// <param name="TestSearchString">Tools → Test search string: hits in a sample text.</param>
+/// <param name="ShowOnlySelectedFile">View → Matches in selected file (true) or All matches (false) in the active form.</param>
+/// <param name="OpenFileView">View → File view: selected file of the active form.</param>
+/// <param name="CopySearchDescription">Tools → Copy search description to clipboard.</param>
+/// <param name="ReportProblem">Help → Report a problem: page of the project in the browser.</param>
 /// <param name="PrintResult">File → Print result: file list and matching lines of the active form's result.</param>
 /// <param name="CloseSearches">File → Close search view / Close All searches / Close All but this search.</param>
 /// <param name="MoveMatch">View → Next match (1) / Previous match (-1).</param>
@@ -287,6 +303,10 @@ internal sealed record MainMenuActions(
     Action ShowRegexInfo,
     Action ShowInfo,
     Action TestSearchString,
+    Action<bool> ShowOnlySelectedFile,
+    Action OpenFileView,
+    Action CopySearchDescription,
+    Action ReportProblem,
     Action PrintResult,
     Action<CloseScope> CloseSearches,
     Action<int> MoveMatch,
