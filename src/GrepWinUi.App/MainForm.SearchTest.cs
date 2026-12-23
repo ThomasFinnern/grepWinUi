@@ -11,13 +11,14 @@ public sealed partial class MainForm
 {
     private SearchTestForm? _searchTest;
 
-    /// <summary>Opens the test window with the active window's search string, or brings the open one to the front.</summary>
+    /// <summary>Opens the test window (<see cref="SearchTest.Start"/>), or brings the open one to the front.</summary>
     private void TestSearchString()
     {
         if (_searchTest is null || _searchTest.IsDisposed)
         {
-            SearchQuery query = (ActiveMdiChild as ResultForm)?.Query ?? new SearchQuery();
-            SearchTestForm form = new(query, _store.Load<SearchTestData>().Value.SampleText, ShowRegexInfo, UseForSearch);
+            (SearchQuery query, string sample) = SearchTest.Start(
+                (ActiveMdiChild as ResultForm)?.Query ?? new SearchQuery(), _store.Load<SearchTestData>().Value.SampleText);
+            SearchTestForm form = new(query, sample, ShowRegexInfo, UseForSearch);
             form.FormClosing += (_, _) => SaveSampleText(form.SampleText);
             _searchTest = form;
             form.Show(this);

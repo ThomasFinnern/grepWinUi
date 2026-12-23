@@ -37,6 +37,28 @@ public static class SearchTest
     /// <summary>Hits shown at most; the test stops there.</summary>
     public const int MaxHits = 1000;
 
+    /// <summary>Search string of the example: finds the functions in the example text.</summary>
+    public const string ExampleSearchString = "P.*function";
+
+    /// <summary>
+    /// What the window starts with: the active search and the kept sample text. Without a sample text (first start or
+    /// cleared): the example text with its regular expression; without a search string: only the example's.
+    /// </summary>
+    public static (SearchQuery Query, string SampleText) Start(SearchQuery active, string keptText)
+    {
+        SearchQuery example = new() { SearchString = ExampleSearchString, RegularExpression = true };
+        return string.IsNullOrWhiteSpace(keptText)
+            ? (example, ExampleText())
+            : (active.SearchString.Length == 0 ? example : QueryOf(active), keptText);
+    }
+
+    private static string ExampleText()
+    {
+        using Stream stream = typeof(SearchTest).Assembly.GetManifestResourceStream("SearchTestExample.txt")!;
+        using StreamReader reader = new(stream);
+        return reader.ReadToEnd().ReplaceLineEndings("\n").TrimEnd('\n');
+    }
+
     /// <summary>Search string and the options that decide what is a hit; everything else keeps its standard value.</summary>
     public static SearchQuery QueryOf(SearchQuery query) => CopySearchString(query, new SearchQuery());
 

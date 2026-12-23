@@ -45,12 +45,14 @@ internal sealed class SearchTestForm : Form
 
         Button regexInfo = new() { Text = "RegEx Info", AutoSize = true, Height = 27 };
         regexInfo.Click += (_, _) => showRegexInfo();
+        Button clear = new() { Text = "Clear sample text", AutoSize = true, Height = 27 };
+        clear.Click += (_, _) => _sample.ClearText();
         Button use = new() { Text = "Use for search", AutoSize = true, Height = 27 };
         use.Click += (_, _) => useForSearch(TestedQuery());
         Button exit = new() { Text = "Exit", Width = 80, Height = 27 };
         exit.Click += (_, _) => Close();
         CancelButton = exit;
-        Controls.Add(Body(regexInfo, use, exit));
+        Controls.Add(Body(regexInfo, clear, use, exit));
 
         _typing.Tick += (_, _) =>
         {
@@ -69,7 +71,7 @@ internal sealed class SearchTestForm : Form
     /// <summary>The sample text, to keep it for the next time.</summary>
     public string SampleText => _sample.Text;
 
-    private TableLayoutPanel Body(Button regexInfo, Button use, Button exit)
+    private TableLayoutPanel Body(Button regexInfo, Button clear, Button use, Button exit)
     {
         TableLayoutPanel search = new() { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 2, Margin = Padding.Empty };
         search.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -80,7 +82,7 @@ internal sealed class SearchTestForm : Form
         TableLayoutPanel buttons = new() { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 2, Margin = new Padding(0, 6, 0, 0) };
         buttons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         buttons.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        buttons.Controls.Add(regexInfo, 0, 0);
+        buttons.Controls.Add(Row(regexInfo, clear), 0, 0);
         buttons.Controls.Add(Row(use, exit), 1, 0);
 
         TableLayoutPanel body = new() { Dock = DockStyle.Fill, ColumnCount = 1, Padding = new Padding(8) };

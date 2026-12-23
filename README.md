@@ -160,7 +160,8 @@ window, you can refine it, save it, and continue tomorrow where you stopped toda
   the table below lists each hit with its line and the text of its groups `( )`. Same options and same result as a
   real search, line by line ("Only in columns / fields" is not used). A wrong expression shows what is wrong, one that takes
   longer than 2 seconds for a line is stopped. At most 1,000 hits are shown. The window starts with the search string of the
-  active search and keeps the sample text for the next time. **Use for search** opens the search properties with the
+  active search and keeps the sample text for the next time. **Clear sample text** empties it (Ctrl+Z brings it back). Without a
+  sample text, as on the first start, the window opens with an example and the regular expression `P.*function`. **Use for search** opens the search properties with the
   tested search string and options, **RegEx Info** the reference.
 
 ### Files and folders

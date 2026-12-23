@@ -62,6 +62,14 @@ internal sealed class SampleTextBox : RichTextBox
         }
     }
 
+    /// <summary>Removes the text and puts the cursor there; Ctrl+Z brings it back.</summary>
+    public void ClearText()
+    {
+        SelectAll();
+        SelectedText = "";
+        Focus();
+    }
+
     /// <summary>Pastes as plain text, without colors and fonts of the source.</summary>
     protected override bool ProcessCmdKey(ref Message m, Keys keyData)
     {

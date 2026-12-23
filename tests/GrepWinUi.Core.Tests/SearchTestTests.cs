@@ -81,6 +81,29 @@ public sealed class SearchTestTests
     public void Cancelled_Throws() =>
         Assert.Throws<OperationCanceledException>(() => { SearchTest.Run(Regex("a"), "a", new CancellationToken(canceled: true)); });
 
+    [Theory]
+    [InlineData("")]
+    [InlineData(" \n")]
+    public void Start_WithoutSample_ExampleWithItsRegex(string kept)
+    {
+        (SearchQuery query, string text) = SearchTest.Start(new SearchQuery { SearchString = "foo", MatchCase = true }, kept);
+
+        Assert.Equal(("P.*function", true, false), (query.SearchString, query.RegularExpression, query.MatchCase));
+        SearchTestResult result = SearchTest.Run(query, text);
+        Assert.Equal(1, result.Hits.Count(hit => hit.Text == "public function"));
+        Assert.Equal(8, result.Hits.Count(hit => hit.Text == "private function"));
+    }
+
+    [Fact]
+    public void Start_WithSample_ActiveSearch()
+    {
+        (SearchQuery query, string text) = SearchTest.Start(new SearchQuery { SearchString = "foo", MatchCase = true }, "a foo");
+        Assert.Equal(("foo", false, true, "a foo"), (query.SearchString, query.RegularExpression, query.MatchCase, text));
+
+        (query, text) = SearchTest.Start(new SearchQuery(), "a foo");
+        Assert.Equal((SearchTest.ExampleSearchString, true, "a foo"), (query.SearchString, query.RegularExpression, text));
+    }
+
     [Fact]
     public void CopySearchString_KeepsFilesAndFolder()
     {

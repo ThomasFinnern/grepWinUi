@@ -553,6 +553,7 @@ problems are ignored.
 ### Test search string (step 57)
 - Core `SearchTest.Run(query, text)`: line by line with `LineMatcher.FindWithGroups` (same `Regex` as `Find`), at most 1000 hits;
   problems (not valid, timeout) in `SearchTestResult.Problem`. `CopySearchString`: search string and its four options.
+  `Start`: active search and kept text, or without a text the example (`SearchTestExample.txt`, embedded, from Joomla).
 - App `SearchTestForm` (not modal, one window, `MainForm.SearchTest.cs`): tests 200 ms after the last change in the background.
   `SampleTextBox` marks the hits through the text object model of the RichEdit control (`ITextDocument`), so cursor, scroll
   position and undo stay; pastes plain text. Old program: `doc/netGrepWin/searchTest.code.md` (two windows, Load / Save slots).
