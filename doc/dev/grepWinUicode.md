@@ -781,10 +781,10 @@ Taken from `netGrepWin.code.md`; details per step in the roadmap.
 - **Old drawbacks to avoid:** UI freezes while searching (→ async), results lost after a popup
   question, admin rights for config (→ `%AppData%`).
 
-## 8. Finished roadmap steps 1–30b
+## 8. Finished roadmap steps 1–60
 
-"Step n" in the docs and code comments means these numbers. The steps were removed from the roadmap in
-CLAUDE.md; later steps are still listed there.
+"Step n" in the docs and code comments means these numbers. Finished steps are
+removed from the roadmap in CLAUDE.md; the open ones are listed there.
 
 | Step | Topic |
 |---|---|
@@ -815,3 +815,66 @@ CLAUDE.md; later steps are still listed there.
 | 28 | Click on a file in the file list |
 | 29 / 29b | Last used search files, same search already open / Last used search queries |
 | 30 / 30b | Reopen the last forms on start / Repeat last search on start |
+
+Steps 31–60 with their decisions:
+
+- **31:** Search in found files ("Only in files of current result", Search → Search in Files),
+  "search again" key (Search → Restart search)
+- **32:** Replace, Core part: query fields, `Replacer` (stored hits as in the old program, checks that the
+  file is unchanged, keeps encoding and line ends, backup, temp file), tests; no UI
+- **32b:** Replace, UI part: Search → Replace dialog (replace string with recent list, options, backup folder
+  with recent list and "..."), one confirmation before writing, "Confirm each file" Yes / No / Cancel,
+  runs in the background with status bar progress and Cancel Search, report at the end; no new search
+- **33:** Settings: two pages "File list CSS" and "Matching lines CSS", each with a text editor
+  control (fixed font) for its CSS file; Save writes the user copy, "Reset to standard"
+  reloads the Defaults file
+- **34:** `lib_CommandLine` library for command line parsing (program only defines its items)
+- **35:** Command line
+- **36:** Options menu: "Command line search parameters" (list of all options with parameter and all commands)
+- **37:** Discuss int input from commandline for keep variable: how does the conversion from string to
+  integer happen, for example: KeepLinesAfter. Done: `CommandLineParser.Convert` (`int.TryParse` for
+  `int?` properties); decided: no range check
+- **38:** Double blanks: Name it Whitespace and select at start
+- **39:** Background color for both WebView2 like in old app
+- **40:** File view (double click on a file in the file list): read-only window with the whole file (option A),
+  line numbers, hits highlighted, `<` `>` previous / next hit, `<<` `>>` previous / next file, Edit (first
+  existing of Notepad++, VS Code, Notepad, at the current hit), Exit at the right edge; own style
+  sheet `FileView.css` with a Settings page
+- **40b:** Right click on a file in the file list: File view, Edit (same editor as in the file view, at the first found
+  line), copy entries of step 44; decided: one automatic editor, no Settings page
+- **41:** Separator line after Menu - "Settings" and before "Command line search parameter"
+- **42:** Time and size of file (columns Size and Date/Time in the file list; last change, not creation time)
+- **43:** No icon on left of File menu (icon of a maximized result window)
+- **44:** Right click in filename top: offer copy filename, path, complete path (done with 40b)
+- **45:** Search string select button "[...]": window "Search for several strings" (one per line, combined with "|" into a
+  regular expression; old project: button without code, unused form "One token per line")
+- **46:** File names select button "[...]": window "File names" (one pattern per line, list of the last file names inputs;
+  shared `LinesForm` with step 45; old project: text box "One file type per line")
+- **47:** Folder name select button "[...]": window "Folders to search", one folder per row (ticked = searched, last used
+  ones up to 10 rows, one empty row), each with a folder dialog button; drag & drop, missing folders red
+- **47b:** Skip folders select button "[...]": same window as for the file names (`LinesForm`), one name per line, common
+  names to add (`.git`, `.vs`, `.svn`, `bin`, `obj`, `node_modules`, `packages`); old project: hidden, no function
+- **47c:** Skip by extension select button "[...]": same window, common endings to add (`*.exe`, `*.dll`, `*.zip`, …)
+- **48:** Add Installer: Inno Setup, for the current user only, .NET included; `build\create_install.bat`, script
+  `installer\grepWinUi.iss`
+- **49:** Inside ZIP search: a ZIP file is searched like a folder (`x.zip\src\a.cs`), also file view and "only in files of
+  current result"; no Edit, no Replace, no ZIP in ZIP, no Office files; old project: disabled checkbox
+- **50:** Printing results: File → Print result... (Ctrl+P), file list and matching lines on one page for paper, print dialog
+  of WebView2 (preview, PDF); old project: two menu entries without code
+- **51:** fixed-width/delimited field search: "Only in columns" (`10-20, 35-`) and "Only in fields" (`2, 4-5` with separator,
+  quotes as in CSV); old project: inputs without function. No field names from the first line (decided)
+- **52:** File menu: Close search view (Ctrl+W), Close All searches, Close All but this search; question while a replace runs;
+  keys Ctrl+N everywhere, F5, Ctrl+H, Ctrl+S, Ctrl+Shift+W, Ctrl+Shift+F, Esc
+- **53:** View menu for the result window: Previous / Next match (Shift+F3 / F3), Previous / Next File (Ctrl+Shift+F3 / Ctrl+F3),
+  also in the file view
+- **54:** File → Save search result as ...: text, file list HTML, matching lines HTML, PDF; rtf removed
+- **55:** Search → Select all (pane used last or input field) and Tools → Copy file/folder names to clipboard (window with
+  preview, four kinds of names)
+- **56:** Help menu: Help (F1, README as page, package Markdig), RegEx Info (own reference; Tools → Reference removed), Info...
+- **57:** Tools → Test search string: hits and groups in a sample text while typing (one window instead of Test Text Search /
+  Test Regular Search)
+- **58:** Last `*` items: View → All matches / Matches in selected file / File view (F4), Tools → Copy search description to clipboard
+  (was "Copy search ID"), Help → Report a problem ... (was "Feed back on error")
+- **59:** Skip folders with regex: checkbox "Regular expression" (`SkipFoldersAsRegex`), checked against the folder name and the
+  path below the start folder
+- **60:** Limit the folder depth to a number of levels (`LimitFolderDepth`, `MaxFolderDepth`), Folder name section

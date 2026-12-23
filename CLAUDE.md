@@ -62,7 +62,7 @@ tests/lib_CommandLine.Tests/ xUnit tests for lib_CommandLine
 - Config: JSON (`System.Text.Json`) in `%AppData%\GrepWinUi\`. Standard data files in a
   `Defaults` folder next to the exe (one per stored class) are read when no user file exists;
   they are not copied, the user file is written on the first save. No group configs for now.
-- Result files: own new JSON format; no reading of old `*.Res` files (import maybe later).
+- Result files: own new JSON format; no reading of old `*.Res` files (import: step 67, maybe).
 - UI: classic MDI child windows, as in the old program.
 - Reusable libraries live in their own projects in folders starting with `lib_`
   (`src/lib_SaveAndLoad/`, `src/lib_CommandLine/`):
@@ -185,83 +185,23 @@ See file doc\netGrepWin\netGrepWin.code.md and the other files in folder doc\net
 
 
 ## Roadmap
-One step = one session. Steps 1–58 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b, 40b, 47b, 47c) and 59, 60 are done.
-Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUicode.md`, section 8.
-31. [x] Search in found files ("Only in files of current result", Search → Search in Files),
-       "search again" key (Search → Restart search)
-32. [x] Replace, Core part: query fields, `Replacer` (stored hits as in the old program, checks that the
-       file is unchanged, keeps encoding and line ends, backup, temp file), tests; no UI
-32b. [x] Replace, UI part: Search → Replace dialog (replace string with recent list, options, backup folder
-       with recent list and "..."), one confirmation before writing, "Confirm each file" Yes / No / Cancel,
-       runs in the background with status bar progress and Cancel Search, report at the end; no new search
-33. [x] Settings: two pages "File list CSS" and "Matching lines CSS", each with a text editor
-       control (fixed font) for its CSS file; Save writes the user copy, "Reset to standard"
-       reloads the Defaults file
-34. [x] `lib_CommandLine` library for command line parsing (program only defines its items)
-35. [x] Command line
-36. [x] Options menu: "Command line search parameters" (list of all options with parameter and all commands)
-37. [x] Discuss int input from commandline for keep variable: how does the conversion from string to
-       integer happen, for example: KeepLinesAfter. Done: `CommandLineParser.Convert` (`int.TryParse` for
-       `int?` properties); decided: no range check
-38. [x] Double blanks: Name it Whitespace and select at start
-39. [x] Background color for both WebView2 like in old app
-40. [x] File view (double click on a file in the file list): read-only window with the whole file (option A),
-       line numbers, hits highlighted, `<` `>` previous / next hit, `<<` `>>` previous / next file, Edit (first
-       existing of Notepad++, VS Code, Notepad, at the current hit), Exit at the right edge; own style
-       sheet `FileView.css` with a Settings page
-40b. [x] Right click on a file in the file list: File view, Edit (same editor as in the file view, at the first found
-       line), copy entries of step 44; decided: one automatic editor, no Settings page
-41. [x] Separator line after Menu - "Settings" and before "Command line search parameter"
-42. [x] Time and size of file (columns Size and Date/Time in the file list; last change, not creation time)
-43. [x] No icon on left of File menu (icon of a maximized result window)
-44. [x] Right click in filename top: offer copy filename, path, complete path (done with 40b)
-45. [x] Search string select button "[...]": window "Search for several strings" (one per line, combined with "|" into a
-       regular expression; old project: button without code, unused form "One token per line")
-46. [x] File names select button "[...]": window "File names" (one pattern per line, list of the last file names inputs;
-       shared `LinesForm` with step 45; old project: text box "One file type per line")
-47. [x] Folder name select button "[...]": window "Folders to search", one folder per row (ticked = searched, last used
-       ones up to 10 rows, one empty row), each with a folder dialog button; drag & drop, missing folders red
-47b. [x] Skip folders select button "[...]": same window as for the file names (`LinesForm`), one name per line, common
-       names to add (`.git`, `.vs`, `.svn`, `bin`, `obj`, `node_modules`, `packages`); old project: hidden, no function
-47c. [x] Skip by extension select button "[...]": same window, common endings to add (`*.exe`, `*.dll`, `*.zip`, …)
-48. [x] Add Installer: Inno Setup, for the current user only, .NET included; `build\create_install.bat`, script
-       `installer\grepWinUi.iss`
-49. [x] Inside ZIP search: a ZIP file is searched like a folder (`x.zip\src\a.cs`), also file view and "only in files of
-       current result"; no Edit, no Replace, no ZIP in ZIP, no Office files; old project: disabled checkbox
-50. [x] Printing results: File → Print result... (Ctrl+P), file list and matching lines on one page for paper, print dialog
-       of WebView2 (preview, PDF); old project: two menu entries without code
-51. [x] fixed-width/delimited field search: "Only in columns" (`10-20, 35-`) and "Only in fields" (`2, 4-5` with separator,
-       quotes as in CSV); old project: inputs without function. No field names from the first line (decided)
-52. [x] File menu: Close search view (Ctrl+W), Close All searches, Close All but this search; question while a replace runs;
-       keys Ctrl+N everywhere, F5, Ctrl+H, Ctrl+S, Ctrl+Shift+W, Ctrl+Shift+F, Esc
-53. [x] View menu for the result window: Previous / Next match (Shift+F3 / F3), Previous / Next File (Ctrl+Shift+F3 / Ctrl+F3),
-       also in the file view
-54. [x] File → Save search result as ...: text, file list HTML, matching lines HTML, PDF; rtf removed
-55. [x] Search → Select all (pane used last or input field) and Tools → Copy file/folder names to clipboard (window with
-       preview, four kinds of names)
-56. [x] Help menu: Help (F1, README as page, package Markdig), RegEx Info (own reference; Tools → Reference removed), Info...
-57. [x] Tools → Test search string: hits and groups in a sample text while typing (one window instead of Test Text Search /
-       Test Regular Search)
-58. [x] Last `*` items: View → All matches / Matches in selected file / File view (F4), Tools → Copy search description to clipboard
-       (was "Copy search ID"), Help → Report a problem ... (was "Feed back on error")
-59. [x] Skip folders with regex: checkbox "Regular expression" (`SkipFoldersAsRegex`), checked against the folder name and the
-       path below the start folder
-60. [x] Limit the folder depth to a number of levels (`LimitFolderDepth`, `MaxFolderDepth`), Folder name section
-61. [ ] . 
-62. [ ] . 
-63. [ ] . 
-64. [ ] . 
-65. [ ] . 
-66. [ ] . 
-67. [ ] . 
-68. [ ] . 
-69. [ ] . 
-
-Ideas for later (not planned): command line options to save the result as text, HTML or PDF, Explorer right-click entry, external editor of your choice in Settings (program and
-parameters with `{file}` and `{line}`),
-command line of the active search (window with "grepWinUi.exe /SearchString=… … Search" to copy; only options that
-differ from the standard values; each option table line then gets both directions, field ↔ option).
+One step = one session. Steps 1–60 are done and removed here; what each number stood for, with the decisions:
+`doc/dev/grepWinUicode.md`, section 8. When a step is done, move it there.
+61. [ ] `$1` in Replace: with "Regular expression" the replace string can use the text of groups (`$1`, `${name}`), e.g.
+       `foo\((\d+)\)` → `bar[$1]`; so far `$1` is inserted literally
+62. [ ] Copy the active search as a command line: Tools entry, window with the text `grepWinUi.exe /SearchString=… … Search`,
+       button copies it to the Windows clipboard, to paste into a batch file, shortcut or console; only options that differ
+       from the standard values; each option table line then gets both directions, field ↔ option
+62b. [ ] Command line commands for search query files: `OpenQuery=file` (the next Search uses this query; options on the same
+       line win over the file) and `SaveQuery=file` (saves the query built so far, also without a Search). So far a query
+       file on the command line is only opened in a window, after all commands
+63. [ ] Command line options to save the result as text, HTML or PDF (so far only the result file, `SaveResult`)
+64. [ ] Explorer right-click entry on a folder: "Search with grepWinUi"
+65. [ ] Editor of your choice in Settings: program and parameters with `{file}` and `{line}` (so far the first existing of
+       Notepad++, VS Code, Notepad)
+66. [ ] Fit `lib_CommandLine` to the other project; needs the user's command text example first (see Tasks)
+67. [ ] Import old `*.Res` result files of netGrepWin (maybe)
 
 
 ## Current step
-All steps up to 60 are done, no menu item has a `*` any more; 61 and later are empty: choose from the ideas above or new ones
+Release 0.3.0 is published (steps 1–60). Next: step 61, `$1` in Replace
