@@ -184,10 +184,9 @@ See file doc\netGrepWin\netGrepWin.code.md and the other files in folder doc\net
 
 
 ## Roadmap
-One step = one session. Steps 1–64 (with 62b) are done and removed here; what each number stood for, with the decisions:
+One step = one session. Steps 1–65 (with 62b) are done and removed here; what each number stood for, with the decisions:
 `doc/dev/grepWinUicode.md`, section 8. When a step is done, move it there.
-65. [ ] Editor of your choice in Settings: program and parameters with `{file}` and `{line}` (so far the first existing of
-       Notepad++, VS Code, Notepad)
+(No open steps.)
 
 ## Current step
-Release 0.3.0 is published (steps 1–60), steps 61–64 (with 62b) are done. Next: step 65
+Release 0.3.0 is published (steps 1–60), steps 61–65 (with 62b) are done. Next: new ideas, or release 0.4.0

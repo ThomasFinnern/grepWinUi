@@ -25,6 +25,7 @@ internal sealed partial class ResultForm : Form
     private readonly PageLoader _fileListLoader = new("FileList");
     private readonly PageLoader _matchingLinesLoader = new("MatchingLines");
     private FileViewForm? _fileView;
+    private readonly Func<ExternalEditor> _editor;
     private bool _allLines;
     private int _linesPageNumber;
     private Task<bool> _panesReady = Task.FromResult(false);
@@ -40,8 +41,9 @@ internal sealed partial class ResultForm : Form
     /// <param name="number">Running number, shown in front of the title.</param>
     /// <param name="cssFolders">User and defaults folder of the pane style sheets.</param>
     public ResultForm(SearchQuery query, ResultViewOptions viewOptions, Task<CoreWebView2Environment> webViewEnvironment,
-        int number, StorageFolders cssFolders)
+        int number, StorageFolders cssFolders, Func<ExternalEditor> editor)
     {
+        _editor = editor;
         _cssFolders = cssFolders;
         Query = query;
         ViewOptions = viewOptions;
@@ -136,7 +138,8 @@ internal sealed partial class ResultForm : Form
 
             e.MenuItems.Clear();
             Add("File view", () => OpenFileView(index));
-            Add($"Edit ({EditorStarter.Editor.Name})", () => EditorStarter.Open(this, file.Path, file.FirstLineNumber()),
+            ExternalEditor editor = _editor();
+            Add($"Edit ({editor.Name})", () => EditorStarter.Open(this, editor, file.Path, file.FirstLineNumber()),
                 enabled: !ZipFiles.IsInside(file.Path));
             AddSeparator();
             foreach (FileCopyEntry entry in FileCopyEntry.All)
@@ -162,7 +165,7 @@ internal sealed partial class ResultForm : Form
         }
         if (_fileView is null || _fileView.IsDisposed)
         {
-            _fileView = new FileViewForm(_webViewEnvironment, _cssFolders);
+            _fileView = new FileViewForm(_webViewEnvironment, _cssFolders, _editor);
             _fileView.Show(MdiParent);
         }
         _fileView.ShowFile(result, index);

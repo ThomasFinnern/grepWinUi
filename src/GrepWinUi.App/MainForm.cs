@@ -214,7 +214,8 @@ public sealed partial class MainForm : Form
     private ResultForm CreateResultForm(SearchQuery query, ResultViewOptions? view = null)
     {
         _resultFormCount++;
-        ResultForm form = new(query, (view ?? Config.ResultView) with { }, WebViewEnvironment(), _resultFormCount, _store.Folders)
+        ResultForm form = new(query, (view ?? Config.ResultView) with { }, WebViewEnvironment(), _resultFormCount, _store.Folders,
+            () => ExternalEditor.For(Config.Editor, File.Exists))
         {
             MdiParent = this,
             Icon = Icon,
@@ -561,12 +562,6 @@ public sealed partial class MainForm : Form
         {
             return;
         }
-        foreach (ResultForm form in MdiChildren.OfType<ResultForm>())
-        {
-            // Shows changed style sheets at once.
-            _ = form.ShowPagesAgainAsync();
-        }
-
         try
         {
             _store.Save(dialog.Result);
@@ -576,6 +571,12 @@ public sealed partial class MainForm : Form
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             MessageBox.Show(this, ex.Message, "Settings not saved", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+
+        foreach (ResultForm form in MdiChildren.OfType<ResultForm>())
+        {
+            // Shows changed style sheets and the new editor at once.
+            _ = form.ShowPagesAgainAsync();
         }
     }
 }

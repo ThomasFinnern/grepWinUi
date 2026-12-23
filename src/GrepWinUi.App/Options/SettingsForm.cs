@@ -24,6 +24,7 @@ internal sealed class SettingsForm : Form
             new ResultViewPage(),
             new WhileSearchingPage(),
             new OnStartPage(),
+            new EditorPage(),
             new TokenListPage("Search string token", config => config.SearchStringTokens),
             new TokenListPage("File name token", config => config.FileNameTokens),
             new TokenListPage("Folder name token", config => config.FolderNameTokens),
@@ -89,6 +90,15 @@ internal sealed class SettingsForm : Form
     /// </summary>
     private void OnSave()
     {
+        for (int index = 0; index < _pages.Length; index++)
+        {
+            if (_pages[index].Check() is string problem)
+            {
+                _pageList.SelectedIndex = index;
+                MessageBox.Show(this, problem, "Settings", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+        }
         foreach (OptionsPage page in _pages)
         {
             page.SaveTo(_edited);

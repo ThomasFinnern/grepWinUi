@@ -14,6 +14,9 @@ internal abstract class OptionsPage : UserControl
     /// <summary>Writes the control values into the config.</summary>
     public abstract void SaveTo(AppConfig config);
 
+    /// <summary>What is wrong with the values, checked before anything is saved; null when they are fine.</summary>
+    public virtual string? Check() => null;
+
     /// <summary>Saves files the page edits besides the config (e.g. a style sheet) on Save; problem text or null.</summary>
     public virtual string? SaveFiles() => null;
 

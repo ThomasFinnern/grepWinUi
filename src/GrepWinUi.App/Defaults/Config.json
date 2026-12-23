@@ -18,6 +18,11 @@
     "ShowWholeLine": true,
     "ShowWhitespace": true
   },
+  "Editor": {
+    "Name": "Automatic",
+    "Program": "",
+    "Arguments": "\"{file}\""
+  },
   "SearchStringTokens": {
     "PreFixedCount": 7,
     "FirstFixedCount": 3,

@@ -21,6 +21,7 @@ internal sealed class FileViewForm : Form
     private readonly Label _positionText = new() { AutoSize = true, Margin = new Padding(12, 9, 12, 0) };
     private readonly ToolTip _toolTip = new();
     private readonly StorageFolders _cssFolders;
+    private readonly Func<ExternalEditor> _editor;
     private readonly Task<bool> _pageReady;
     private readonly PageLoader _loader = new("FileView");
     private CancellationTokenSource? _loading;
@@ -31,8 +32,10 @@ internal sealed class FileViewForm : Form
     /// <summary>Creates the window; <see cref="ShowFile"/> fills it.</summary>
     /// <param name="webViewEnvironment">Shared WebView2 environment.</param>
     /// <param name="cssFolders">User and defaults folder of the style sheets.</param>
-    public FileViewForm(Task<CoreWebView2Environment> webViewEnvironment, StorageFolders cssFolders)
+    /// <param name="editor">Gives the editor of the settings.</param>
+    public FileViewForm(Task<CoreWebView2Environment> webViewEnvironment, StorageFolders cssFolders, Func<ExternalEditor> editor)
     {
+        _editor = editor;
         _cssFolders = cssFolders;
         Text = "File view";
         Size = new Size(900, 650);
@@ -58,7 +61,6 @@ internal sealed class FileViewForm : Form
         _toolTip.SetToolTip(_previousHit, "Previous hit, also in the previous file (Shift+F3)");
         _toolTip.SetToolTip(_nextHit, "Next hit, also in the next file (F3)");
         _toolTip.SetToolTip(_nextFile, "Next file of the result (Ctrl+F3)");
-        _toolTip.SetToolTip(_edit, $"Open the file in {EditorStarter.Editor.Name} at the current hit");
         _edit.Click += (_, _) => EditFile();
         _previousHit.Click += (_, _) => MoveHit(-1);
         _nextHit.Click += (_, _) => MoveHit(1);
@@ -89,6 +91,8 @@ internal sealed class FileViewForm : Form
     /// <summary>Builds the page again (style sheet changed); the file is not read again.</summary>
     public void ShowAgain()
     {
+        // The settings may name another editor now.
+        UpdateButtons();
         if (_content is FileContent content && _pageReady.IsCompletedSuccessfully && _pageReady.Result)
         {
             ShowPage(content);
@@ -126,7 +130,7 @@ internal sealed class FileViewForm : Form
     {
         if (_content is FileContent content)
         {
-            EditorStarter.Open(this, content.Path, content.LineOfHit(_position.Hit));
+            EditorStarter.Open(this, _editor(), content.Path, content.LineOfHit(_position.Hit));
         }
     }
 
@@ -180,6 +184,7 @@ internal sealed class FileViewForm : Form
 
     private void UpdateButtons()
     {
+        _toolTip.SetToolTip(_edit, $"Open the file in {_editor().Name} at the current hit");
         _previousFile.Enabled = _position.HasPreviousFile;
         _previousHit.Enabled = _content is not null && _position.CanStepBack;
         _nextHit.Enabled = _content is not null && _position.CanStepOn;

@@ -1,3 +1,4 @@
+using GrepWinUi.Core.AppData.Config;
 using GrepWinUi.Core.Search;
 
 namespace GrepWinUi.Core.Tests;
@@ -29,6 +30,34 @@ public sealed class ExternalEditorTests
         Assert.Equal("Notepad++", ExternalEditor.FirstExisting(ExternalEditor.Standard, _ => true).Name);
         Assert.Equal("VS Code", ExternalEditor.FirstExisting(ExternalEditor.Standard, path => path.EndsWith("Code.exe")).Name);
         Assert.Equal("Notepad", ExternalEditor.FirstExisting(ExternalEditor.Standard, _ => false).Name);
+    }
+
+    [Fact]
+    public void For_ChosenEditor()
+    {
+        Assert.Equal("Notepad++", ExternalEditor.For(new EditorOptions(), _ => true).Name);
+        Assert.Equal("Notepad++", ExternalEditor.For(new EditorOptions { Name = "no such editor" }, _ => true).Name);
+        Assert.Equal("Notepad", ExternalEditor.For(new EditorOptions { Name = "Notepad" }, _ => true).Name);
+        // The second place where it can be installed.
+        Assert.StartsWith("%ProgramFiles%", ExternalEditor.For(new EditorOptions { Name = "VS Code" }, path => path.Contains("Program Files")).Program);
+        // Chosen but missing: no quiet change to another editor.
+        Assert.Equal("VS Code", ExternalEditor.For(new EditorOptions { Name = "VS Code" }, _ => false).Name);
+        Assert.Equal(new ExternalEditor("my edit", @"c:\x\my edit.exe", "{file}"),
+            ExternalEditor.For(new EditorOptions { Name = EditorOptions.Other, Program = " \"c:\\x\\my edit.exe\" ", Arguments = "{file}" }, _ => false));
+    }
+
+    [Theory]
+    [InlineData(EditorOptions.Automatic, "", "", null)]
+    [InlineData(EditorOptions.Other, "", "{file}", "Please choose")]
+    [InlineData(EditorOptions.Other, "missing.exe", "{file}", "not found")]
+    [InlineData(EditorOptions.Other, "a.exe", "-n{line}", "need {file}")]
+    [InlineData(EditorOptions.Other, "a.exe", "\"{file}\"", null)]
+    public void ProblemOf(string name, string program, string arguments, string? expected)
+    {
+        string? problem = ExternalEditor.ProblemOf(new EditorOptions { Name = name, Program = program, Arguments = arguments }, path => path == "a.exe");
+
+        Assert.Equal(expected is null, problem is null);
+        Assert.Contains(expected ?? "", problem ?? "");
     }
 
     [Fact]

@@ -242,8 +242,7 @@ window, you can refine it, save it, and continue tomorrow where you stopped toda
 - **Double click on a file** in the file list, or **View → File view (F4)** for the selected file: opens the **file view**, a window with the whole file (read-only) and
   line numbers. All hits are green and bold on yellow, the current one is orange. `<` / `>` (Shift+F3 / F3) go to the previous /
   next hit, also into the previous / next file, `<<` / `>>` to the previous / next file of the result; **Edit** opens the file in
-  an external editor at the line of the current hit (Notepad++, else VS Code, else Windows Notepad, which opens it at
-  the start); **Exit** (Esc) closes the window. The file is read
+  an external editor at the line of the current hit (Options → Settings → Editor; Windows Notepad opens it at the start); **Exit** (Esc) closes the window. The file is read
   again, so the hits are right even when it has changed since the search. Each result window has one file view, a
   double click on another file shows that file in it. Very large files are cut (note at the top).
 - **Right click on a file** in the file list: menu with **File view** (same as a double click), **Edit** (opens the
@@ -317,13 +316,16 @@ window, you can refine it, save it, and continue tomorrow where you stopped toda
 
 - **Settings:** stored per user in `%AppData%\GrepWinUi\Config.json` (no admin rights needed).
   Until you change a setting, the standard values from `Defaults\Config.json` next to the exe are used.
-- **Options → Settings:** edit the settings on nine pages (Search result view, While searching,
-  On start of program, Search string token, File name token, Folder name token, File list CSS,
+- **Options → Settings:** edit the settings on ten pages (Search result view, While searching,
+  On start of program, Editor, Search string token, File name token, Folder name token, File list CSS,
   Matching lines CSS, File view CSS). **Save** writes
   `Config.json`, **Cancel** discards all changes. New result forms start with a copy of these settings.
   The three token pages set their dropdown: how many newest standard entries come first, how many
   pre (fixed) entries follow, and how many standard / pre entries are kept
   (start values 7 / 3 / 30 / 15, for folders 7 / 3 / 40 / 15).
+- **Editor (Settings → Editor):** the program that **Edit** starts. **Automatic** takes Notepad++, else VS Code, else Windows
+  Notepad. Or choose one of them, or **Other program** with its path and parameters, e.g. `-n{line} "{file}"`: `{file}` is
+  the path of the file, `{line}` the line number of the hit. **Test** opens a small text file at line 3.
 - **Options → Search string token:** edit the search strings of the dropdown in two lists.
   **Standard entries** (top): newest first; a used entry moves to the top, the oldest drop out.
   **Pre entries** (below): fixed, they are kept and never move when a search string is used.

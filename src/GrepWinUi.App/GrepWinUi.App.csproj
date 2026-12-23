@@ -8,7 +8,7 @@
     <OutputType>WinExe</OutputType>
     <!-- Program file grepWinUi.exe (up to 0.3.0.4: GrepWinUi.App.exe). The setup and the Explorer entry use this name. -->
     <AssemblyName>grepWinUi</AssemblyName>
-    <Version>0.3.0.5</Version>
+    <Version>0.3.0.6</Version>
     <ApplicationIcon>Resources\grepWinUi.ico</ApplicationIcon>
     <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>

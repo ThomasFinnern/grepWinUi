@@ -36,6 +36,11 @@ public sealed class AppConfig : IStorable
     /// <summary>Standard view options; each new result form starts with a copy.</summary>
     public ResultViewOptions ResultView { get; set; } = new();
 
+    // --- Editor ---
+
+    /// <summary>Program that "Edit" starts.</summary>
+    public EditorOptions Editor { get; set; } = new();
+
     // --- Token lists ---
 
     /// <summary>Limits and dropdown order of the search string token list.</summary>
