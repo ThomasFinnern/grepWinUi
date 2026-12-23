@@ -43,6 +43,67 @@ public sealed class AppCommandLineTests
     }
 
     [Fact]
+    public void Text_EachOptionIsReadAgainWithTheSameValue()
+    {
+        SearchQuery query = new();
+        ResultViewOptions view = new();
+        string[] names = [.. CommandLineParser.OptionNames<AppCommandLine>().Where(name => !CommandLineMapping.ProgramOptions.Contains(name))];
+        object FieldsOf(string name, SearchQuery ofQuery, ResultViewOptions ofView) => typeof(SearchQuery).GetProperty(name) is null ? ofView : ofQuery;
+        foreach (string name in names)
+        {
+            object fields = FieldsOf(name, query, view);
+            PropertyInfo field = fields.GetType().GetProperty(name)!;
+            // Subfolders must stay on, else the folder depth has no effect.
+            if (name != nameof(SearchQuery.IncludeSubfolders))
+            {
+                field.SetValue(fields, SampleDifferentFrom(field.GetValue(fields), Nullable.GetUnderlyingType(field.PropertyType) ?? field.PropertyType));
+            }
+        }
+
+        IReadOnlyList<string> words = CommandLineText.Words(query, view, NewTarget());
+        CommandLineTarget read = NewTarget();
+        CommandLineResult<AppCommandLine> parsed = Parse([.. CommandLineSplitter.Split(CommandLineText.ForCommandFile(words))]);
+        CommandLineMapping.ApplyTo(parsed.Options, read);
+
+        Assert.Empty(parsed.Errors);
+        Assert.Equal([new CommandCall("Search", null)], parsed.Commands);
+        Assert.Equal(names.Length - 1 + 1, words.Count);
+        foreach (string name in names)
+        {
+            PropertyInfo field = FieldsOf(name, query, view).GetType().GetProperty(name)!;
+            Assert.Equal(field.GetValue(FieldsOf(name, query, view)), field.GetValue(FieldsOf(name, read.Query, read.View)));
+        }
+    }
+
+    [Fact]
+    public void Text_OnlyWhatDiffersAndHasEffect()
+    {
+        SearchQuery query = new()
+        {
+            SearchString = "50% of", FileNames = "*.cs", FolderName = @"d:\src", MatchCase = true, IncludeSubfolders = false,
+            // Without effect: the options they belong to are off.
+            Columns = "1-3", LimitFolderDepth = true, MaxFolderDepth = 3, ModifiedBetween = true, ModifiedFrom = new DateTime(2026, 1, 1),
+        };
+        IReadOnlyList<string> words = CommandLineText.Words(query, new ResultViewOptions(), NewTarget());
+
+        Assert.Equal(@"/SearchString=""50% of"" /MatchCase /FileNames=*.cs /FolderName=d:\src /IncludeSubfolders=false Search",
+            CommandLineText.ForCommandFile(words));
+        Assert.Equal(@"""c:\my apps\g.exe"" /SearchString=""50%% of"" /MatchCase /FileNames=*.cs /FolderName=d:\src /IncludeSubfolders=false Search",
+            CommandLineText.ForBatchFile(words, @"c:\my apps\g.exe"));
+        // The start values may come from the settings.
+        Assert.Equal(["Search"], CommandLineText.Words(query, new ResultViewOptions(), new CommandLineTarget(query.Copy(), new ResultViewOptions())));
+    }
+
+    [Fact]
+    public void Text_Notes()
+    {
+        Assert.Equal("", CommandLineText.Notes(new SearchQuery(), "/SearchString=a Search", batchFile: true));
+        Assert.Contains("chcp 65001", CommandLineText.Notes(new SearchQuery(), "/SearchString=ä Search", batchFile: true));
+        Assert.Contains("left out", CommandLineText.Notes(new SearchQuery { OnlyInFilesOfCurrentResult = true }, "Search", batchFile: true));
+        Assert.Contains("earlier lines", CommandLineText.Notes(new SearchQuery(), "Search", batchFile: false));
+    }
+
+    [Fact]
     public void OptionTable_ProgramOptions()
     {
         CommandLineTarget target = NewTarget();

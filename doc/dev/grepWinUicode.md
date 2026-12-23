@@ -579,6 +579,15 @@ problems are ignored.
 - `THIRD-PARTY-NOTICES.txt` (licenses of Markdig and WebView2) is copied next to the exe. Add new packages there.
 - Old program: "Info" and a RegEx page copied from Microsoft (not taken over); Contents / Index / Search had no function.
 
+### Copy search as command line (step 62)
+- `CommandLineWriter` (lib_CommandLine): `Option(name, value)`, `Quote` (rules of `CommandLineSplitter` / Windows; a value with
+  its own outer quotes gets one more pair, because the parser takes one off), `ForBatchFile` (`%` doubled; a word with a quote
+  inside gets `^` before each special character, because cmd doesn't know `\"`).
+- `CommandLineText` (Core): `Words(query, view, start)`: options that differ from the start values of a command line run
+  (`NewCommandLineTarget`), without those whose owner is off (`BelongsTo`), then `Search`. Fields are read **by name**, not
+  with a second direction in the option table: names are equal anyway (test), so a new option needs no extra line.
+- Program = full path of the running file (`Environment.ProcessPath`); the program file is `GrepWinUi.App.exe`.
+
 ### Last menu items (step 58)
 - View → Matches in selected file: `ResultForm.OnlySelectedFile` (per window, not saved). The page holds one file
   (`MatchingLines(onlyFile)`, all its lines), `_pageFile` = its index; another file → page built again, `ShowPosition` runs when it
@@ -891,5 +900,6 @@ Steps 31–60 with their decisions:
   path below the start folder
 - **60:** Limit the folder depth to a number of levels (`LimitFolderDepth`, `MaxFolderDepth`), Folder name section
 - **61:** `$1` in Replace: `$1`, `${name}`, `$0`, `$$` after a RegEx search, all other text literal; preview in the replace dialog
+- **62:** Tools → Copy search as command line ...: window with the line for a batch file or a command file, editable
 - **62b:** Command line commands `OpenQuery=file` (options on the same line win over the file) and `SaveQuery=file`
 - **63:** Command line commands `SaveText`, `SaveHtml` (matching lines), `SaveFileListHtml`, `SavePdf`; nothing is written to the console

@@ -32,7 +32,7 @@ public sealed partial class MainForm : Form
     private readonly ToolStripItem[] _fileItems;
     private readonly ToolStripMenuItem _allMatchesItem;
     private readonly ToolStripMenuItem _selectedFileMatchesItem;
-    private readonly ToolStripItem _copyDescriptionItem;
+    private readonly ToolStripItem[] _copySearchItems;
     private readonly ToolStripItem _closeItem;
     private readonly ToolStripItem _closeAllItem;
     private readonly ToolStripItem _closeOthersItem;
@@ -71,7 +71,7 @@ public sealed partial class MainForm : Form
             OpenSettings, ExitApp, NewSearch, EditSearch, RestartSearch, SearchInFiles, Replace, OpenSearchQuery, LoadSearchQuery, SaveSearchQuery,
             OpenSearchResult, SaveSearchResult, kind => _ = ExportResultAsync(kind), SelectAll, CopyNames, ShowHelp, ShowRegexInfo, ShowInfo, TestSearchString,
             only => (ActiveMdiChild as ResultForm)?.ShowOnlySelectedFile(only), () => (ActiveMdiChild as ResultForm)?.OpenSelectedFile(),
-            CopySearchDescription, ReportProblem, PrintResult, CloseSearches,
+            CopySearchDescription, CopyCommandLine, ReportProblem, PrintResult, CloseSearches,
             step => (ActiveMdiChild as ResultForm)?.MoveMatch(step), step => (ActiveMdiChild as ResultForm)?.MoveFile(step), CancelSearch,
             EditSearchStringTokens, EditFileNameTokens, EditFolderNameTokens, ShowCommandLineParameters, LayoutMdi));
         MainMenuStrip = menuStrip;
@@ -89,7 +89,7 @@ public sealed partial class MainForm : Form
         _fileItems = Find(MainMenu.PreviousFileName, MainMenu.NextFileName, MainMenu.FileViewName);
         _allMatchesItem = (ToolStripMenuItem)Find(MainMenu.AllMatchesName)[0];
         _selectedFileMatchesItem = (ToolStripMenuItem)Find(MainMenu.SelectedFileMatchesName)[0];
-        _copyDescriptionItem = Find(MainMenu.CopyDescriptionName)[0];
+        _copySearchItems = Find(MainMenu.CopyDescriptionName, MainMenu.CopyCommandLineName);
         _closeItem = menuStrip.Items.Find(MainMenu.CloseSearchName, searchAllChildren: true).Single();
         _closeAllItem = menuStrip.Items.Find(MainMenu.CloseAllName, searchAllChildren: true).Single();
         _closeOthersItem = menuStrip.Items.Find(MainMenu.CloseOthersName, searchAllChildren: true).Single();
@@ -144,7 +144,8 @@ public sealed partial class MainForm : Form
         Array.ForEach(_matchItems, item => item.Enabled = ActiveMdiChild is ResultForm { HasMatches: true });
         Array.ForEach(_fileItems, item => item.Enabled = ActiveMdiChild is ResultForm { Result.Files.Count: > 0 });
         ResultForm? active = ActiveMdiChild as ResultForm;
-        _copyDescriptionItem.Enabled = _allMatchesItem.Enabled = _selectedFileMatchesItem.Enabled = active is not null;
+        Array.ForEach(_copySearchItems, item => item.Enabled = active is not null);
+        _allMatchesItem.Enabled = _selectedFileMatchesItem.Enabled = active is not null;
         _allMatchesItem.Checked = active is { OnlySelectedFile: false };
         _selectedFileMatchesItem.Checked = active is { OnlySelectedFile: true };
         UpdateCloseItems();

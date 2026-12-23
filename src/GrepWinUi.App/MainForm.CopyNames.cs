@@ -1,4 +1,5 @@
 using GrepWinUi.App.Results;
+using GrepWinUi.Core.AppData.CommandLine;
 using GrepWinUi.Core.AppData.Search;
 using GrepWinUi.Core.Search;
 
@@ -15,6 +16,16 @@ public sealed partial class MainForm
         if (ActiveMdiChild is ResultForm form)
         {
             ClipboardText.Copy(this, SearchQueryText.Description(form.Query));
+        }
+    }
+
+    /// <summary>Tools → Copy search as command line: window with the line that starts the active window's search.</summary>
+    private void CopyCommandLine()
+    {
+        if (ActiveMdiChild is ResultForm form)
+        {
+            using CommandLineForm window = new(form.Query, CommandLineText.Words(form.Query, form.ViewOptions, NewCommandLineTarget()));
+            window.ShowDialog(this);
         }
     }
 

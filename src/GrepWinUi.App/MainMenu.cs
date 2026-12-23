@@ -30,6 +30,9 @@ internal static class MainMenu
     /// <summary>Name of View → File view (enabled only when files were found).</summary>
     public const string FileViewName = "fileView";
 
+    /// <summary>Name of Tools → Copy search as command line (enabled only with an active result form).</summary>
+    public const string CopyCommandLineName = "copyCommandLine";
+
     /// <summary>Name of Tools → Copy search description to clipboard (enabled only with an active result form).</summary>
     public const string CopyDescriptionName = "copyDescription";
 
@@ -162,7 +165,8 @@ internal static class MainMenu
     private static ToolStripMenuItem CreateToolsMenu(MainMenuActions actions) => Menu("&Tools",
         Item("Test search string ...", onClick: actions.TestSearchString),
         Named(Item("Copy file/folder names to clipboard ...", onClick: actions.CopyNames), CopyNamesName),
-        Named(Item("Copy search description to clipboard", onClick: actions.CopySearchDescription), CopyDescriptionName));
+        Named(Item("Copy search description to clipboard", onClick: actions.CopySearchDescription), CopyDescriptionName),
+        Named(Item("Copy search as command line ...", onClick: actions.CopyCommandLine), CopyCommandLineName));
 
     /// <summary>
     /// A maximized MDI child adds its window icon (system menu) at the left of the menu bar: an item without text.
@@ -272,6 +276,7 @@ internal static class MainMenu
 /// <param name="ShowOnlySelectedFile">View → Matches in selected file (true) or All matches (false) in the active form.</param>
 /// <param name="OpenFileView">View → File view: selected file of the active form.</param>
 /// <param name="CopySearchDescription">Tools → Copy search description to clipboard.</param>
+/// <param name="CopyCommandLine">Tools → Copy search as command line: window with the line.</param>
 /// <param name="ReportProblem">Help → Report a problem: page of the project in the browser.</param>
 /// <param name="PrintResult">File → Print result: file list and matching lines of the active form's result.</param>
 /// <param name="CloseSearches">File → Close search view / Close All searches / Close All but this search.</param>
@@ -306,6 +311,7 @@ internal sealed record MainMenuActions(
     Action<bool> ShowOnlySelectedFile,
     Action OpenFileView,
     Action CopySearchDescription,
+    Action CopyCommandLine,
     Action ReportProblem,
     Action PrintResult,
     Action<CloseScope> CloseSearches,

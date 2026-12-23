@@ -255,6 +255,9 @@ window, you can refine it, save it, and continue tomorrow where you stopped toda
   copies it. With the cursor in an input field, only the text of that field is selected.
 - **Copy search description to clipboard (Tools menu):** the active search as one line, e.g.
   `foo :: *.cs :: d:\src :: Match case, Skip folders (bin obj)`, to note it or send it to someone.
+- **Copy search as command line ... (Tools menu):** window with the line that starts the active search from a batch file or from
+  a command file (`CmdFile=file`), with only the options that differ from the standard. You can edit it, e.g. to add
+  `SaveText=todo.txt`, and copy it. Characters like `%` are written the way each kind of file needs them.
 - **Copy file/folder names to clipboard ... (Tools menu):** window with the names of all found files, one per line: file
   names, file names without extension, file names with path or folders. Duplicates are left out unless **Show duplicates**
   is ticked. **Copy to clipboard** copies the list and leaves the window open.
@@ -360,7 +363,8 @@ window, you can refine it, save it, and continue tomorrow where you stopped toda
   standard values; options without a command open a new window with the search dialog. Other words are result or
   query files to open. `/CloseAfterCommandsDone` ends the program at the end. When the command line has something to
   do, the windows of the last exit are not reopened (`/ReopenLastSearches=true` reopens them). A command line with
-  errors is not used (the errors are shown). Example:
+  errors is not used (the errors are shown). `grepWinUi.exe` stands for the full path of the program file, after the installation
+  `%LocalAppData%\Programs\grepWinUi\GrepWinUi.App.exe`; Tools → Copy search as command line ... writes it for you. Example:
   `grepWinUi.exe /SearchString=TODO /FileNames=*.cs /FolderName=d:\src Search SaveResult=todo /CloseAfterCommandsDone`
   or with a saved search: `grepWinUi.exe OpenQuery=todo.json /FolderName=d:\other Search SaveResult=todo`
   or for a batch file: `grepWinUi.exe OpenQuery=todo Search SaveText=todo.txt /CloseAfterCommandsDone`, then `type todo.txt`
