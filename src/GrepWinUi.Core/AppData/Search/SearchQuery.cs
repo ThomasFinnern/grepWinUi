@@ -146,7 +146,7 @@ public sealed class SearchQuery
 
     // --- Replace (Search → Replace; kept with the query, as in the old program) ---
 
-    /// <summary>Text put in place of each hit (literal, also with "Regular expression").</summary>
+    /// <summary>Text put in place of each hit; with "Regular expression" also <c>$1</c>, <c>${name}</c> … (<see cref="Replace.Replacement"/>).</summary>
     public string ReplaceString { get; set; } = "";
 
     /// <summary>Ask before each file is changed.</summary>

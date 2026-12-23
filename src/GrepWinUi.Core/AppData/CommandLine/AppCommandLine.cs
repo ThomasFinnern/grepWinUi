@@ -226,7 +226,7 @@ public sealed class AppCommandLine
     // --- Replace ---
 
     /// <summary>See <see cref="SearchQuery.ReplaceString"/>.</summary>
-    [Option("Text put in place of each hit (Replace)")]
+    [Option("Text put in place of each hit (Replace); with RegularExpression $1, ${name} = text of a group, $$ = $")]
     public string? ReplaceString { get; set; }
 
     /// <summary>See <see cref="SearchQuery.ConfirmEachFile"/>.</summary>

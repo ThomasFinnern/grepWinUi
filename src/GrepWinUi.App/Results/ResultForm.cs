@@ -403,7 +403,7 @@ internal sealed partial class ResultForm : Form
         UpdateRunningStatus();
         try
         {
-            ReplaceReport report = await Task.Run(() => Replacer.ReplaceAll(files, options, confirm, replace.Token, progress));
+            ReplaceReport report = await Task.Run(() => Replacer.ReplaceAll(files, options, confirm, replace.Token, progress, result.Query));
             SetStatus(ReplaceText.Done(report, files.Count, time.Elapsed));
             return report;
         }

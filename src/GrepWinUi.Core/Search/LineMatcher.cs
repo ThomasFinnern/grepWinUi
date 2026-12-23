@@ -74,6 +74,9 @@ public abstract class LineMatcher
     /// <exception cref="RegexMatchTimeoutException">A regular expression took longer than <see cref="RegexTimeout"/>.</exception>
     public abstract IReadOnlyList<Hit> Find(string line);
 
+    /// <summary>Start of the title of a group without a name.</summary>
+    public const string NumberedGroup = "Group ";
+
     /// <summary>Titles of the groups <c>( )</c> of a regular expression: "Group 1" or the name; else empty.</summary>
     public virtual IReadOnlyList<string> GroupNames => [];
 
@@ -90,6 +93,12 @@ public abstract class LineMatcher
         public override IReadOnlyList<Hit> Find(string line) =>
             [.. parts.Of(line).SelectMany(part => matcher.Find(line.Substring(part.Start, part.Length))
                 .Select(hit => new Hit(part.Start + hit.Start, hit.Length)))];
+
+        public override IReadOnlyList<string> GroupNames => matcher.GroupNames;
+
+        public override IEnumerable<GroupedHit> FindWithGroups(string line) =>
+            parts.Of(line).SelectMany(part => matcher.FindWithGroups(line.Substring(part.Start, part.Length))
+                .Select(found => found with { Hit = new Hit(part.Start + found.Hit.Start, found.Hit.Length) }));
     }
 
     private sealed class PlainTextMatcher(string text, bool matchCase, bool wholeWords) : LineMatcher
@@ -145,7 +154,7 @@ public abstract class LineMatcher
         private readonly string[] _groups = [.. regex.GetGroupNames().Where(name => name != "0")];
 
         public override IReadOnlyList<string> GroupNames =>
-            [.. _groups.Select(name => char.IsAsciiDigit(name[0]) ? "Group " + name : name)];
+            [.. _groups.Select(name => char.IsAsciiDigit(name[0]) ? NumberedGroup + name : name)];
 
         public override IEnumerable<GroupedHit> FindWithGroups(string line) =>
             regex.Matches(line).Select(match => new GroupedHit(new Hit(match.Index, match.Length),

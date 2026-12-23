@@ -263,13 +263,16 @@ window, you can refine it, save it, and continue tomorrow where you stopped toda
 
 - **Search → Replace:** replaces the hits shown in the active window (its current result, no new search)
   by a replace string, in the files of that result. The dialog has the replace string (with a list of the last
-  used ones) and these options: **Confirm each file** (Yes / No / Cancel before each file), **Replace original
+  used ones), a preview of the first line with a hit before and after the replace, and these options: **Confirm each file** (Yes / No / Cancel before each file), **Replace original
   file** (else a new file `name.New.ext` is written next to it), **Create backup** (`name.ext.bk!` next to the
   file, or in a **backup folder**). Before anything is written you confirm once (shows hits, files and where the
   backups go). The replace runs in the background (progress in the status bar, Search → Cancel Search stops it
   after the current file) and ends with a report. Files that changed since the search, binary files and
   read-only files are not touched; encoding and line ends stay as they are. The window still shows the old
   result: Search → Restart search (Alt+R) shows the new state. Exit keeps the replace values without replacing.
+- **Text of groups:** after a search with "Regular expression", `$1` or `${name}` in the replace string is the text of that group
+  `( )`, `$0` the whole hit and `$$` a dollar sign. `foo\((\d+)\)` replaced by `bar[$1]` makes `foo(12)` to `bar[12]`. All other
+  text stays as typed, also `$name` or `$2` when there is no such group. For a digit directly after it write `${1}0`.
 
 ### Open, save and print
 

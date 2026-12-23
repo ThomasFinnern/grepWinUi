@@ -409,8 +409,8 @@ No admin rights needed: nothing is written next to the exe.
   drive root stays) and `TimeText(elapsed)` (`00:00:07`, hours beyond 24).
 
 ### Replace (namespace `GrepWinUi.Core.Replace`, step 32; dialog and menu: step 32b)
-- Query fields (`SearchQuery`, saved with the query as in the old program): `ReplaceString` (literal, also with
-  RegEx), `ConfirmEachFile`, `CreateBackup` (default on), `ReplaceOriginalFile` (default on; off → `name.New.ext`),
+- Query fields (`SearchQuery`, saved with the query as in the old program): `ReplaceString` (with RegEx also
+  `$1`, `${name}`, see `Replacement`), `ConfirmEachFile`, `CreateBackup` (default on), `ReplaceOriginalFile` (default on; off → `name.New.ext`),
   `UseBackupFolder` + `BackupFolder`.
 - `Replacer.ReplaceAll(files, query, confirm, cancel, progress)` → `ReplaceReport(Files, Cancelled)`
   (`FilesChanged`, `HitsReplaced`, `Problems`); per file `FileReplaceOutcome(Path, Replaced, WrittenFile,
@@ -424,6 +424,11 @@ No admin rights needed: nothing is written next to the exe.
   `ReplaceOriginalFile` + `CreateBackup` first `File.Copy` to `BackupPath` (`name.ext.bk!` next to the file
   or in the backup folder, overwritten; a name used twice in one run gets `name.ext.2.bk!`), then the new
   text goes to `target.grepWinUi.tmp` and is moved over the target.
+- `Replacement` (step 61): text for each hit. Marks `$1` `${1}` `${name}` `$0` `$$` only after a RegEx search; everything else is
+  literal (decided: `$name` is common in PHP). The result stores no groups, so the line is searched again
+  (`LineMatcher.FindWithGroups`, also for columns / fields) with the query **of the result** (`searched`), not the edited one;
+  hits not found again → problem, file unchanged.
+- `ReplacePreview.Of(result, replaceString)` (step 61): first line with a hit, before / after; shown in the dialog while typing.
 - `ReplaceText` (step 32b): `Confirmation(query, result)` (what by what, hits and files, where the result
   and the backups go, "asked again before each file"), `FileQuestion(file)`, `Report(report, totalFiles)`
   (counts, skipped, cancelled, at most `MaxListedProblems` problems, hint "Restart search (Alt+R) shows the new
@@ -885,5 +890,6 @@ Steps 31–60 with their decisions:
 - **59:** Skip folders with regex: checkbox "Regular expression" (`SkipFoldersAsRegex`), checked against the folder name and the
   path below the start folder
 - **60:** Limit the folder depth to a number of levels (`LimitFolderDepth`, `MaxFolderDepth`), Folder name section
+- **61:** `$1` in Replace: `$1`, `${name}`, `$0`, `$$` after a RegEx search, all other text literal; preview in the replace dialog
 - **62b:** Command line commands `OpenQuery=file` (options on the same line win over the file) and `SaveQuery=file`
 - **63:** Command line commands `SaveText`, `SaveHtml` (matching lines), `SaveFileListHtml`, `SavePdf`; nothing is written to the console

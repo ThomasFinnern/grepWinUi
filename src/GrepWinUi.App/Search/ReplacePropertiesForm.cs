@@ -1,5 +1,7 @@
 using GrepWinUi.Core;
 using GrepWinUi.Core.AppData.Search;
+using GrepWinUi.Core.Replace;
+using GrepWinUi.Core.Search;
 using static GrepWinUi.App.Search.SearchFormControls;
 
 namespace GrepWinUi.App.Search;
@@ -16,6 +18,8 @@ internal sealed class ReplacePropertiesForm : Form
     private readonly SearchQuery _query;
     private readonly TextBox _searchString = new() { Width = ComboWidth, ReadOnly = true };
     private readonly ComboBox _replaceString = TextCombo(ComboWidth);
+    private readonly Label _before = PreviewLine();
+    private readonly Label _after = PreviewLine();
     private readonly CheckBox _confirmEachFile = Check("Confirm each file");
     private readonly CheckBox _replaceOriginalFile = Check("Replace original file (else: new file \"name.New.ext\")");
     private readonly CheckBox _createBackup = Check("Create backup (\"name.ext.bk!\")");
@@ -24,9 +28,9 @@ internal sealed class ReplacePropertiesForm : Form
 
     /// <summary>Creates the dialog filled with a copy of <paramref name="query"/>.</summary>
     /// <param name="query">Query of the result form (search string and replace options).</param>
-    /// <param name="searchString">Search string of the shown result (its hits are replaced).</param>
+    /// <param name="result">Shown result (its hits are replaced).</param>
     /// <param name="lists">Recent lists (replace strings, backup folders).</param>
-    public ReplacePropertiesForm(SearchQuery query, string searchString, SearchLists lists)
+    public ReplacePropertiesForm(SearchQuery query, SearchResult result, SearchLists lists)
     {
         _query = query.Copy();
 
@@ -49,6 +53,11 @@ internal sealed class ReplacePropertiesForm : Form
             _searchString,
             Caption("Replace string"),
             _replaceString,
+            Caption(result.Query.RegularExpression
+                ? "First line with a hit, before and after ($1, ${name} = group, $0 = hit, $$ = $)"
+                : "First line with a hit, before and after"),
+            _before,
+            _after,
             _confirmEachFile,
             _replaceOriginalFile,
             _createBackup,
@@ -58,7 +67,8 @@ internal sealed class ReplacePropertiesForm : Form
         content.Padding = new Padding(10);
         Controls.Add(content);
 
-        _searchString.Text = searchString;
+        _searchString.Text = result.Query.SearchString;
+        _replaceString.TextChanged += (_, _) => ShowPreview(result);
         _replaceString.Items.AddRange(SearchQueryText.DropDownItems(_query.ReplaceString, lists.ReplaceStrings.Items, StringComparer.Ordinal)
             .Cast<object>().ToArray());
         _replaceString.Text = _query.ReplaceString;
@@ -69,6 +79,7 @@ internal sealed class ReplacePropertiesForm : Form
         _replaceOriginalFile.Checked = _query.ReplaceOriginalFile;
         _createBackup.Checked = _query.CreateBackup;
         _useBackupFolder.Checked = _query.UseBackupFolder;
+        ShowPreview(result);
         UpdateEnabled();
         Shown += (_, _) => _replaceString.Focus();
     }
@@ -78,6 +89,20 @@ internal sealed class ReplacePropertiesForm : Form
 
     /// <summary>True when the dialog was closed with Replace.</summary>
     public bool ReplaceRequested { get; private set; }
+
+    private void ShowPreview(SearchResult result) => (_before.Text, _after.Text) = ReplacePreview.Of(result, _replaceString.Text);
+
+    /// <summary>One line of the preview: fixed font, cut at the right edge.</summary>
+    private static Label PreviewLine() => new()
+    {
+        Width = ComboWidth,
+        Height = 20,
+        AutoEllipsis = true,
+        UseMnemonic = false,
+        BorderStyle = BorderStyle.FixedSingle,
+        Font = new Font(FontFamily.GenericMonospace, 9),
+        TextAlign = ContentAlignment.MiddleLeft,
+    };
 
     /// <summary>Backup options only count when the original file is replaced (and a backup is made).</summary>
     private void UpdateEnabled()

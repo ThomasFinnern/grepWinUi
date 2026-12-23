@@ -204,15 +204,20 @@ public sealed class ReplacerTests : IDisposable
     }
 
     [Fact]
-    public void RegexSearch_ReplacementIsLiteral()
+    public void RegexSearch_TextOfGroups_QueryOfTheSearchCounts()
     {
         string path = WriteBytes("a.cs", Encoding.UTF8.GetBytes("id=12 id=7"));
         SearchQuery query = Query(@"id=(\d+)", replace: "n=$1");
         query.RegularExpression = true;
 
-        Replacer.ReplaceAll(Search(query).Files, query, null, CancellationToken.None);
+        // The window's query was edited after the search: the groups come from the one that found the hits.
+        SearchQuery edited = query.Copy();
+        edited.SearchString = "(x)";
 
-        Assert.Equal("n=$1 n=$1", File.ReadAllText(path));
+        ReplaceReport report = Replacer.ReplaceAll(Search(query).Files, edited, null, CancellationToken.None, searched: query);
+
+        Assert.Empty(report.Problems);
+        Assert.Equal("n=12 n=7", File.ReadAllText(path));
     }
 
     [Fact]
@@ -220,8 +225,8 @@ public sealed class ReplacerTests : IDisposable
     {
         LineMatch line = new(1, "a foo b FOO c", [new Hit(8, 3), new Hit(2, 3)]);
 
-        Assert.Equal("a X b X c", Replacer.ReplaceInLine(line, "X"));
-        Assert.Equal("a  b  c", Replacer.ReplaceInLine(line, ""));
+        Assert.Equal("a X b X c", Replacer.ReplaceInLine(line, _ => "X"));
+        Assert.Equal("a  b  c", Replacer.ReplaceInLine(line, _ => ""));
     }
 
     [Fact]

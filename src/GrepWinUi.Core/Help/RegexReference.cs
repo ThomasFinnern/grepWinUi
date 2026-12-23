@@ -74,7 +74,7 @@ public static class RegexReference
         "**Match case** off: upper and lower case are the same, also in `[a-z]`.",
         "**Whole words only:** no letter, digit or `_` directly before or after the hit. **Match whole line:** the expression covers the whole line, except blanks at its start and end.",
         "**Only in columns / Only in fields:** `^` and `$` are the start and end of the part or field.",
-        "**Replace** puts the replace string in as it is: `$1` is not replaced by the text of a group.",
+        "**Replace:** `$1` or `${name}` in the replace string is the text of that group, `$0` the whole hit, `$$` a dollar sign; `$name` and all other text stay as typed. Example: `foo\\((\\d+)\\)` replaced by `bar[$1]` makes `foo(12)` to `bar[12]`.",
         "One line may take at most 2 seconds; expressions with repeats inside repeats, like `(a+)+$`, can be that slow.",
     ];
 

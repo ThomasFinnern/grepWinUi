@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 using GrepWinUi.Core.AppData.Search;
 using GrepWinUi.Core.Search;
 
@@ -44,7 +45,7 @@ public sealed record ReplaceReport(IReadOnlyList<FileReplaceOutcome> Files, bool
 
 /// <summary>
 /// Search → Replace: puts <see cref="SearchQuery.ReplaceString"/> in place of the hits stored in the search
-/// result (as in the old program; no new search). Safer than the old program:
+/// result (as in the old program; no new search), with the text of groups (<see cref="Replacement"/>). Safer than the old program:
 /// each stored line must still be the same in the file (else the file is skipped: changed since the search),
 /// binary files and files whose text can't be written back unchanged are skipped, the encoding, byte order
 /// mark and line ends of the file stay as they are, and a file is written to a temp file first.
@@ -90,8 +91,8 @@ public static class Replacer
         return backup;
     }
 
-    /// <summary>Line text with each hit replaced by <paramref name="replacement"/> (hits in order, not overlapping).</summary>
-    public static string ReplaceInLine(LineMatch line, string replacement)
+    /// <summary>Line text with each hit replaced by the text <paramref name="replacement"/> gives for it (hits in order, not overlapping).</summary>
+    public static string ReplaceInLine(LineMatch line, Func<Hit, string> replacement)
     {
         StringBuilder text = new(line.Text.Length);
         int position = 0;
@@ -101,7 +102,7 @@ public static class Replacer
             {
                 continue;
             }
-            text.Append(line.Text, position, hit.Start - position).Append(replacement);
+            text.Append(line.Text, position, hit.Start - position).Append(replacement(hit));
             position = hit.Start + hit.Length;
         }
         return text.Append(line.Text, position, line.Text.Length - position).ToString();
@@ -112,11 +113,17 @@ public static class Replacer
     /// With <see cref="SearchQuery.ConfirmEachFile"/> <paramref name="confirm"/> is asked before each file
     /// (No: skipped, Cancel: stop; not asked for files inside a ZIP file, they are never changed). <paramref name="cancel"/> stops between files.
     /// </summary>
+    /// <param name="files">Files of the search result.</param>
+    /// <param name="query">Replace string and options.</param>
+    /// <param name="confirm">Asked before each file.</param>
+    /// <param name="cancel">Stops between files.</param>
     /// <param name="progress">Gets the number of files handled so far after each file.</param>
+    /// <param name="searched">Query that found the hits, for the groups; null = <paramref name="query"/>.</param>
     public static ReplaceReport ReplaceAll(
         IReadOnlyList<FileResult> files, SearchQuery query, Func<FileResult, ReplaceAnswer>? confirm,
-        CancellationToken cancel, IProgress<int>? progress = null)
+        CancellationToken cancel, IProgress<int>? progress = null, SearchQuery? searched = null)
     {
+        Replacement replacement = new(query.ReplaceString, searched ?? query);
         List<FileReplaceOutcome> outcomes = [];
         HashSet<string> usedBackups = new(StringComparer.OrdinalIgnoreCase);
         foreach (FileResult file in files)
@@ -139,7 +146,7 @@ public static class Replacer
                     continue;
                 }
             }
-            outcomes.Add(ReplaceInFile(file, query, usedBackups));
+            outcomes.Add(ReplaceInFile(file, query, usedBackups, replacement));
             progress?.Report(outcomes.Count);
         }
         return new ReplaceReport(outcomes, Cancelled: false);
@@ -149,8 +156,9 @@ public static class Replacer
     /// Replaces the stored hits of one file. Never throws: a file that can't be changed gives an outcome with
     /// <see cref="FileReplaceOutcome.Problem"/> and stays unchanged.
     /// </summary>
-    public static FileReplaceOutcome ReplaceInFile(FileResult file, SearchQuery query, ISet<string>? usedBackups = null)
+    public static FileReplaceOutcome ReplaceInFile(FileResult file, SearchQuery query, ISet<string>? usedBackups = null, Replacement? replacement = null)
     {
+        replacement ??= new Replacement(query.ReplaceString, query);
         string path = file.Path;
         FileReplaceOutcome Problem(string text) => new(path, 0, null, null, $"Not replaced in '{path}': {text}");
 
@@ -191,7 +199,11 @@ public static class Replacer
                 {
                     return Problem($"line {match.LineNumber} differs from the search result (file changed since the search, or line too long).");
                 }
-                lines[index] = (ReplaceInLine(match, query.ReplaceString), lines[index].End);
+                if (replacement.InLine(match) is not string newLine)
+                {
+                    return Problem($"line {match.LineNumber}: its hits were not found again.");
+                }
+                lines[index] = (newLine, lines[index].End);
                 replaced += match.Hits.Count;
             }
 
@@ -213,7 +225,8 @@ public static class Replacer
             WriteViaTempFile(target, newBytes);
             return new FileReplaceOutcome(path, replaced, target, backup, null);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException
+            or RegexMatchTimeoutException)
         {
             return Problem(ex.Message);
         }

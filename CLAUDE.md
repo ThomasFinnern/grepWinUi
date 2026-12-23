@@ -62,7 +62,7 @@ tests/lib_CommandLine.Tests/ xUnit tests for lib_CommandLine
 - Config: JSON (`System.Text.Json`) in `%AppData%\GrepWinUi\`. Standard data files in a
   `Defaults` folder next to the exe (one per stored class) are read when no user file exists;
   they are not copied, the user file is written on the first save. No group configs for now.
-- Result files: own new JSON format; no reading of old `*.Res` files (import: step 67, maybe).
+- Result files: own new JSON format; no reading of old `*.Res` files.
 - UI: classic MDI child windows, as in the old program.
 - Reusable libraries live in their own projects in folders starting with `lib_`
   (`src/lib_SaveAndLoad/`, `src/lib_CommandLine/`):
@@ -171,7 +171,6 @@ See file doc\netGrepWin\netGrepWin.code.md and the other files in folder doc\net
 ## Tasks
 
 * Grasp functionality of old project and save to file there for further read. Update this file.
-* Give Claude a command text example from another project, so `lib_CommandLine` can be adjusted to match both.
 * 
 * 
 
@@ -185,19 +184,14 @@ See file doc\netGrepWin\netGrepWin.code.md and the other files in folder doc\net
 
 
 ## Roadmap
-One step = one session. Steps 1–60, 62b and 63 are done and removed here; what each number stood for, with the decisions:
+One step = one session. Steps 1–61, 62b and 63 are done and removed here; what each number stood for, with the decisions:
 `doc/dev/grepWinUicode.md`, section 8. When a step is done, move it there.
-61. [ ] `$1` in Replace: with "Regular expression" the replace string can use the text of groups (`$1`, `${name}`), e.g.
-       `foo\((\d+)\)` → `bar[$1]`; so far `$1` is inserted literally
 62. [ ] Copy the active search as a command line: Tools entry, window with the text `grepWinUi.exe /SearchString=… … Search`,
        button copies it to the Windows clipboard, to paste into a batch file, shortcut or console; only options that differ
        from the standard values; each option table line then gets both directions, field ↔ option
 64. [ ] Explorer right-click entry on a folder: "Search with grepWinUi"
 65. [ ] Editor of your choice in Settings: program and parameters with `{file}` and `{line}` (so far the first existing of
        Notepad++, VS Code, Notepad)
-66. [ ] Fit `lib_CommandLine` to the other project; needs the user's command text example first (see Tasks)
-67. [ ] Import old `*.Res` result files of netGrepWin (maybe)
-
 
 ## Current step
-Release 0.3.0 is published (steps 1–60), steps 62b and 63 are done. Next: step 61, `$1` in Replace
+Release 0.3.0 is published (steps 1–60), steps 61, 62b and 63 are done. Next: step 62
