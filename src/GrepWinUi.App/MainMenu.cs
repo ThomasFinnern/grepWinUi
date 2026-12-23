@@ -70,12 +70,10 @@ internal static class MainMenu
             Item("Arrange Icons", onClick: () => actions.ArrangeWindows(MdiLayout.ArrangeIcons)));
 
         ToolStripMenuItem helpMenu = Menu("&Help",
-            Item("Contents"),
-            Item("Index"),
-            Item("Search"),
+            Item("Help", Keys.F1, actions.ShowHelp),
+            Item("RegEx Info", onClick: actions.ShowRegexInfo),
             Separator(),
-            Item("Info..."),
-            Item("RegEx Info"));
+            Item("Info...", onClick: actions.ShowInfo));
         helpMenu.Alignment = ToolStripItemAlignment.Right;
 
         MenuStrip menuStrip = new();
@@ -151,7 +149,6 @@ internal static class MainMenu
     private static ToolStripMenuItem CreateToolsMenu(MainMenuActions actions) => Menu("&Tools",
         Item("Test Text Search"),
         Item("Test Regular Search"),
-        Item("Reference: Regular search expressions"),
         Named(Item("Copy file/folder names to clipboard ...", onClick: actions.CopyNames), CopyNamesName),
         Item("Copy search ID 2 clipboard"),
         Item("Feed back on error"));
@@ -257,6 +254,9 @@ internal static class MainMenu
 /// <param name="ExportResult">File → Save search result as ...: active form's result as text, HTML or PDF.</param>
 /// <param name="SelectAll">Search → Select all: the active form's focused input field or last used pane.</param>
 /// <param name="CopyNames">Tools → Copy file/folder names to clipboard: names of the active form's found files.</param>
+/// <param name="ShowHelp">Help → Help: the README as page.</param>
+/// <param name="ShowRegexInfo">Help → RegEx Info: reference of regular expressions.</param>
+/// <param name="ShowInfo">Help → Info...: versions and license.</param>
 /// <param name="PrintResult">File → Print result: file list and matching lines of the active form's result.</param>
 /// <param name="CloseSearches">File → Close search view / Close All searches / Close All but this search.</param>
 /// <param name="MoveMatch">View → Next match (1) / Previous match (-1).</param>
@@ -283,6 +283,9 @@ internal sealed record MainMenuActions(
     Action<ResultExportKind> ExportResult,
     Action SelectAll,
     Action CopyNames,
+    Action ShowHelp,
+    Action ShowRegexInfo,
+    Action ShowInfo,
     Action PrintResult,
     Action<CloseScope> CloseSearches,
     Action<int> MoveMatch,

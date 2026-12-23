@@ -549,6 +549,15 @@ problems are ignored.
   into `Config.json`, `ApplySettings`, `ReplaceAll(rows)`, save the lists.
 - Windows menu arranges the MDI children; File → Exit closes.
 
+### Help menu (step 56)
+- Core `Help/`: `HelpHtml.FromMarkdown` (package Markdig, only heading ids and tables switched on, HTML in the text is shown as
+  text; links to the headings on top), `RegexReference` (tables; a test runs every example, the page marks the hits with
+  `LineMatcher`), `InfoText`.
+- App `Help/`: `HelpPageForm` (WebView2, one window per page, web links open in the normal browser through `WebLink`), `InfoForm`;
+  opened by `MainForm.Help.cs`. `README.md` is embedded in the exe, so it always fits the version.
+- `THIRD-PARTY-NOTICES.txt` (licenses of Markdig and WebView2) is copied next to the exe. Add new packages there.
+- Old program: "Info" and a RegEx page copied from Microsoft (not taken over); Contents / Index / Search had no function.
+
 ### MainMenu
 - Built in code from the screenshots (`*Menu.png`). Handlers come in `MainMenuActions`.
 - File → "Load search query" is new (not in the old program).

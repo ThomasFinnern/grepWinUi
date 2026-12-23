@@ -130,7 +130,8 @@ Fields from left to right:
 - Explicit types on public members, short XML doc comments (`///`).
 - Keep functions small and pure where possible; no global state.
 - Update README.md with each new feature, in the same step: a short user-facing description
-  (what it does, where to find it: menu entry, key or command line option) under a "Features" section.
+  (what it does, where to find it: menu entry, key or command line option) under the matching `###` heading of the
+  "Features" section. README is also the program's help page (F1).
 - Menu items without a working function get a `*` in front of their text (e.g. `*Open...`).
   Remove the `*` in the step that makes the function work.
 - Parameter names in forms (checkboxes, radio buttons, input labels) whose value has no effect yet are
@@ -184,7 +185,7 @@ See file doc\netGrepWin\netGrepWin.code.md and the other files in folder doc\net
 
 
 ## Roadmap
-One step = one session. Steps 1–55 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b, 40b, 47b, 47c) and 59, 60 are done.
+One step = one session. Steps 1–56 (with 13a, 13b, 16b, 16c, 29b, 30b, 32b, 40b, 47b, 47c) and 59, 60 are done.
 Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUicode.md`, section 8.
 31. [x] Search in found files ("Only in files of current result", Search → Search in Files),
        "search again" key (Search → Restart search)
@@ -238,8 +239,7 @@ Steps 1–30b are removed here; what each number stood for: `doc/dev/grepWinUico
 54. [x] File → Save search result as ...: text, file list HTML, matching lines HTML, PDF; rtf removed
 55. [x] Search → Select all (pane used last or input field) and Tools → Copy file/folder names to clipboard (window with
        preview, four kinds of names)
-56. [ ] Help menu: Info, RegEx Info (with Tools → Reference: Regular search expressions), one item "Help" (README) instead of
-       Contents / Index / Search
+56. [x] Help menu: Help (F1, README as page, package Markdig), RegEx Info (own reference; Tools → Reference removed), Info...
 57. [ ] Window to test a regular expression on a sample text (Tools → Test Text Search / Test Regular Search as one item)
 58. [ ] Clean up the other `*` items, look them up in the old program, then build or remove: View → All matches / Matches in
        selected file / Selected file, Tools → Copy search ID 2 clipboard / Feed back on error
@@ -263,4 +263,4 @@ differ from the standard values; each option table line then gets both direction
 
 
 ## Current step
-56 (Help menu) is next; 56–58 = the menu items that still have a `*`, 61 and later are empty
+57 (window to test a regular expression) is next; 57–58 = the menu items that still have a `*`, 61 and later are empty

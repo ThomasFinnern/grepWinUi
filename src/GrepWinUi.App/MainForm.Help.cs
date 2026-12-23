@@ -1,0 +1,58 @@
+using System.Reflection;
+using System.Runtime.InteropServices;
+using GrepWinUi.App.Help;
+using GrepWinUi.Core.Help;
+using Microsoft.Web.WebView2.Core;
+
+namespace GrepWinUi.App;
+
+/// <summary>Help menu: Help (README), RegEx Info, Info...</summary>
+public sealed partial class MainForm
+{
+    private HelpPageForm? _help;
+    private HelpPageForm? _regexInfo;
+
+    /// <summary>Help → Help (F1): the README that was built into this version.</summary>
+    private void ShowHelp() => ShowHelpPage(ref _help, "grepWinUi help", () => HelpHtml.FromMarkdown("grepWinUi help", Readme()));
+
+    /// <summary>Help → RegEx Info.</summary>
+    private void ShowRegexInfo() => ShowHelpPage(ref _regexInfo, "RegEx Info", RegexReference.Page);
+
+    /// <summary>Opens the window, or brings the open one to the front.</summary>
+    private void ShowHelpPage(ref HelpPageForm? form, string title, Func<string> html)
+    {
+        if (form is null || form.IsDisposed)
+        {
+            form = new HelpPageForm(title, WebViewEnvironment(), html());
+            form.Show(this);
+        }
+        form.Activate();
+    }
+
+    private static string Readme()
+    {
+        using Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("README.md")!;
+        using StreamReader reader = new(stream);
+        return reader.ReadToEnd();
+    }
+
+    /// <summary>Help → Info...</summary>
+    private void ShowInfo()
+    {
+        using InfoForm info = new(InfoText.Create(Assembly.GetExecutingAssembly().GetName().Version ?? new Version(0, 0, 0, 0),
+            RuntimeInformation.OSDescription, RuntimeInformation.FrameworkDescription, WebViewVersion()));
+        info.ShowDialog(this);
+    }
+
+    private static string? WebViewVersion()
+    {
+        try
+        {
+            return CoreWebView2Environment.GetAvailableBrowserVersionString();
+        }
+        catch (WebView2RuntimeNotFoundException)
+        {
+            return null;
+        }
+    }
+}
