@@ -10,7 +10,16 @@ namespace GrepWinUi.Core.AppData.CommandLine;
 public sealed class CommandLineTarget(SearchQuery query, ResultViewOptions view)
 {
     /// <summary>Query for the next Search.</summary>
-    public SearchQuery Query { get; } = query;
+    public SearchQuery Query { get; private set; } = query;
+
+    /// <summary>OpenQuery: the query of a file takes the place of the one built so far; the options of the same line win over it.</summary>
+    /// <param name="opened">Query of the file.</param>
+    /// <param name="items">Options of the line with OpenQuery.</param>
+    public void OpenQuery(SearchQuery opened, AppCommandLine items)
+    {
+        Query = opened;
+        CommandLineMapping.ApplyTo(items, this);
+    }
 
     /// <summary>View options of the next result window.</summary>
     public ResultViewOptions View { get; } = view;

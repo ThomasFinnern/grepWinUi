@@ -9,12 +9,20 @@ namespace GrepWinUi.Core.AppData.CommandLine;
 /// (copied by name: <see cref="CommandLineMapping"/>); null = not given. A new option needs a line
 /// in the option table.
 /// </summary>
+[Command(OpenQueryCommand, "Take the search from a query file; options on the same line win over the file", ValueName = "file")]
+[Command(SaveQueryCommand, "Save the search built so far as query file (*.json), also without Search", ValueName = "file")]
 [Command(SearchCommand, "Search with the options given so far, in a new result window (waits until done)")]
 [Command(ReplaceCommand, "Replace in the result of the last Search (asks once before writing)")]
 [Command(SaveResultCommand, "Save the result of the last Search as file (*.result.json)", ValueName = "file")]
 [Command(CmdFileCommand, "Run the command lines of a file (// starts a comment line)", ValueName = "file")]
 public sealed class AppCommandLine
 {
+    /// <summary>Command "OpenQuery=file".</summary>
+    public const string OpenQueryCommand = "OpenQuery";
+
+    /// <summary>Command "SaveQuery=file".</summary>
+    public const string SaveQueryCommand = "SaveQuery";
+
     /// <summary>Command "Search".</summary>
     public const string SearchCommand = "Search";
 

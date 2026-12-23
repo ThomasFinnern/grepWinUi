@@ -123,8 +123,8 @@ No admin rights needed: nothing is written next to the exe.
 ### AppData/CommandLine (step 35)
 - `AppCommandLine`: items for lib_CommandLine. Search options = names of `SearchQuery` fields (only working
   ones), view options = `KeepLinesBefore/After`, `ShowLinesBefore/After`,
-  program options `CloseAfterCommandsDone`, `ReopenLastSearches`; all nullable. Commands `Search`, `Replace`,
-  `SaveResult=file`, `CmdFile=file`. Old option names are not supported (decided in step 35).
+  program options `CloseAfterCommandsDone`, `ReopenLastSearches`; all nullable. Commands `OpenQuery=file`,
+  `SaveQuery=file` (step 62b), `Search`, `Replace`, `SaveResult=file`, `CmdFile=file`. Old option names are not supported (decided in step 35).
 - **Option table** `CommandLineMapping.OptionTable` (decided in step 35: explicit, one line per option, as easy to
   extend as the old `AssignOption`): option name → `(items, target) => target.… = items.…`, target
   `CommandLineTarget` (Query, View, CloseAtEnd, Reopen). `ApplyTo(items, target)` runs the line of each given option
@@ -455,6 +455,10 @@ No admin rights needed: nothing is written next to the exe.
   Search (`CreateResultForm` + awaited `RunSearchAsync`), Replace (`ConfirmAndReplaceAsync`, shared with the
   menu), SaveResult (`SearchResultFile.Save`, remembered as recent file), CmdFile (all lines parsed first; errors →
   nothing of the file runs; relative names from the file's folder; files of a line opened after its commands).
+  OpenQuery (step 62b): `CommandLineTarget.OpenQuery` replaces the query, then the options of the same line (`run.Items`) are
+  applied again, so they win over the file; options of earlier lines of a command file do not. Not used by a Search or
+  SaveQuery (`HasUnusedQuery`) → new form + dialog at the end (not with `/CloseAfterCommandsDone`). SaveQuery saves the query so
+  far, an existing file is overwritten (as SaveResult). Both: ".json" added to a name without extension.
   A problem → message, the remaining commands stop. Top level: options without command → new form + dialog;
   then the file words (`OpenSearchFile`, shared with Last used search files); `/CloseAfterCommandsDone` →
   `Close()` without saving the reopen windows (`_closedByCommandLine`).
@@ -878,3 +882,4 @@ Steps 31–60 with their decisions:
 - **59:** Skip folders with regex: checkbox "Regular expression" (`SkipFoldersAsRegex`), checked against the folder name and the
   path below the start folder
 - **60:** Limit the folder depth to a number of levels (`LimitFolderDepth`, `MaxFolderDepth`), Folder name section
+- **62b:** Command line commands `OpenQuery=file` (options on the same line win over the file) and `SaveQuery=file`

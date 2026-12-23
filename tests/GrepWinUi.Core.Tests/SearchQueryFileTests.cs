@@ -39,6 +39,15 @@ public sealed class SearchQueryFileTests : IDisposable
         Assert.False(File.Exists(path + ".tmp"));
     }
 
+    [Theory]
+    [InlineData(@"d:\a.b\todo", @"d:\a.b\todo.json")]
+    [InlineData("todo.json", "todo.json")]
+    [InlineData("todo.query", "todo.query")]
+    public void WithExtension_AddedOnlyWhenThereIsNone(string path, string expected)
+    {
+        Assert.Equal(expected, SearchQueryFile.WithExtension(path));
+    }
+
     [Fact]
     public void Save_WritesHeaderAndReadableJson()
     {

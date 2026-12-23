@@ -24,6 +24,12 @@ public sealed partial class MainForm
         public ResultViewOptions View => Target.View;
 
         public ResultForm? LastSearch { get; set; }
+
+        /// <summary>Options of the line whose commands are running.</summary>
+        public AppCommandLine Items { get; set; } = new();
+
+        /// <summary>True after OpenQuery until a Search or SaveQuery uses the query.</summary>
+        public bool HasUnusedQuery { get; set; }
     }
 
     /// <summary>Does one command: the run state, the command's value (a full path for file values, else null), the command file depth.</summary>
@@ -35,6 +41,8 @@ public sealed partial class MainForm
     /// </summary>
     private Dictionary<string, CommandHandler> CommandTable() => new(StringComparer.OrdinalIgnoreCase)
     {
+        [AppCommandLine.OpenQueryCommand] = (run, value, depth) => Task.FromResult(OpenQueryCommand(run, value!)),
+        [AppCommandLine.SaveQueryCommand] = (run, value, depth) => Task.FromResult(SaveQueryCommand(run, value!)),
         [AppCommandLine.SearchCommand] = (run, value, depth) => SearchCommandAsync(run),
         [AppCommandLine.ReplaceCommand] = (run, value, depth) => ReplaceCommandAsync(run),
         [AppCommandLine.SaveResultCommand] = (run, value, depth) => Task.FromResult(SaveResultCommand(run, value!)),
@@ -53,7 +61,8 @@ public sealed partial class MainForm
 
     /// <summary>
     /// Runs the command line: its options and commands (<see cref="RunLineAsync"/>, starting with the default query);
-    /// options without any command open a new result form with that query and its search properties dialog;
+    /// options without any command, or an OpenQuery whose query was not used, open a new result form with that query and its
+    /// search properties dialog;
     /// then the file words are opened (result or query files). /CloseAfterCommandsDone ends the program at the end.
     /// A problem is shown and stops the remaining commands.
     /// </summary>
@@ -62,7 +71,8 @@ public sealed partial class MainForm
         CommandLineRun run = new(NewCommandLineTarget());
         string currentFolder = Environment.CurrentDirectory;
         bool ok = await RunLineAsync(commandLine.Options, commandLine.Commands, run, currentFolder, depth: 0);
-        if (ok && commandLine.Commands.Count == 0 && CommandLineMapping.HasSearchOptions(commandLine.Options))
+        if (ok && !IsDisposed && ((run.HasUnusedQuery && !run.Target.CloseAtEnd)
+            || (commandLine.Commands.Count == 0 && CommandLineMapping.HasSearchOptions(commandLine.Options))))
         {
             ShowSearchProperties(CreateResultForm(run.Query.Copy(), run.View));
         }
@@ -89,6 +99,8 @@ public sealed partial class MainForm
         Dictionary<string, CommandHandler> table = CommandTable();
         foreach (CommandCall command in commands)
         {
+            // Set for each command: a CmdFile before it has run other lines.
+            run.Items = items;
             string? value = command.Value is null ? null : CommandLineMapping.FullPath(command.Value, baseFolder);
             bool done = table.TryGetValue(command.Name, out CommandHandler? handler)
                 ? await handler(run, value, depth)
@@ -101,11 +113,46 @@ public sealed partial class MainForm
         return true;
     }
 
+    /// <summary>OpenQuery=file: the query of the file is used from now on (also on top of Last used search files).</summary>
+    private bool OpenQueryCommand(CommandLineRun run, string path)
+    {
+        string file = File.Exists(path) ? path : SearchQueryFile.WithExtension(path);
+        try
+        {
+            run.Target.OpenQuery(SearchQueryFile.Load(file), run.Items);
+            run.HasUnusedQuery = true;
+            RememberQueryFile(file);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            return CommandProblem($"OpenQuery: '{file}' not opened: {ex.Message}");
+        }
+    }
+
+    /// <summary>SaveQuery=file: the query so far as query file (also on top of Last used search files); needs no Search.</summary>
+    private bool SaveQueryCommand(CommandLineRun run, string path)
+    {
+        string file = SearchQueryFile.WithExtension(path);
+        try
+        {
+            SearchQueryFile.Save(run.Query, file);
+            run.HasUnusedQuery = false;
+            RememberQueryFile(file);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return CommandProblem($"SaveQuery: '{file}' not saved: {ex.Message}");
+        }
+    }
+
     /// <summary>Search: a new result form with the query so far; waits until the search is done.</summary>
     private async Task<bool> SearchCommandAsync(CommandLineRun run)
     {
         ResultForm form = CreateResultForm(run.Query.Copy(), run.View);
         run.LastSearch = form;
+        run.HasUnusedQuery = false;
         await form.RunSearchAsync(Config.ShowFileNamesWhileSearching);
         return true;
     }

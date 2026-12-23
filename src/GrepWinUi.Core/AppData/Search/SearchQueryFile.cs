@@ -22,6 +22,9 @@ public static class SearchQueryFile
 
     private static readonly JsonSerializerOptions WriteOptions = new() { WriteIndented = true };
 
+    /// <summary>The path with <see cref="Extension"/> added when it has no extension ("todo" → "todo.json").</summary>
+    public static string WithExtension(string path) => Path.HasExtension(path) ? path : path + Extension;
+
     /// <summary>Writes <paramref name="query"/> to <paramref name="path"/> (temp file, then replace).</summary>
     /// <exception cref="IOException">The file can't be written.</exception>
     /// <exception cref="UnauthorizedAccessException">No write access.</exception>

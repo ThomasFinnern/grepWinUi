@@ -93,6 +93,26 @@ public sealed class AppCommandLineTests
     }
 
     [Fact]
+    public void OpenQuery_ReplacesTheQuery_OptionsOfTheLineWin()
+    {
+        CommandLineTarget target = NewTarget();
+        CommandLineMapping.ApplyTo(Parse("/MatchCase", "/FileNames=*.md").Options, target);
+
+        CommandLineResult<AppCommandLine> line = Parse("OpenQuery=todo", @"/FolderName=d:\other", "/IncludeSubfolders=false", "Search");
+        CommandLineMapping.ApplyTo(line.Options, target);
+        target.OpenQuery(new SearchQuery { SearchString = "TODO", FileNames = "*.cs", FolderName = @"d:\src", WholeWordsOnly = true }, line.Options);
+
+        Assert.Equal([new CommandCall("OpenQuery", "todo"), new CommandCall("Search", null)], line.Commands);
+        Assert.Equal("TODO", target.Query.SearchString);
+        Assert.True(target.Query.WholeWordsOnly);
+        Assert.Equal(@"d:\other", target.Query.FolderName);
+        Assert.False(target.Query.IncludeSubfolders);
+        // Set by the line before: the file's values count.
+        Assert.False(target.Query.MatchCase);
+        Assert.Equal("*.cs", target.Query.FileNames);
+    }
+
+    [Fact]
     public void Commands_ParsedInOrder()
     {
         CommandLineResult<AppCommandLine> parsed = Parse("/SearchString=foo", "Search", "SaveResult=out", "Replace", "CmdFile=a.cmd");
@@ -100,7 +120,7 @@ public sealed class AppCommandLineTests
         Assert.Equal(
             [new CommandCall("Search", null), new CommandCall("SaveResult", "out"), new CommandCall("Replace", null), new CommandCall("CmdFile", "a.cmd")],
             parsed.Commands);
-        Assert.Equal(["Search", "Replace", "SaveResult", "CmdFile"], CommandLineParser.CommandNames<AppCommandLine>());
+        Assert.Equal(["OpenQuery", "SaveQuery", "Search", "Replace", "SaveResult", "CmdFile"], CommandLineParser.CommandNames<AppCommandLine>());
     }
 
     [Theory]
@@ -142,6 +162,8 @@ public sealed class AppCommandLineTests
         Assert.Contains("/SearchString=text", help);
         Assert.Contains("/MatchCase[=true|false]", help);
         Assert.Contains("/ModifiedWithinUnit=Seconds|Minutes|Hours|Days|Weeks|Months|Years", help);
+        Assert.Contains("OpenQuery=file", help);
+        Assert.Contains("SaveQuery=file", help);
         Assert.Contains("SaveResult=file", help);
         Assert.Contains("CmdFile=file", help);
     }
