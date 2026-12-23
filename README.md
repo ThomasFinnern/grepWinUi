@@ -361,10 +361,10 @@ window, you can refine it, save it, and continue tomorrow where you stopped toda
   File → Save search result as ..., for other programs; an existing file is overwritten),
   **CmdFile=file** (runs the lines of a command file; `//` starts a comment line). Options always start from the
   standard values; options without a command open a new window with the search dialog. Other words are result or
-  query files to open. `/CloseAfterCommandsDone` ends the program at the end. When the command line has something to
+  query files to open, or folders to search (`grepWinUi.exe d:\src` opens the search dialog with this folder). `/CloseAfterCommandsDone` ends the program at the end. When the command line has something to
   do, the windows of the last exit are not reopened (`/ReopenLastSearches=true` reopens them). A command line with
   errors is not used (the errors are shown). `grepWinUi.exe` stands for the full path of the program file, after the installation
-  `%LocalAppData%\Programs\grepWinUi\GrepWinUi.App.exe`; Tools → Copy search as command line ... writes it for you. Example:
+  `%LocalAppData%\Programs\grepWinUi\grepWinUi.exe`; Tools → Copy search as command line ... writes it for you. Example:
   `grepWinUi.exe /SearchString=TODO /FileNames=*.cs /FolderName=d:\src Search SaveResult=todo /CloseAfterCommandsDone`
   or with a saved search: `grepWinUi.exe OpenQuery=todo.json /FolderName=d:\other Search SaveResult=todo`
   or for a batch file: `grepWinUi.exe OpenQuery=todo Search SaveText=todo.txt /CloseAfterCommandsDone`, then `type todo.txt`
@@ -373,7 +373,9 @@ window, you can refine it, save it, and continue tomorrow where you stopped toda
 
 Run `grepWinUi-<version>-setup.exe` (64-bit Windows 10 or 11). No admin rights and no other installation needed: .NET is
 included. It installs for the current user in `%LocalAppData%\Programs\grepWinUi`, with a Start menu entry and, if
-ticked, a desktop icon. A newer setup replaces the installed version. Your settings (`%AppData%\GrepWinUi`) are kept,
+ticked, a desktop icon. **"Search with grepWinUi"** in the right-click menu of a folder, and of the empty area inside an open
+folder, opens the search dialog with this folder (Windows 11: under "Show more options"); a checkbox in the setup turns it
+off. A newer setup replaces the installed version. Your settings (`%AppData%\GrepWinUi`) are kept,
 also when you uninstall (Windows Settings → Apps). If the Microsoft WebView2 Runtime is missing (a few Windows 10 PCs), the
 setup offers its download. The setup is not signed, so Windows may warn about an unknown publisher.
 

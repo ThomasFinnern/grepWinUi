@@ -229,14 +229,15 @@ public sealed partial class MainForm
             return CommandProblem($"CmdFile: '{path}' not readable: {ex.Message}");
         }
 
-        List<CommandLineResult<AppCommandLine>> lines = [.. CommandFile.Lines(text).Select(CommandLineParser.Parse<AppCommandLine>)];
+        string folder = Path.GetDirectoryName(path) ?? Environment.CurrentDirectory;
+        List<CommandLineResult<AppCommandLine>> lines =
+            [.. CommandFile.Lines(text).Select(words => CommandLineMapping.WithFolderWords(CommandLineParser.Parse<AppCommandLine>(words), folder))];
         List<string> errors = [.. lines.SelectMany((line, index) => line.Errors.Select(error => $"Line {index + 1}: {error}"))];
         if (errors.Count > 0)
         {
             return CommandProblem($"CmdFile '{path}' is not run:\n" + string.Join("\n", errors));
         }
 
-        string folder = Path.GetDirectoryName(path) ?? Environment.CurrentDirectory;
         foreach (CommandLineResult<AppCommandLine> line in lines)
         {
             if (!await RunLineAsync(line.Options, line.Commands, run, folder, depth + 1))

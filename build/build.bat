@@ -10,7 +10,7 @@ REM   build.bat /t:Clean               Debug, delete build output
 REM   build.bat Debug /v:normal        more detailed build log
 REM Configuration is set only by the first argument, not by /p:Configuration=... or -c
 REM Builds the whole solution GrepWinUi.slnx (Core, App, Tests)
-REM Output: src\GrepWinUi.App\bin\<Configuration>\net10.0-windows\GrepWinUi.App.exe
+REM Output: src\GrepWinUi.App\bin\<Configuration>\net10.0-windows\grepWinUi.exe
 REM ---------------------------------------------------------------------------
 setlocal
 

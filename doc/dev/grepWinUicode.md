@@ -30,6 +30,10 @@ emptied `artifacts\publish` and compiles `installer\grepWinUi.iss` with Inno Set
 exe, so it is set only in `GrepWinUi.App.csproj`. Per user (`PrivilegesRequired=lowest`); never change `AppId`, updates
 find the installed version by it. Uninstall removes the WebView2 cache and keeps `%AppData%\GrepWinUi`. A missing WebView2
 Runtime (registry value `pv`) gives a question with the download link. .NET security updates need a new setup.
+Program file `grepWinUi.exe` since step 64 (`AssemblyName`; project, folder and namespace are still `GrepWinUi.App`); the setup
+deletes the old `GrepWinUi.App.*`. **Explorer entry (step 64):** task `explorer` (ticked), per user in
+`HKCU\Software\Classes\Directory\shell\grepWinUi` and `Directory\Background\shell\grepWinUi`, command `"grepWinUi.exe" "%V\."`
+(`\.` because of drive roots); `CommandLineMapping.WithFolderWords` makes a word that is a folder to `/FolderName`.
 
 ## 2. Files on disk
 
@@ -586,7 +590,7 @@ problems are ignored.
 - `CommandLineText` (Core): `Words(query, view, start)`: options that differ from the start values of a command line run
   (`NewCommandLineTarget`), without those whose owner is off (`BelongsTo`), then `Search`. Fields are read **by name**, not
   with a second direction in the option table: names are equal anyway (test), so a new option needs no extra line.
-- Program = full path of the running file (`Environment.ProcessPath`); the program file is `GrepWinUi.App.exe`.
+- Program = full path of the running file (`Environment.ProcessPath`); the program file is `grepWinUi.exe`.
 
 ### Last menu items (step 58)
 - View → Matches in selected file: `ResultForm.OnlySelectedFile` (per window, not saved). The page holds one file
@@ -901,5 +905,6 @@ Steps 31–60 with their decisions:
 - **60:** Limit the folder depth to a number of levels (`LimitFolderDepth`, `MaxFolderDepth`), Folder name section
 - **61:** `$1` in Replace: `$1`, `${name}`, `$0`, `$$` after a RegEx search, all other text literal; preview in the replace dialog
 - **62:** Tools → Copy search as command line ...: window with the line for a batch file or a command file, editable
+- **64:** Explorer right-click entry "Search with grepWinUi" (setup), folders as command line words, program file renamed to `grepWinUi.exe`
 - **62b:** Command line commands `OpenQuery=file` (options on the same line win over the file) and `SaveQuery=file`
 - **63:** Command line commands `SaveText`, `SaveHtml` (matching lines), `SaveFileListHtml`, `SavePdf`; nothing is written to the console

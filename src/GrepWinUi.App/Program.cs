@@ -21,7 +21,8 @@ internal static class Program
     {
         ApplicationConfiguration.Initialize();
 
-        CommandLineResult<AppCommandLine> commandLine = CommandLineParser.Parse<AppCommandLine>(args);
+        CommandLineResult<AppCommandLine> commandLine = CommandLineMapping.WithFolderWords(
+            CommandLineParser.Parse<AppCommandLine>(args), Environment.CurrentDirectory);
         if (commandLine.HelpRequested)
         {
             using TextInfoForm help = new($"{AppInfo.ProductName} command line", CommandLineHelp.Text<AppCommandLine>());

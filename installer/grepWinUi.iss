@@ -1,7 +1,7 @@
 ; Inno Setup script for grepWinUi. Build it with build\create_install.bat (it publishes the program first).
 ; Installs for the current user only: no admin rights. The version comes from the published exe (GrepWinUi.App.csproj).
 
-#define AppExe "GrepWinUi.App.exe"
+#define AppExe "grepWinUi.exe"
 #define PublishDir "..\artifacts\publish"
 #define Major
 #define Minor
@@ -35,6 +35,14 @@ WizardStyle=modern
 
 [Tasks]
 Name: desktopicon; Description: "Create a desktop icon"; Flags: unchecked
+Name: explorer; Description: "Add ""Search with grepWinUi"" to the right-click menu of folders"
+
+[InstallDelete]
+; Program file of the versions up to 0.3.0.4
+Type: files; Name: "{app}\GrepWinUi.App.exe"
+Type: files; Name: "{app}\GrepWinUi.App.dll"
+Type: files; Name: "{app}\GrepWinUi.App.deps.json"
+Type: files; Name: "{app}\GrepWinUi.App.runtimeconfig.json"
 
 [Files]
 Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -43,6 +51,22 @@ Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 [Icons]
 Name: "{autoprograms}\grepWinUi"; Filename: "{app}\{#AppExe}"
 Name: "{autodesktop}\grepWinUi"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
+
+[Registry]
+; Right click on a folder, and on the empty area inside an open folder. "\." behind the folder: a drive root ("d:\") would
+; else end with \" and break the quotes. The program reads a word that is a folder as folder to search.
+#define ShellKey(str Where) "Software\Classes\Directory\" + Where + "shell\grepWinUi"
+#sub AddEntry
+Root: HKCU; Subkey: "{#ShellKey(Where)}"; ValueType: string; ValueData: "Search with grepWinUi"; Flags: uninsdeletekey; Tasks: explorer
+Root: HKCU; Subkey: "{#ShellKey(Where)}"; ValueType: string; ValueName: "Icon"; ValueData: """{app}\{#AppExe}"""; Tasks: explorer
+Root: HKCU; Subkey: "{#ShellKey(Where)}\command"; ValueType: string; ValueData: """{app}\{#AppExe}"" ""%V\."""; Tasks: explorer
+; A newer setup without the tick removes the entry
+Root: HKCU; Subkey: "{#ShellKey(Where)}"; Flags: deletekey dontcreatekey; Tasks: not explorer
+#endsub
+#define Where ""
+#expr AddEntry
+#define Where "Background\"
+#expr AddEntry
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "Start grepWinUi"; Flags: nowait postinstall skipifsilent

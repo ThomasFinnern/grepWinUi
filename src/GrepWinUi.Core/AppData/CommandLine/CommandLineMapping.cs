@@ -1,6 +1,7 @@
 using CommandLine;
 using GrepWinUi.Core.AppData.Config;
 using GrepWinUi.Core.AppData.Search;
+using GrepWinUi.Core.Search;
 
 namespace GrepWinUi.Core.AppData.CommandLine;
 
@@ -137,6 +138,27 @@ public static class CommandLineMapping
             }
         }
         target.View.LimitShowToKeep();
+    }
+
+    /// <summary>
+    /// Words that are folders (Explorer entry "Search with grepWinUi", a folder dropped on the program icon) become the option
+    /// FolderName, in addition to folders given there; the other words stay files to open.
+    /// </summary>
+    /// <param name="line">Parsed command line.</param>
+    /// <param name="baseFolder">Start of relative names.</param>
+    /// <param name="folderExists">Folder check; null = <see cref="Directory.Exists(string)"/>.</param>
+    public static CommandLineResult<AppCommandLine> WithFolderWords(
+        CommandLineResult<AppCommandLine> line, string baseFolder, Func<string, bool>? folderExists = null)
+    {
+        folderExists ??= Directory.Exists;
+        ILookup<bool, string> words = line.Files.ToLookup(word => folderExists(FullPath(word, baseFolder)));
+        if (!words[true].Any())
+        {
+            return line;
+        }
+        line.Options.FolderName = FolderList.Join(
+            [.. FolderList.Split(line.Options.FolderName ?? "", folderExists), .. words[true].Select(word => FullPath(word, baseFolder))]);
+        return line with { Files = [.. words[false]] };
     }
 
     /// <summary>True when a search or view option was given (program options don't count).</summary>

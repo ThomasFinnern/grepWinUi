@@ -8,7 +8,7 @@ REM   build_debug.bat /t:Rebuild       full rebuild
 REM   build_debug.bat /t:Clean         delete build output
 REM   build_debug.bat /v:normal        more detailed build log
 REM Do not pass a configuration (Debug/Release, /p:Configuration=..., -c): rejected
-REM Output: src\GrepWinUi.App\bin\Debug\net10.0-windows\GrepWinUi.App.exe
+REM Output: src\GrepWinUi.App\bin\Debug\net10.0-windows\grepWinUi.exe
 REM ---------------------------------------------------------------------------
 call "%~dp0build.bat" Debug %*
 exit /b %ERRORLEVEL%

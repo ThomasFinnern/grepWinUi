@@ -43,6 +43,24 @@ public sealed class AppCommandLineTests
     }
 
     [Fact]
+    public void WithFolderWords_FoldersBecomeTheFolderNameOption()
+    {
+        static bool IsFolder(string path) => !path.EndsWith(".json", StringComparison.Ordinal);
+        CommandLineResult<AppCommandLine> Read(params string[] args) => CommandLineMapping.WithFolderWords(Parse(args), @"c:\base", IsFolder);
+
+        // As the Explorer entry writes it: "%V\\." also for the root of a drive.
+        Assert.Equal(@"d:\", Read(@"d:\\.").Options.FolderName);
+        CommandLineResult<AppCommandLine> line = Read(@"d:\my src\.", "a.json", "sub", "/MatchCase", "Search");
+        Assert.Equal("\"d:\\my src\" c:\\base\\sub", line.Options.FolderName);
+        Assert.Equal(["a.json"], line.Files);
+        Assert.Single(line.Commands);
+        Assert.True(line.Options.MatchCase);
+        Assert.Equal(@"e:\x d:\y", Read(@"/FolderName=e:\x", @"d:\y").Options.FolderName);
+        Assert.Null(Read("a.json").Options.FolderName);
+        Assert.Equal([@"d:\my src", @"c:\base\sub"], Core.Search.FolderList.Split(line.Options.FolderName!, IsFolder));
+    }
+
+    [Fact]
     public void Text_EachOptionIsReadAgainWithTheSameValue()
     {
         SearchQuery query = new();

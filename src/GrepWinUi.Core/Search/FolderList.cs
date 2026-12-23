@@ -7,6 +7,10 @@ namespace GrepWinUi.Core.Search;
 /// </summary>
 public static class FolderList
 {
+    /// <summary>Folders as text for <see cref="Split"/>: a name with blanks in quotes.</summary>
+    public static string Join(IEnumerable<string> folders) =>
+        string.Join(' ', folders.Select(folder => folder.Any(char.IsWhiteSpace) ? $"\"{folder}\"" : folder));
+
     /// <summary>Folders of <paramref name="text"/>, in input order, without duplicates (case ignored).</summary>
     /// <param name="text">Folder name text of the search query.</param>
     /// <param name="folderExists">Folder check; null = <see cref="Directory.Exists(string)"/>.</param>
