@@ -21,6 +21,15 @@ public sealed class ResultExportTests : IDisposable
     public void SuggestedName_FromSearchString(ResultExportKind kind, string searchString, string expected) =>
         Assert.Equal(expected, ResultExport.SuggestedName(kind, searchString));
 
+    [Theory]
+    [InlineData(ResultExportKind.Text, @"d:\a.b\todo", @"d:\a.b\todo.txt")]
+    [InlineData(ResultExportKind.Text, "todo.md", "todo.md")]
+    [InlineData(ResultExportKind.FileListHtml, "todo", "todo.html")]
+    [InlineData(ResultExportKind.MatchingLinesHtml, "todo.htm", "todo.htm")]
+    [InlineData(ResultExportKind.Pdf, "todo", "todo.pdf")]
+    public void WithExtension_AddedOnlyWhenThereIsNone(ResultExportKind kind, string path, string expected) =>
+        Assert.Equal(expected, ResultExport.WithExtension(kind, path));
+
     [Fact]
     public void WriteText_AsShown()
     {

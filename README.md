@@ -350,7 +350,9 @@ window, you can refine it, save it, and continue tomorrow where you stopped toda
   `/KeepLinesBefore` … `/ShowLinesAfter`. Commands run in order: **OpenQuery=file** (takes a saved search; options on the
   same line win over the file, so one saved search works for many folders; without a Search after it, it opens with the
   search dialog), **SaveQuery=file** (saves the search built so far as `*.json`, also without Search), **Search** (new result window, waits until done),
-  **Replace** (in the result of the last Search; asks once), **SaveResult=file** (writes `*.result.json`),
+  **Replace** (in the result of the last Search; asks once), **SaveResult=file** (writes `*.result.json`, which grepWinUi can open again),
+  **SaveText=file**, **SaveHtml=file** (matching lines), **SaveFileListHtml=file** and **SavePdf=file** (the same files as
+  File → Save search result as ..., for other programs; an existing file is overwritten),
   **CmdFile=file** (runs the lines of a command file; `//` starts a comment line). Options always start from the
   standard values; options without a command open a new window with the search dialog. Other words are result or
   query files to open. `/CloseAfterCommandsDone` ends the program at the end. When the command line has something to
@@ -358,6 +360,7 @@ window, you can refine it, save it, and continue tomorrow where you stopped toda
   errors is not used (the errors are shown). Example:
   `grepWinUi.exe /SearchString=TODO /FileNames=*.cs /FolderName=d:\src Search SaveResult=todo /CloseAfterCommandsDone`
   or with a saved search: `grepWinUi.exe OpenQuery=todo.json /FolderName=d:\other Search SaveResult=todo`
+  or for a batch file: `grepWinUi.exe OpenQuery=todo Search SaveText=todo.txt /CloseAfterCommandsDone`, then `type todo.txt`
 
 ## Install
 

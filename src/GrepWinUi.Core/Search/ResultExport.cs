@@ -32,6 +32,10 @@ public static class ResultExport
         _ => ".html",
     };
 
+    /// <summary>The path with <see cref="Extension"/> added when it has no extension ("todo" → "todo.txt").</summary>
+    public static string WithExtension(ResultExportKind kind, string path) =>
+        Path.HasExtension(path) ? path : path + Extension(kind);
+
     /// <summary>Filter of the save dialog.</summary>
     public static string DialogFilter(ResultExportKind kind) => kind switch
     {

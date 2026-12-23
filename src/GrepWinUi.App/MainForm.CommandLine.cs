@@ -46,6 +46,10 @@ public sealed partial class MainForm
         [AppCommandLine.SearchCommand] = (run, value, depth) => SearchCommandAsync(run),
         [AppCommandLine.ReplaceCommand] = (run, value, depth) => ReplaceCommandAsync(run),
         [AppCommandLine.SaveResultCommand] = (run, value, depth) => Task.FromResult(SaveResultCommand(run, value!)),
+        [AppCommandLine.SaveTextCommand] = (run, value, depth) => ExportCommandAsync(run, AppCommandLine.SaveTextCommand, ResultExportKind.Text, value!),
+        [AppCommandLine.SaveHtmlCommand] = (run, value, depth) => ExportCommandAsync(run, AppCommandLine.SaveHtmlCommand, ResultExportKind.MatchingLinesHtml, value!),
+        [AppCommandLine.SaveFileListHtmlCommand] = (run, value, depth) => ExportCommandAsync(run, AppCommandLine.SaveFileListHtmlCommand, ResultExportKind.FileListHtml, value!),
+        [AppCommandLine.SavePdfCommand] = (run, value, depth) => ExportCommandAsync(run, AppCommandLine.SavePdfCommand, ResultExportKind.Pdf, value!),
         [AppCommandLine.CmdFileCommand] = (run, value, depth) => CommandFileAsync(run, value!, depth),
     };
 
@@ -190,6 +194,18 @@ public sealed partial class MainForm
         {
             return CommandProblem($"SaveResult: '{file}' not saved: {ex.Message}");
         }
+    }
+
+    /// <summary>SaveText / SaveHtml / SaveFileListHtml / SavePdf=file: as File → Save search result as ..., without a dialog.</summary>
+    private async Task<bool> ExportCommandAsync(CommandLineRun run, string command, ResultExportKind kind, string path)
+    {
+        if (run.LastSearch is not { Result: SearchResult result } form)
+        {
+            return CommandProblem($"{command}: there is no result of a Search before it.");
+        }
+        string file = ResultExport.WithExtension(kind, path);
+        return await SaveExportAsync(form, result, kind, file) is not string problem
+            || CommandProblem($"{command}: '{file}' not saved: {problem}");
     }
 
     /// <summary>

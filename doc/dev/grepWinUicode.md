@@ -124,7 +124,8 @@ No admin rights needed: nothing is written next to the exe.
 - `AppCommandLine`: items for lib_CommandLine. Search options = names of `SearchQuery` fields (only working
   ones), view options = `KeepLinesBefore/After`, `ShowLinesBefore/After`,
   program options `CloseAfterCommandsDone`, `ReopenLastSearches`; all nullable. Commands `OpenQuery=file`,
-  `SaveQuery=file` (step 62b), `Search`, `Replace`, `SaveResult=file`, `CmdFile=file`. Old option names are not supported (decided in step 35).
+  `SaveQuery=file` (step 62b), `Search`, `Replace`, `SaveResult=file`,
+  `SaveText` / `SaveHtml` / `SaveFileListHtml` / `SavePdf=file` (step 63), `CmdFile=file`. Old option names are not supported (decided in step 35).
 - **Option table** `CommandLineMapping.OptionTable` (decided in step 35: explicit, one line per option, as easy to
   extend as the old `AssignOption`): option name → `(items, target) => target.… = items.…`, target
   `CommandLineTarget` (Query, View, CloseAtEnd, Reopen). `ApplyTo(items, target)` runs the line of each given option
@@ -459,6 +460,8 @@ No admin rights needed: nothing is written next to the exe.
   applied again, so they win over the file; options of earlier lines of a command file do not. Not used by a Search or
   SaveQuery (`HasUnusedQuery`) → new form + dialog at the end (not with `/CloseAfterCommandsDone`). SaveQuery saves the query so
   far, an existing file is overwritten (as SaveResult). Both: ".json" added to a name without extension.
+  SaveText … SavePdf (step 63): `ExportCommandAsync` → `SaveExportAsync`, shared with File → Save search result as ...
+  (returns the problem; the menu and the command line show it their own way).
   A problem → message, the remaining commands stop. Top level: options without command → new form + dialog;
   then the file words (`OpenSearchFile`, shared with Last used search files); `/CloseAfterCommandsDone` →
   `Close()` without saving the reopen windows (`_closedByCommandLine`).
@@ -883,3 +886,4 @@ Steps 31–60 with their decisions:
   path below the start folder
 - **60:** Limit the folder depth to a number of levels (`LimitFolderDepth`, `MaxFolderDepth`), Folder name section
 - **62b:** Command line commands `OpenQuery=file` (options on the same line win over the file) and `SaveQuery=file`
+- **63:** Command line commands `SaveText`, `SaveHtml` (matching lines), `SaveFileListHtml`, `SavePdf`; nothing is written to the console

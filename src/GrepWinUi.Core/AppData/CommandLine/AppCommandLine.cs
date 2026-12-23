@@ -14,6 +14,10 @@ namespace GrepWinUi.Core.AppData.CommandLine;
 [Command(SearchCommand, "Search with the options given so far, in a new result window (waits until done)")]
 [Command(ReplaceCommand, "Replace in the result of the last Search (asks once before writing)")]
 [Command(SaveResultCommand, "Save the result of the last Search as file (*.result.json)", ValueName = "file")]
+[Command(SaveTextCommand, "Save the result of the last Search as text file (*.txt)", ValueName = "file")]
+[Command(SaveHtmlCommand, "Save the matching lines of the last Search as web page (*.html)", ValueName = "file")]
+[Command(SaveFileListHtmlCommand, "Save the file list of the last Search as web page (*.html)", ValueName = "file")]
+[Command(SavePdfCommand, "Save the result of the last Search as PDF file (*.pdf)", ValueName = "file")]
 [Command(CmdFileCommand, "Run the command lines of a file (// starts a comment line)", ValueName = "file")]
 public sealed class AppCommandLine
 {
@@ -31,6 +35,18 @@ public sealed class AppCommandLine
 
     /// <summary>Command "SaveResult=file".</summary>
     public const string SaveResultCommand = "SaveResult";
+
+    /// <summary>Command "SaveText=file".</summary>
+    public const string SaveTextCommand = "SaveText";
+
+    /// <summary>Command "SaveHtml=file" (matching lines).</summary>
+    public const string SaveHtmlCommand = "SaveHtml";
+
+    /// <summary>Command "SaveFileListHtml=file".</summary>
+    public const string SaveFileListHtmlCommand = "SaveFileListHtml";
+
+    /// <summary>Command "SavePdf=file".</summary>
+    public const string SavePdfCommand = "SavePdf";
 
     /// <summary>Command "CmdFile=file".</summary>
     public const string CmdFileCommand = "CmdFile";

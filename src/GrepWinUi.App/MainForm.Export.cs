@@ -32,6 +32,18 @@ public sealed partial class MainForm
         }
 
         string path = dialog.FileName;
+        if (await SaveExportAsync(form, result, kind, path) is string problem && !IsDisposed)
+        {
+            MessageBox.Show(this, $"{path}\n\n{problem}", "Search result not saved", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
+    /// <summary>
+    /// Saves <paramref name="result"/> with the view options of <paramref name="form"/> (menu and command line). The status
+    /// bar shows the path or the problem. Returns the problem, null when saved; never throws.
+    /// </summary>
+    private async Task<string?> SaveExportAsync(ResultForm form, SearchResult result, ResultExportKind kind, string path)
+    {
         ResultViewOptions view = form.ViewOptions with { };
         form.ShowSaveStatus((status, text) => status.Saving(text), path);
         try
@@ -40,15 +52,13 @@ public sealed partial class MainForm
             form.ShowSaveStatus((status, text) => status.Saved(text), path);
             _lastUsed.RememberExportFile(path, isHtml: kind is ResultExportKind.FileListHtml or ResultExportKind.MatchingLinesHtml);
             SaveLastUsed();
+            return null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException
             or WebView2RuntimeNotFoundException or System.Runtime.InteropServices.COMException)
         {
             form.ShowSaveStatus((status, text) => status.NotSaved(text), ex.Message);
-            if (!IsDisposed)
-            {
-                MessageBox.Show(this, $"{path}\n\n{ex.Message}", "Search result not saved", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
+            return ex.Message;
         }
     }
 

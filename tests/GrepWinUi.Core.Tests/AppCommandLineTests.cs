@@ -120,7 +120,8 @@ public sealed class AppCommandLineTests
         Assert.Equal(
             [new CommandCall("Search", null), new CommandCall("SaveResult", "out"), new CommandCall("Replace", null), new CommandCall("CmdFile", "a.cmd")],
             parsed.Commands);
-        Assert.Equal(["OpenQuery", "SaveQuery", "Search", "Replace", "SaveResult", "CmdFile"], CommandLineParser.CommandNames<AppCommandLine>());
+        Assert.Equal(["OpenQuery", "SaveQuery", "Search", "Replace", "SaveResult", "SaveText", "SaveHtml", "SaveFileListHtml", "SavePdf", "CmdFile"],
+            CommandLineParser.CommandNames<AppCommandLine>());
     }
 
     [Theory]
@@ -165,6 +166,8 @@ public sealed class AppCommandLineTests
         Assert.Contains("OpenQuery=file", help);
         Assert.Contains("SaveQuery=file", help);
         Assert.Contains("SaveResult=file", help);
+        Assert.Contains("SaveText=file", help);
+        Assert.Contains("SavePdf=file", help);
         Assert.Contains("CmdFile=file", help);
     }
 

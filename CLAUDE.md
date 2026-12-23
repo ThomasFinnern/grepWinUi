@@ -185,14 +185,13 @@ See file doc\netGrepWin\netGrepWin.code.md and the other files in folder doc\net
 
 
 ## Roadmap
-One step = one session. Steps 1–60 and 62b are done and removed here; what each number stood for, with the decisions:
+One step = one session. Steps 1–60, 62b and 63 are done and removed here; what each number stood for, with the decisions:
 `doc/dev/grepWinUicode.md`, section 8. When a step is done, move it there.
 61. [ ] `$1` in Replace: with "Regular expression" the replace string can use the text of groups (`$1`, `${name}`), e.g.
        `foo\((\d+)\)` → `bar[$1]`; so far `$1` is inserted literally
 62. [ ] Copy the active search as a command line: Tools entry, window with the text `grepWinUi.exe /SearchString=… … Search`,
        button copies it to the Windows clipboard, to paste into a batch file, shortcut or console; only options that differ
        from the standard values; each option table line then gets both directions, field ↔ option
-63. [ ] Command line options to save the result as text, HTML or PDF (so far only the result file, `SaveResult`)
 64. [ ] Explorer right-click entry on a folder: "Search with grepWinUi"
 65. [ ] Editor of your choice in Settings: program and parameters with `{file}` and `{line}` (so far the first existing of
        Notepad++, VS Code, Notepad)
@@ -201,4 +200,4 @@ One step = one session. Steps 1–60 and 62b are done and removed here; what eac
 
 
 ## Current step
-Release 0.3.0 is published (steps 1–60), step 62b is done. Next: step 61, `$1` in Replace
+Release 0.3.0 is published (steps 1–60), steps 62b and 63 are done. Next: step 61, `$1` in Replace
