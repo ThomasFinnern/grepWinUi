@@ -189,4 +189,4 @@ One step = one session. Steps 1–65 (with 62b) are done and removed here; what 
 (No open steps.)
 
 ## Current step
-Release 0.3.0 is published (steps 1–60), steps 61–65 (with 62b) are done. Next: new ideas, or release 0.4.0
+Release 0.4.0 is published (steps 1–65). Next: new ideas
