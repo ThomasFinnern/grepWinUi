@@ -147,8 +147,7 @@ internal static class MainMenu
         Item("Command line search parameters", onClick: actions.ShowCommandLineParameters));
 
     private static ToolStripMenuItem CreateToolsMenu(MainMenuActions actions) => Menu("&Tools",
-        Item("Test Text Search"),
-        Item("Test Regular Search"),
+        Item("Test search string ...", onClick: actions.TestSearchString),
         Named(Item("Copy file/folder names to clipboard ...", onClick: actions.CopyNames), CopyNamesName),
         Item("Copy search ID 2 clipboard"),
         Item("Feed back on error"));
@@ -257,6 +256,7 @@ internal static class MainMenu
 /// <param name="ShowHelp">Help → Help: the README as page.</param>
 /// <param name="ShowRegexInfo">Help → RegEx Info: reference of regular expressions.</param>
 /// <param name="ShowInfo">Help → Info...: versions and license.</param>
+/// <param name="TestSearchString">Tools → Test search string: hits in a sample text.</param>
 /// <param name="PrintResult">File → Print result: file list and matching lines of the active form's result.</param>
 /// <param name="CloseSearches">File → Close search view / Close All searches / Close All but this search.</param>
 /// <param name="MoveMatch">View → Next match (1) / Previous match (-1).</param>
@@ -286,6 +286,7 @@ internal sealed record MainMenuActions(
     Action ShowHelp,
     Action ShowRegexInfo,
     Action ShowInfo,
+    Action TestSearchString,
     Action PrintResult,
     Action<CloseScope> CloseSearches,
     Action<int> MoveMatch,

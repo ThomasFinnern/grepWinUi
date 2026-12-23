@@ -66,7 +66,7 @@ public sealed partial class MainForm : Form
 
         MenuStrip menuStrip = MainMenu.Create(new MainMenuActions(
             OpenSettings, ExitApp, NewSearch, EditSearch, RestartSearch, SearchInFiles, Replace, OpenSearchQuery, LoadSearchQuery, SaveSearchQuery,
-            OpenSearchResult, SaveSearchResult, kind => _ = ExportResultAsync(kind), SelectAll, CopyNames, ShowHelp, ShowRegexInfo, ShowInfo, PrintResult, CloseSearches,
+            OpenSearchResult, SaveSearchResult, kind => _ = ExportResultAsync(kind), SelectAll, CopyNames, ShowHelp, ShowRegexInfo, ShowInfo, TestSearchString, PrintResult, CloseSearches,
             step => (ActiveMdiChild as ResultForm)?.MoveMatch(step), step => (ActiveMdiChild as ResultForm)?.MoveFile(step), CancelSearch,
             EditSearchStringTokens, EditFileNameTokens, EditFolderNameTokens, ShowCommandLineParameters, LayoutMdi));
         MainMenuStrip = menuStrip;

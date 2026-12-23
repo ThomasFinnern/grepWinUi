@@ -3,6 +3,9 @@ using GrepWinUi.Core.AppData.Search;
 
 namespace GrepWinUi.Core.Search;
 
+/// <summary>A hit and the texts of the groups of the regular expression; null for a group that took no part.</summary>
+public sealed record GroupedHit(Hit Hit, IReadOnlyList<string?> Groups);
+
 /// <summary>
 /// Finds the hits of the search string in a line. Two kinds: plain text (<c>IndexOf</c>, the default)
 /// and regular expression (only with "Regular expression"). Both know "Match case" (else upper / lower
@@ -71,6 +74,13 @@ public abstract class LineMatcher
     /// <exception cref="RegexMatchTimeoutException">A regular expression took longer than <see cref="RegexTimeout"/>.</exception>
     public abstract IReadOnlyList<Hit> Find(string line);
 
+    /// <summary>Titles of the groups <c>( )</c> of a regular expression: "Group 1" or the name; else empty.</summary>
+    public virtual IReadOnlyList<string> GroupNames => [];
+
+    /// <summary>The hits of <see cref="Find"/> with the texts of the groups (same order as <see cref="GroupNames"/>).</summary>
+    /// <exception cref="RegexMatchTimeoutException">A regular expression took longer than <see cref="RegexTimeout"/>.</exception>
+    public virtual IEnumerable<GroupedHit> FindWithGroups(string line) => Find(line).Select(hit => new GroupedHit(hit, []));
+
     /// <summary>Characters that make up words (like <c>\w</c> in regular expressions).</summary>
     public static bool IsWordChar(char c) => char.IsLetterOrDigit(c) || c == '_';
 
@@ -131,6 +141,16 @@ public abstract class LineMatcher
 
     private sealed class RegexMatcher(Regex regex) : LineMatcher
     {
+        // Group 0 is the hit itself.
+        private readonly string[] _groups = [.. regex.GetGroupNames().Where(name => name != "0")];
+
+        public override IReadOnlyList<string> GroupNames =>
+            [.. _groups.Select(name => char.IsAsciiDigit(name[0]) ? "Group " + name : name)];
+
+        public override IEnumerable<GroupedHit> FindWithGroups(string line) =>
+            regex.Matches(line).Select(match => new GroupedHit(new Hit(match.Index, match.Length),
+                [.. _groups.Select(name => match.Groups[name] is { Success: true } group ? group.Value : null)]));
+
         public override IReadOnlyList<Hit> Find(string line)
         {
             List<Hit> hits = [];

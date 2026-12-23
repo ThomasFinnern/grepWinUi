@@ -47,6 +47,7 @@ No admin rights needed: nothing is written next to the exe.
 | `AppConfig` | `Config.json` (Defaults file: `src/GrepWinUi.App/Defaults/Config.json`, a test keeps it equal to the built-in defaults) |
 | `LastUsedFiles` | `LastUsed.json` |
 | `RecentFilesList` | `RecentFiles.json` (File → Last used search files) |
+| `SearchTestData` | `SearchTest.json` (sample text of Tools → Test search string, at most 1 million characters) |
 | `ReopenSearches` | `ReopenSearches.json` (windows to reopen) + their results in `Reopen\Search_<n>.result.json` |
 | `SearchStringList` | `SearchStrings.json` (`Items` = used, `Fixed` = fixed tokens) |
 | `FileNamesList` | `FileNames.json` (`Items` = used, `Fixed` = fixed tokens) |
@@ -548,6 +549,13 @@ problems are ignored.
   `TokenListForm` with `list.EditRows(pre, first)` and the list's `TokenListOptions`; Exit → settings
   into `Config.json`, `ApplySettings`, `ReplaceAll(rows)`, save the lists.
 - Windows menu arranges the MDI children; File → Exit closes.
+
+### Test search string (step 57)
+- Core `SearchTest.Run(query, text)`: line by line with `LineMatcher.FindWithGroups` (same `Regex` as `Find`), at most 1000 hits;
+  problems (not valid, timeout) in `SearchTestResult.Problem`. `CopySearchString`: search string and its four options.
+- App `SearchTestForm` (not modal, one window, `MainForm.SearchTest.cs`): tests 200 ms after the last change in the background.
+  `SampleTextBox` marks the hits through the text object model of the RichEdit control (`ITextDocument`), so cursor, scroll
+  position and undo stay; pastes plain text. Old program: `doc/netGrepWin/searchTest.code.md` (two windows, Load / Save slots).
 
 ### Help menu (step 56)
 - Core `Help/`: `HelpHtml.FromMarkdown` (package Markdig, only heading ids and tables switched on, HTML in the text is shown as

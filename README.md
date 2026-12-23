@@ -156,6 +156,12 @@ window, you can refine it, save it, and continue tomorrow where you stopped toda
   Pre. / Post. lines shows the result again at once, without searching. Each line is shown once; groups
   of lines that don't follow each other get a small space between them. A bigger "keep" value takes
   effect with the next search. Saved results (`*.result.json`) include the kept lines.
+- **Test search string ... (Tools menu):** try a search string on a sample text. The hits get a yellow background while you type;
+  the table below lists each hit with its line and the text of its groups `( )`. Same options and same result as a
+  real search, line by line ("Only in columns / fields" is not used). A wrong expression shows what is wrong, one that takes
+  longer than 2 seconds for a line is stopped. At most 1,000 hits are shown. The window starts with the search string of the
+  active search and keeps the sample text for the next time. **Use for search** opens the search properties with the
+  tested search string and options, **RegEx Info** the reference.
 
 ### Files and folders
 
