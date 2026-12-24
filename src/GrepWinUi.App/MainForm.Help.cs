@@ -13,7 +13,7 @@ public sealed partial class MainForm
     private HelpPageForm? _regexInfo;
 
     /// <summary>Help → Help (F1): the README that was built into this version.</summary>
-    private void ShowHelp() => ShowHelpPage(ref _help, "grepWinUi help", () => HelpHtml.FromMarkdown("grepWinUi help", Readme()));
+    private void ShowHelp() => ShowHelpPage(ref _help, "grepWinUi help", () => HelpHtml.FromMarkdown("grepWinUi help", Readme(), EmbeddedFile));
 
     /// <summary>Help → RegEx Info.</summary>
     private void ShowRegexInfo() => ShowHelpPage(ref _regexInfo, "RegEx Info", RegexReference.Page);
@@ -34,6 +34,19 @@ public sealed partial class MainForm
         using Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("README.md")!;
         using StreamReader reader = new(stream);
         return reader.ReadToEnd();
+    }
+
+    /// <summary>A file built into the program, null if there is none with this name. Images of the README have their path as name.</summary>
+    private static byte[]? EmbeddedFile(string name)
+    {
+        using Stream? stream = name.Length == 0 ? null : Assembly.GetExecutingAssembly().GetManifestResourceStream(name);
+        if (stream is null)
+        {
+            return null;
+        }
+        using MemoryStream content = new();
+        stream.CopyTo(content);
+        return content.ToArray();
     }
 
     /// <summary>Help → Report a problem ...: opens the page in the browser; nothing is sent.</summary>

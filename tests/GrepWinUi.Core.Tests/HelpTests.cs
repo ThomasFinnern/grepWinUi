@@ -48,6 +48,16 @@ public sealed partial class HelpTests
     }
 
     [Fact]
+    public void Markdown_KnownImagesAreWrittenIntoThePage()
+    {
+        string page = HelpHtml.FromMarkdown("Help", "# ![](a/icon.png) Top\n\n![](other.png)\n", name => name == "a/icon.png" ? [1, 2, 3] : null);
+
+        Assert.Contains("src=\"data:image/png;base64,AQID\"", page);
+        Assert.DoesNotContain("a/icon.png", page);
+        Assert.Contains("src=\"other.png\"", page);
+    }
+
+    [Fact]
     public void Readme_AllHeadingsLinked()
     {
         string page = HelpHtml.FromMarkdown("Help", File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "README.md")));

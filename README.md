@@ -1,4 +1,4 @@
-# grepWinUi
+# ![](doc/images/grepWinUi-48.png) grepWinUi
 In ancient times existed **"Windows Grep"** by Huw Millington which i used a lot. 
 The program was a tool for searching files for text strings with a marvelous way 
 to display the search results in a colored HTML view for Windows XP. 
@@ -25,6 +25,12 @@ window, you can refine it, save it, and continue tomorrow where you stopped toda
   command line.
 
 ## Features
+
+| Search form | Result form | Two searches side by side |
+|---|---|---|
+| [![Search form](doc/images/searchForm-small.png)](https://github.com/ThomasFinnern/grepWinUi/blob/main/doc/images/searchForm.png) | [![Result form](doc/images/resultForm-small.png)](https://github.com/ThomasFinnern/grepWinUi/blob/main/doc/images/resultForm.png) | [![Two searches side by side](doc/images/twoSearches-small.png)](https://github.com/ThomasFinnern/grepWinUi/blob/main/doc/images/twoSearches.png) |
+
+Click an image to see it in full size.
 
 ### Windows and start
 

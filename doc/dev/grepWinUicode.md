@@ -580,6 +580,9 @@ problems are ignored.
   `LineMatcher`), `InfoText`.
 - App `Help/`: `HelpPageForm` (WebView2, one window per page, web links open in the normal browser through `WebLink`), `InfoForm`;
   opened by `MainForm.Help.cs`. `README.md` is embedded in the exe, so it always fits the version.
+- Images in the README: Markdown only (no `<img>`), PNG in its final size (`doc/images/`). Each is also an `EmbeddedResource` in the
+  App `.csproj` with its README path as `LogicalName`; `FromMarkdown` writes it into the page as `data:` address.
+  Screenshots: `name-small.png` (300 px wide, embedded) links to the full `name.png` on GitHub (not embedded).
 - `THIRD-PARTY-NOTICES.txt` (licenses of Markdig and WebView2) is copied next to the exe. Add new packages there.
 - Old program: "Info" and a RegEx page copied from Microsoft (not taken over); Contents / Index / Search had no function.
 
@@ -912,3 +915,4 @@ Steps 31–60 with their decisions:
 - **65:** Editor of your choice: Settings page "Editor" (Automatic, known editors, other program with `{file}` / `{line}`, Test)
 - **62b:** Command line commands `OpenQuery=file` (options on the same line win over the file) and `SaveQuery=file`
 - **63:** Command line commands `SaveText`, `SaveHtml` (matching lines), `SaveFileListHtml`, `SavePdf`; nothing is written to the console
+- **66:** README and F1 help with the program icon and three screenshots (`doc/images/`), written into the help page

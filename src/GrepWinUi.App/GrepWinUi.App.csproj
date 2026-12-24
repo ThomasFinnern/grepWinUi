@@ -8,7 +8,7 @@
     <OutputType>WinExe</OutputType>
     <!-- Program file grepWinUi.exe (up to 0.3.0.4: GrepWinUi.App.exe). The setup and the Explorer entry use this name. -->
     <AssemblyName>grepWinUi</AssemblyName>
-    <Version>0.4.0</Version>
+    <Version>0.4.0.1</Version>
     <ApplicationIcon>Resources\grepWinUi.ico</ApplicationIcon>
     <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
@@ -19,6 +19,10 @@
   <!-- Help page, and the licenses of the used packages next to the exe -->
   <ItemGroup>
     <EmbeddedResource Include="..\..\README.md" LogicalName="README.md" />
+    <EmbeddedResource Include="..\..\doc\images\grepWinUi-48.png" LogicalName="doc/images/grepWinUi-48.png" />
+    <EmbeddedResource Include="..\..\doc\images\searchForm-small.png" LogicalName="doc/images/searchForm-small.png" />
+    <EmbeddedResource Include="..\..\doc\images\resultForm-small.png" LogicalName="doc/images/resultForm-small.png" />
+    <EmbeddedResource Include="..\..\doc\images\twoSearches-small.png" LogicalName="doc/images/twoSearches-small.png" />
     <None Include="..\..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
