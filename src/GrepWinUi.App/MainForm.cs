@@ -444,11 +444,16 @@ public sealed partial class MainForm : Form
     /// Search properties dialog, modal over <paramref name="form"/>, filled with its query (or
     /// <paramref name="startQuery"/>) and line counts. Exit / Start search: the form takes over the edited values,
     /// the lists remember them and are saved (Start search also remembers the whole query and starts the search).
-    /// Cancel changes nothing. Ctrl+N: like Exit, then a new search with its own dialog.
+    /// Cancel changes nothing. Ctrl+N: like Exit, then a new search with its own dialog. F1: help, the dialog stays open.
     /// </summary>
     private void ShowSearchProperties(ResultForm form, SearchQuery? startQuery = null)
     {
         using SearchPropertiesForm dialog = new(startQuery ?? form.Query, form.ViewOptions, _lists, Config);
+        dialog.HelpRequested += (_, e) =>
+        {
+            e.Handled = true;
+            ShowSearchHelp(dialog);
+        };
         if (dialog.ShowDialog(form) != DialogResult.OK)
         {
             return;

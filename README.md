@@ -98,7 +98,12 @@ Click an image to see it in full size.
 * Ctrl+W :: close search
 * Ctrl+Shift+W :: close all searches
 
-The keys also work inside the result panes.
+The keys also work inside the result panes. In the search form (search properties dialog) only these keys work:
+
+* F1 :: help, at the section "Searching"
+* Enter :: start search
+* Esc or Ctrl+W :: close the form without changes
+* Ctrl+N :: keep the values and open a new search
 
 ### Searching
 
@@ -116,7 +121,7 @@ The keys also work inside the result panes.
   file names and folders (saved in `%AppData%\GrepWinUi\`).
   **Exit** keeps the changes for the window and remembers the texts in the dropdown lists;
   **Start search** (Enter) also adds the whole search to the list of past searches and searches;
-  **Cancel** (Esc) discards the changes.
+  **Cancel** (Esc) discards the changes. **F1** opens this help here; the dialog stays open with your input.
 - **Start search** (button of the search properties dialog, Enter) searches the folder from "Folder name" (with its
   subfolders when "Include subfolders" is ticked) for files matching "File names" (wildcards like
   `*.cs *.md`) and finds the search string in their lines. The window

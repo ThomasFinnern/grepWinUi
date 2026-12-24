@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+using System.Text.Json;
 using GrepWinUi.App.Results;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
@@ -9,6 +11,9 @@ internal sealed class HelpPageForm : Form
 {
     private readonly WebView2 _page = new() { Dock = DockStyle.Fill };
     private readonly PageLoader _loader = new("Help");
+    private bool _isLoaded;
+    private string? _section;
+    private Form? _returnTo;
 
     /// <summary>Creates the window for one page.</summary>
     /// <param name="title">Window title.</param>
@@ -32,6 +37,35 @@ internal sealed class HelpPageForm : Form
         Shown += (_, _) => _ = LoadAsync(webViewEnvironment, html);
     }
 
+    /// <summary>
+    /// F1 in a modal dialog: brings the window to the front, usable although the dialog blocks the other windows, and
+    /// scrolls to a heading. Closing the window goes back to the dialog.
+    /// </summary>
+    /// <param name="dialog">The open modal dialog.</param>
+    /// <param name="section">Id of the heading.</param>
+    public void ShowFromDialog(Form dialog, string section)
+    {
+        _returnTo = dialog;
+        _section = section;
+        // A window that was open before the dialog was disabled by it.
+        EnableWindow(Handle, true);
+        Activate();
+        ScrollToSection();
+    }
+
+    /// <summary>Scrolls to the wanted heading, once the page is there.</summary>
+    private void ScrollToSection()
+    {
+        if (_isLoaded && _section is string section)
+        {
+            _section = null;
+            _ = _page.CoreWebView2.ExecuteScriptAsync($"document.getElementById({JsonSerializer.Serialize(section)})?.scrollIntoView()");
+        }
+    }
+
+    [DllImport("user32.dll")]
+    private static extern bool EnableWindow(IntPtr window, bool enable);
+
     private void CloseOnKey(object? sender, KeyEventArgs e)
     {
         if (e.KeyData is Keys.Escape or (Keys.Control | Keys.W))
@@ -53,6 +87,11 @@ internal sealed class HelpPageForm : Form
             }
             _page.CoreWebView2.NavigationStarting += (_, e) => e.Cancel = OpenedInBrowser(e.Uri);
             _page.CoreWebView2.NewWindowRequested += (_, e) => e.Handled = OpenedInBrowser(e.Uri);
+            _page.CoreWebView2.NavigationCompleted += (_, _) =>
+            {
+                _isLoaded = true;
+                ScrollToSection();
+            };
             if (_loader.Show(_page, html) is string problem)
             {
                 ShowProblem(problem);
@@ -82,10 +121,14 @@ internal sealed class HelpPageForm : Form
     private void ShowProblem(string problem) =>
         MessageBox.Show(this, problem, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
-    /// <summary>Removes the temporary page.</summary>
+    /// <summary>Removes the temporary page; goes back to the dialog the help was opened from, if it is still open.</summary>
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
         _loader.Dispose();
+        if (_returnTo is { IsDisposed: false, Visible: true } dialog)
+        {
+            dialog.Activate();
+        }
         base.OnFormClosed(e);
     }
 }

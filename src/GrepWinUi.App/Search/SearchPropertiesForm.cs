@@ -159,7 +159,7 @@ internal sealed class SearchPropertiesForm : Form
     /// <summary>True when the dialog was left with Ctrl+N: values kept as with Exit, then a new search opens.</summary>
     public bool NewSearchRequested { get; private set; }
 
-    /// <summary>Ctrl+N: keeps the values like Exit and asks for a new search. Ctrl+W: closes the dialog like Cancel.</summary>
+    /// <summary>Ctrl+N: keeps the values like Exit and asks for a new search. Ctrl+W: closes the dialog like Cancel. F1: <see cref="Control.HelpRequested"/>.</summary>
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
         if (keyData == (Keys.Control | Keys.N))
@@ -171,6 +171,12 @@ internal sealed class SearchPropertiesForm : Form
         if (keyData == (Keys.Control | Keys.W))
         {
             DialogResult = DialogResult.Cancel;
+            return true;
+        }
+        if (keyData == Keys.F1)
+        {
+            // Here, so it works the same in every input.
+            OnHelpRequested(new HelpEventArgs(Cursor.Position));
             return true;
         }
         return base.ProcessCmdKey(ref msg, keyData);
