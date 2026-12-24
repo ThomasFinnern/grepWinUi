@@ -78,9 +78,27 @@ Click an image to see it in full size.
 
 ### Keys
 
-- **Keys:** F1 help, Ctrl+N new search, Ctrl+F search properties, F5 (or Alt+R) restart search, Esc stop a running search,
-  Ctrl+Shift+F search in the found files, Ctrl+H replace, Ctrl+O open query, Alt+S save query, Ctrl+S save search
-  result, Ctrl+P print, Ctrl+A select all, F4 file view, F3 / Shift+F3 next / previous match, Ctrl+F3 / Ctrl+Shift+F3 next / previous file, Ctrl+W close search, Ctrl+Shift+W close all searches. They also work inside the result panes.
+* F1 :: help
+* Ctrl+N :: new search
+* Ctrl+F :: search properties
+* F5 (or Alt+R) :: restart search
+* Esc :: stop a running search
+* Ctrl+Shift+F :: search in the found files
+* Ctrl+H :: replace
+* Ctrl+O :: open query
+* Alt+S :: save query
+* Ctrl+S :: save search result
+* Ctrl+P :: print
+* Ctrl+A :: select all
+* F4 :: file view
+* F3 :: next match
+* Shift+F3 :: previous match
+* Ctrl+F3 :: next file
+* Ctrl+Shift+F3 :: previous file
+* Ctrl+W :: close search
+* Ctrl+Shift+W :: close all searches
+
+The keys also work inside the result panes.
 
 ### Searching
 
