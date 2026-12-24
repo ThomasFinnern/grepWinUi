@@ -30,6 +30,7 @@ internal sealed class TokenListForm : Form
     {
         _comparer = comparer;
         Text = title;
+        Icon = AppIcon.Shared;
         Size = new Size(640, 560);
         MinimumSize = new Size(520, 460);
         StartPosition = FormStartPosition.CenterParent;

@@ -17,6 +17,7 @@ internal sealed class HelpPageForm : Form
     public HelpPageForm(string title, Task<CoreWebView2Environment> webViewEnvironment, string html)
     {
         Text = title;
+        Icon = AppIcon.Shared;
         Size = new Size(900, 700);
         MinimumSize = new Size(400, 300);
         StartPosition = FormStartPosition.CenterParent;

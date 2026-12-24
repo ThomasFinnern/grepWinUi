@@ -38,6 +38,7 @@ internal sealed class FileViewForm : Form
         _editor = editor;
         _cssFolders = cssFolders;
         Text = "File view";
+        Icon = AppIcon.Shared;
         Size = new Size(900, 650);
         MinimumSize = new Size(480, 250);
         StartPosition = FormStartPosition.CenterParent;

@@ -29,6 +29,7 @@ internal sealed class LinesForm : Form
     {
         _content = content;
         Text = content.Title;
+        Icon = AppIcon.Shared;
         Size = new Size(680, 420);
         MinimumSize = new Size(460, 280);
         StartPosition = FormStartPosition.CenterParent;

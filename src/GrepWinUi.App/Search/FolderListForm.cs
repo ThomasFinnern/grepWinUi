@@ -22,6 +22,7 @@ internal sealed class FolderListForm : Form
     public FolderListForm(string folderNames, IEnumerable<string> recentTexts)
     {
         Text = "Folders to search";
+        Icon = AppIcon.Shared;
         Size = new Size(680, 460);
         MinimumSize = new Size(420, 240);
         StartPosition = FormStartPosition.CenterParent;

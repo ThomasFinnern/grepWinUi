@@ -14,6 +14,7 @@ internal sealed class CommandLineInfoForm : Form
     private CommandLineInfoForm(string title, IReadOnlyList<HelpRow> rows)
     {
         Text = title;
+        Icon = AppIcon.Shared;
         Size = new Size(900, 600);
         MinimumSize = new Size(500, 300);
         StartPosition = FormStartPosition.CenterParent;

@@ -21,6 +21,7 @@ internal sealed class PrintForm : Form
     public PrintForm(Task<CoreWebView2Environment> webViewEnvironment, string html)
     {
         Text = "Print result";
+        Icon = AppIcon.Shared;
         Size = new Size(1000, 750);
         MinimumSize = new Size(600, 450);
         StartPosition = FormStartPosition.CenterParent;

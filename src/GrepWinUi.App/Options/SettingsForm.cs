@@ -34,6 +34,7 @@ internal sealed class SettingsForm : Form
         ];
 
         Text = "Settings";
+        Icon = AppIcon.Shared;
         Size = new Size(800, 560);
         MinimumSize = new Size(620, 460);
         StartPosition = FormStartPosition.CenterParent;

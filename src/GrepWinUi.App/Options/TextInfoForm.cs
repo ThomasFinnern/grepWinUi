@@ -7,6 +7,7 @@ internal sealed class TextInfoForm : Form
     public TextInfoForm(string title, string text)
     {
         Text = title;
+        Icon = AppIcon.Shared;
         Size = new Size(720, 560);
         MinimumSize = new Size(400, 300);
         StartPosition = FormStartPosition.CenterParent;

@@ -97,6 +97,7 @@ internal sealed class SearchPropertiesForm : Form
         _view = view with { };
 
         Text = "Search properties";
+        Icon = AppIcon.Shared;
         FormBorderStyle = FormBorderStyle.Sizable;
         StartPosition = FormStartPosition.CenterParent;
         MinimizeBox = false;

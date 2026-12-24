@@ -26,6 +26,7 @@ internal sealed class CopyNamesForm : Form
     {
         _paths = paths;
         Text = "Copy file/folder names to clipboard";
+        Icon = AppIcon.Shared;
         Size = new Size(640, 480);
         MinimumSize = new Size(420, 320);
         StartPosition = FormStartPosition.CenterParent;

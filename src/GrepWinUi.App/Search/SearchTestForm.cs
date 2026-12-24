@@ -30,6 +30,7 @@ internal sealed class SearchTestForm : Form
     public SearchTestForm(SearchQuery query, string sampleText, Action showRegexInfo, Action<SearchQuery> useForSearch)
     {
         Text = "Test search string";
+        Icon = AppIcon.Shared;
         Size = new Size(760, 620);
         MinimumSize = new Size(560, 420);
         StartPosition = FormStartPosition.CenterParent;

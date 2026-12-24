@@ -23,6 +23,7 @@ internal sealed class CommandLineForm : Form
     {
         (_query, _words) = (query, words);
         Text = "Copy search as command line";
+        Icon = AppIcon.Shared;
         Size = new Size(680, 330);
         MinimumSize = new Size(480, 280);
         StartPosition = FormStartPosition.CenterParent;
