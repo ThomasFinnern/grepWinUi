@@ -10,9 +10,6 @@ namespace GrepWinUi.Core.Help;
 /// <summary>Pages of the Help menu: the README (Markdown) and the frame both pages share.</summary>
 public static class HelpHtml
 {
-    /// <summary>Id of the README heading "Searching", where the search form is described.</summary>
-    public const string SearchFormSection = "searching";
-
     private const string Css = """
         body { font-family: "Segoe UI", Verdana, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #202020; background: white;
             margin: 0 auto; padding: 8px 24px 40px 24px; max-width: 62em; }

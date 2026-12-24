@@ -32,7 +32,7 @@ public sealed partial class MainForm
             return;
         }
 
-        using ReplacePropertiesForm dialog = new(form.Query, result, _lists);
+        using ReplacePropertiesForm dialog = new(form.Query, result, _lists) { ShowHelp = ShowHelpSection };
         if (dialog.ShowDialog(form) != DialogResult.OK)
         {
             return;

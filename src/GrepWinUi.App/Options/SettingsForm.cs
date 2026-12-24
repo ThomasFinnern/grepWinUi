@@ -1,11 +1,13 @@
+using GrepWinUi.App.Help;
 using GrepWinUi.Core.AppData.Config;
+using GrepWinUi.Core.Help;
 using GrepWinUi.Core.Search;
 using SaveAndLoad;
 
 namespace GrepWinUi.App.Options;
 
 /// <summary>Dialog to edit the user settings. Works on a copy; <see cref="Result"/> is set on Save.</summary>
-internal sealed class SettingsForm : Form
+internal sealed class SettingsForm : DialogWithHelp
 {
     private readonly OptionsPage[] _pages;
     private readonly ListBox _pageList = new() { Dock = DockStyle.Left, Width = 180, IntegralHeight = false };
@@ -17,6 +19,7 @@ internal sealed class SettingsForm : Form
     /// <param name="config">Settings to edit (a copy is edited).</param>
     /// <param name="cssFolders">User and defaults folder of the result pane style sheets (pages "… CSS").</param>
     public SettingsForm(AppConfig config, StorageFolders cssFolders)
+        : base(HelpSections.Settings)
     {
         _edited = config.Copy();
         _pages =

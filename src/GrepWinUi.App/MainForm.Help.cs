@@ -15,11 +15,11 @@ public sealed partial class MainForm
     /// <summary>Help → Help (F1): the README that was built into this version.</summary>
     private void ShowHelp() => ShowHelpPage(ref _help, "grepWinUi help", () => HelpHtml.FromMarkdown("grepWinUi help", Readme(), EmbeddedFile));
 
-    /// <summary>F1 in the search properties dialog: the help at the section about searching; the dialog stays open.</summary>
-    private void ShowSearchHelp(Form dialog)
+    /// <summary>F1 in a modal dialog (<see cref="DialogWithHelp"/>): the help at its section; the dialog stays open.</summary>
+    private void ShowHelpSection(Form dialog, string section)
     {
         ShowHelp();
-        _help?.ShowFromDialog(dialog, HelpHtml.SearchFormSection);
+        _help?.ShowFromDialog(dialog, section);
     }
 
     /// <summary>Help → RegEx Info.</summary>

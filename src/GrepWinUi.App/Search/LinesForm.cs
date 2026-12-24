@@ -1,3 +1,5 @@
+using GrepWinUi.App.Help;
+using GrepWinUi.Core.Help;
 using GrepWinUi.Core.Search;
 
 namespace GrepWinUi.App.Search;
@@ -7,7 +9,7 @@ namespace GrepWinUi.App.Search;
 /// dropdown on the right (double click or "Add" puts one on a new line). OK combines the lines into one input text
 /// (<see cref="ILineList"/>: search strings, file names, skipped folders, skipped extensions).
 /// </summary>
-internal sealed class LinesForm : Form
+internal sealed class LinesForm : DialogWithHelp
 {
     private readonly TextBox _lines = new()
     {
@@ -26,6 +28,7 @@ internal sealed class LinesForm : Form
     /// <param name="current">Current input as lines.</param>
     /// <param name="savedEntries">Entries of the input's dropdown.</param>
     public LinesForm(LinesFormContent content, ILineList current, IEnumerable<string> savedEntries)
+        : base(content.HelpSection)
     {
         _content = content;
         Text = content.Title;
@@ -115,6 +118,7 @@ internal sealed class LinesForm : Form
 /// <param name="LinesOfEntry">Lines of one saved entry (true: lines are regular expressions).</param>
 /// <param name="Comparer">Decides if two lines are the same.</param>
 /// <param name="HasRegex">False hides "Lines are regular expressions".</param>
+/// <param name="HelpSection">Section of the help that F1 opens.</param>
 internal sealed record LinesFormContent(
     string Title,
     string LinesLabel,
@@ -122,12 +126,14 @@ internal sealed record LinesFormContent(
     Func<IReadOnlyList<string>, bool, ILineList> Create,
     Func<string, bool, IReadOnlyList<string>> LinesOfEntry,
     StringComparer Comparer,
-    bool HasRegex = true)
+    bool HasRegex = true,
+    string HelpSection = HelpSections.FilesAndFolders)
 {
     /// <summary>Search string: several strings, a line with any of them is found.</summary>
     public static LinesFormContent SearchStrings { get; } = new(
         "Search for several strings", "One search string per line (any of them is found)", "Saved search strings",
-        (lines, areRegex) => new SearchStringLines(lines, areRegex), (entry, _) => [entry], StringComparer.Ordinal);
+        (lines, areRegex) => new SearchStringLines(lines, areRegex), (entry, _) => [entry], StringComparer.Ordinal,
+        HelpSection: HelpSections.SearchString);
 
     /// <summary>File names: one pattern per line; a saved entry like "*.cs *.md" gives two lines.</summary>
     public static LinesFormContent FileNames { get; } = new(

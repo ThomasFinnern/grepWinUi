@@ -65,7 +65,7 @@ public sealed partial class HelpTests
         Assert.Contains(">Features</a>", page);
         Assert.Contains(">Command line</a>", page);
         Assert.Contains("%AppData%\\GrepWinUi", page);
-        Assert.Contains($"id=\"{HelpHtml.SearchFormSection}\"", page);
+        Assert.All(HelpSections.All, id => Assert.Contains($"id=\"{id}\"", page));
         AssertLinksHaveTargets(page, expected: null);
     }
 

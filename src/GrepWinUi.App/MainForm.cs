@@ -448,12 +448,7 @@ public sealed partial class MainForm : Form
     /// </summary>
     private void ShowSearchProperties(ResultForm form, SearchQuery? startQuery = null)
     {
-        using SearchPropertiesForm dialog = new(startQuery ?? form.Query, form.ViewOptions, _lists, Config);
-        dialog.HelpRequested += (_, e) =>
-        {
-            e.Handled = true;
-            ShowSearchHelp(dialog);
-        };
+        using SearchPropertiesForm dialog = new(startQuery ?? form.Query, form.ViewOptions, _lists, Config) { ShowHelp = ShowHelpSection };
         if (dialog.ShowDialog(form) != DialogResult.OK)
         {
             return;
@@ -562,7 +557,7 @@ public sealed partial class MainForm : Form
     /// <summary>Options → Settings: edit and save the settings.</summary>
     private void OpenSettings()
     {
-        using SettingsForm dialog = new(Config, _store.Folders);
+        using SettingsForm dialog = new(Config, _store.Folders) { ShowHelp = ShowHelpSection };
         if (dialog.ShowDialog(this) != DialogResult.OK || dialog.Result is null)
         {
             return;

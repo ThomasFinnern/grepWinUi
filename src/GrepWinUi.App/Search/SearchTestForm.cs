@@ -20,6 +20,7 @@ internal sealed class SearchTestForm : Form
     private readonly Label _summary = new() { AutoSize = true, Margin = new Padding(3, 4, 3, 6) };
     private readonly ListView _hits = new() { Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, GridLines = true };
     private readonly System.Windows.Forms.Timer _typing = new() { Interval = 200 };
+    private readonly Action _showRegexInfo;
     private CancellationTokenSource? _running;
 
     /// <summary>Creates the window.</summary>
@@ -29,6 +30,7 @@ internal sealed class SearchTestForm : Form
     /// <param name="useForSearch">Takes the tested search string and options.</param>
     public SearchTestForm(SearchQuery query, string sampleText, Action showRegexInfo, Action<SearchQuery> useForSearch)
     {
+        _showRegexInfo = showRegexInfo;
         Text = "Test search string";
         Icon = AppIcon.Shared;
         Size = new Size(760, 620);
@@ -165,12 +167,17 @@ internal sealed class SearchTestForm : Form
         _hits.EndUpdate();
     }
 
-    /// <summary>Ctrl+W closes the window, as everywhere.</summary>
+    /// <summary>Ctrl+W closes the window, as everywhere. F1 opens RegEx Info.</summary>
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
         if (keyData == (Keys.Control | Keys.W))
         {
             BeginInvoke(Close);
+            return true;
+        }
+        if (keyData == Keys.F1)
+        {
+            _showRegexInfo();
             return true;
         }
         return base.ProcessCmdKey(ref msg, keyData);

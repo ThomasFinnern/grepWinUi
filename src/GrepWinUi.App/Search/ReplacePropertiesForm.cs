@@ -1,5 +1,7 @@
+using GrepWinUi.App.Help;
 using GrepWinUi.Core;
 using GrepWinUi.Core.AppData.Search;
+using GrepWinUi.Core.Help;
 using GrepWinUi.Core.Replace;
 using GrepWinUi.Core.Search;
 using static GrepWinUi.App.Search.SearchFormControls;
@@ -11,7 +13,7 @@ namespace GrepWinUi.App.Search;
 /// the replace options of a copy of the result form's query. <see cref="Query"/> holds the edited values after
 /// Exit or Replace. The replace itself is done by the caller.
 /// </summary>
-internal sealed class ReplacePropertiesForm : Form
+internal sealed class ReplacePropertiesForm : DialogWithHelp
 {
     private const int ComboWidth = 440;
 
@@ -31,6 +33,7 @@ internal sealed class ReplacePropertiesForm : Form
     /// <param name="result">Shown result (its hits are replaced).</param>
     /// <param name="lists">Recent lists (replace strings, backup folders).</param>
     public ReplacePropertiesForm(SearchQuery query, SearchResult result, SearchLists lists)
+        : base(HelpSections.Replace)
     {
         _query = query.Copy();
 

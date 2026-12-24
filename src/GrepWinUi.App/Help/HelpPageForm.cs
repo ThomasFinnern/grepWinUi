@@ -13,7 +13,7 @@ internal sealed class HelpPageForm : Form
     private readonly PageLoader _loader = new("Help");
     private bool _isLoaded;
     private string? _section;
-    private Form? _returnTo;
+    private IReadOnlyList<Form> _returnTo = [];
 
     /// <summary>Creates the window for one page.</summary>
     /// <param name="title">Window title.</param>
@@ -45,7 +45,13 @@ internal sealed class HelpPageForm : Form
     /// <param name="section">Id of the heading.</param>
     public void ShowFromDialog(Form dialog, string section)
     {
-        _returnTo = dialog;
+        // With the dialogs below it: it may be closed before the help is.
+        List<Form> dialogs = [];
+        for (Form? form = dialog; form is not null; form = form.Owner)
+        {
+            dialogs.Add(form);
+        }
+        _returnTo = dialogs;
         _section = section;
         // A window that was open before the dialog was disabled by it.
         EnableWindow(Handle, true);
@@ -125,10 +131,7 @@ internal sealed class HelpPageForm : Form
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
         _loader.Dispose();
-        if (_returnTo is { IsDisposed: false, Visible: true } dialog)
-        {
-            dialog.Activate();
-        }
+        _returnTo.FirstOrDefault(form => form is { IsDisposed: false, Visible: true })?.Activate();
         base.OnFormClosed(e);
     }
 }

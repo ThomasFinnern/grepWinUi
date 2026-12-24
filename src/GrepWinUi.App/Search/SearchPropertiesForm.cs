@@ -1,6 +1,8 @@
+using GrepWinUi.App.Help;
 using GrepWinUi.Core;
 using GrepWinUi.Core.AppData.Config;
 using GrepWinUi.Core.AppData.Search;
+using GrepWinUi.Core.Help;
 using GrepWinUi.Core.Search;
 using static GrepWinUi.App.Search.SearchFormControls;
 
@@ -12,7 +14,7 @@ namespace GrepWinUi.App.Search;
 /// <see cref="Query"/> and <see cref="ViewOptions"/> hold the edited values after Exit or Start search.
 /// Contains more options than the old program (also its hidden ones and ideas for later).
 /// </summary>
-internal sealed class SearchPropertiesForm : Form
+internal sealed class SearchPropertiesForm : DialogWithHelp
 {
     /// <summary>Width of the main combo boxes before the dialog is resized.</summary>
     private const int StartComboWidth = 480;
@@ -92,6 +94,7 @@ internal sealed class SearchPropertiesForm : Form
     /// <param name="lists">Recent lists for the dropdowns.</param>
     /// <param name="config">Settings (order of the search string, file name and folder name tokens in the dropdowns).</param>
     public SearchPropertiesForm(SearchQuery query, ResultViewOptions view, SearchLists lists, AppConfig config)
+        : base(HelpSections.Searching)
     {
         _query = query.Copy();
         _view = view with { };
@@ -159,7 +162,7 @@ internal sealed class SearchPropertiesForm : Form
     /// <summary>True when the dialog was left with Ctrl+N: values kept as with Exit, then a new search opens.</summary>
     public bool NewSearchRequested { get; private set; }
 
-    /// <summary>Ctrl+N: keeps the values like Exit and asks for a new search. Ctrl+W: closes the dialog like Cancel. F1: <see cref="Control.HelpRequested"/>.</summary>
+    /// <summary>Ctrl+N: keeps the values like Exit and asks for a new search. Ctrl+W: closes the dialog like Cancel.</summary>
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
         if (keyData == (Keys.Control | Keys.N))
@@ -171,12 +174,6 @@ internal sealed class SearchPropertiesForm : Form
         if (keyData == (Keys.Control | Keys.W))
         {
             DialogResult = DialogResult.Cancel;
-            return true;
-        }
-        if (keyData == Keys.F1)
-        {
-            // Here, so it works the same in every input.
-            OnHelpRequested(new HelpEventArgs(Cursor.Position));
             return true;
         }
         return base.ProcessCmdKey(ref msg, keyData);
@@ -493,7 +490,7 @@ internal sealed class SearchPropertiesForm : Form
     /// <summary>"..." of the folder name: one folder per row, with the last used ones.</summary>
     private void EditFolders()
     {
-        using FolderListForm dialog = new(_folders.Text, _folders.Items.Cast<string>());
+        using FolderListForm dialog = new(_folders.Text, _folders.Items.Cast<string>()) { ShowHelp = ShowHelp };
         if (dialog.ShowDialog(this) == DialogResult.OK)
         {
             _folders.Text = dialog.FolderNames;
@@ -503,7 +500,7 @@ internal sealed class SearchPropertiesForm : Form
     /// <summary>Edits an input as lines; OK writes the text and its regular expression option (if any) back.</summary>
     private void EditLines(LinesFormContent content, ILineList current, IEnumerable<string> savedEntries, ComboBox input, CheckBox? regex = null)
     {
-        using LinesForm dialog = new(content, current, savedEntries);
+        using LinesForm dialog = new(content, current, savedEntries) { ShowHelp = ShowHelp };
         if (dialog.ShowDialog(this) == DialogResult.OK)
         {
             input.Text = dialog.ResultText;

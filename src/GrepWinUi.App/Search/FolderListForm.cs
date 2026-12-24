@@ -1,3 +1,5 @@
+using GrepWinUi.App.Help;
+using GrepWinUi.Core.Help;
 using GrepWinUi.Core.Search;
 
 namespace GrepWinUi.App.Search;
@@ -7,7 +9,7 @@ namespace GrepWinUi.App.Search;
 /// for the folder dialog. The current folders come first, then the last used ones (<see cref="FolderRow"/>), then
 /// always one empty row. Missing folders are red; folders can be dropped from Explorer.
 /// </summary>
-internal sealed class FolderListForm : Form
+internal sealed class FolderListForm : DialogWithHelp
 {
     private readonly TableLayoutPanel _table = new() { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 3 };
     private readonly Panel _scroll = new() { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(8, 8, 8, 0) };
@@ -20,6 +22,7 @@ internal sealed class FolderListForm : Form
     /// <param name="folderNames">Current "Folder name" text.</param>
     /// <param name="recentTexts">Entries of the folder name dropdown, newest first.</param>
     public FolderListForm(string folderNames, IEnumerable<string> recentTexts)
+        : base(HelpSections.FilesAndFolders)
     {
         Text = "Folders to search";
         Icon = AppIcon.Shared;

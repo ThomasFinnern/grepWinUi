@@ -73,6 +73,8 @@ Click an image to see it in full size.
 - **File → Exit:** closes the program.
 - **Help menu:** **Help** (F1) shows this text; a click on a heading at the top jumps there, Ctrl+F searches it. **RegEx Info** is a
   short reference of regular expressions with examples. Both windows can stay open while you work, Esc closes them.
+  **F1 in a dialog** opens the help at the matching section, the dialog stays open: search form, its `...` windows, replace
+  properties and settings. In "Test search string" F1 opens RegEx Info.
   **Info...** shows the versions and the license, **Copy text** copies them for an error report.
   **Report a problem ...** opens the page for problems and wishes of the project in your browser; nothing is sent automatically.
 
