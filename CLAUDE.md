@@ -186,7 +186,17 @@ See file doc\netGrepWin\netGrepWin.code.md and the other files in folder doc\net
 ## Roadmap
 One step = one session. Steps 1–70 (with 62b) are done and removed here; what each number stood for, with the decisions:
 `doc/dev/grepWinUicode.md`, section 8. When a step is done, move it there.
-(No open steps.)
+**Language German** (steps 71–75): the user interface in English or German, chosen in a new menu Tools → Language.
+Decisions: Automatic (Windows language) is the standard; a change works after a restart; README / F1 help stay English for now;
+command line options, their help (`/?`) and file formats always stay English.
+Technique: the English text stays in the code and is the key, `Texts.Get("Start search")`; one table English → German in Core
+(`Language/`), chosen through `CultureInfo.CurrentUICulture`, set once in `Program.cs` (number and date formats stay those of Windows).
+A text without translation shows in English; tests run in English.
+- **71:** Base: text table, setting `Language` (Automatic / English / German), menu Tools → Language with the offer to restart; all menus German
+- **72:** Search form with its `...` windows, replace properties, Test search string
+- **73:** Result windows, status bar, file view, print, copy windows (with the texts from Core: headers, summaries, notes)
+- **74:** Settings with all pages, token lists, Info
+- **75:** Messages and problem texts, RegEx Info; test that no text is without translation; check all windows for cut off texts
 
 ## Current step
-Release 0.4.0 is published (steps 1–65); steps 66–70 are committed as 0.4.0.1–0.4.0.5. Next: new ideas
+Release 0.4.0 is published (steps 1–65); steps 66–70 are committed as 0.4.0.1–0.4.0.5. Next: step 71 (language German, planned)
