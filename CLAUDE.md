@@ -184,9 +184,9 @@ See file doc\netGrepWin\netGrepWin.code.md and the other files in folder doc\net
 
 
 ## Roadmap
-One step = one session. Steps 1–69 (with 62b) are done and removed here; what each number stood for, with the decisions:
+One step = one session. Steps 1–70 (with 62b) are done and removed here; what each number stood for, with the decisions:
 `doc/dev/grepWinUicode.md`, section 8. When a step is done, move it there.
 (No open steps.)
 
 ## Current step
-Release 0.4.0 is published (steps 1–65); steps 66–69 are committed as 0.4.0.1–0.4.0.4. Next: new ideas
+Release 0.4.0 is published (steps 1–65); steps 66–70 are committed as 0.4.0.1–0.4.0.5. Next: new ideas

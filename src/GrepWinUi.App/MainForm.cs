@@ -215,7 +215,7 @@ public sealed partial class MainForm : Form
     {
         _resultFormCount++;
         ResultForm form = new(query, (view ?? Config.ResultView) with { }, WebViewEnvironment(), _resultFormCount, _store.Folders,
-            () => ExternalEditor.For(Config.Editor, File.Exists))
+            () => ExternalEditor.For(Config.Editor, File.Exists), ShowHelpSection)
         {
             MdiParent = this,
             Icon = Icon,

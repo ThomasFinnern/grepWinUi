@@ -1,5 +1,7 @@
+using GrepWinUi.App.Help;
 using GrepWinUi.Core.AppData.CommandLine;
 using GrepWinUi.Core.AppData.Search;
+using GrepWinUi.Core.Help;
 
 namespace GrepWinUi.App.Results;
 
@@ -7,7 +9,7 @@ namespace GrepWinUi.App.Results;
 /// Tools → Copy search as command line: the search as a line for a batch file or a command file, which can be edited before it
 /// is copied. Stays open after copying.
 /// </summary>
-internal sealed class CommandLineForm : Form
+internal sealed class CommandLineForm : DialogWithHelp
 {
     private readonly SearchQuery _query;
     private readonly IReadOnlyList<string> _words;
@@ -20,6 +22,7 @@ internal sealed class CommandLineForm : Form
     /// <param name="query">Search of the active window.</param>
     /// <param name="words">Its command line (<see cref="CommandLineText.Words"/>).</param>
     public CommandLineForm(SearchQuery query, IReadOnlyList<string> words)
+        : base(HelpSections.CommandLine)
     {
         (_query, _words) = (query, words);
         Text = "Copy search as command line";

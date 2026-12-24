@@ -15,7 +15,7 @@ public sealed partial class MainForm
     /// <summary>Help → Help (F1): the README that was built into this version.</summary>
     private void ShowHelp() => ShowHelpPage(ref _help, "grepWinUi help", () => HelpHtml.FromMarkdown("grepWinUi help", Readme(), EmbeddedFile));
 
-    /// <summary>F1 in a modal dialog (<see cref="DialogWithHelp"/>): the help at its section; the dialog stays open.</summary>
+    /// <summary>F1 in a modal dialog (<see cref="DialogWithHelp"/>) or the file view: the help at its section; the window stays open.</summary>
     private void ShowHelpSection(Form dialog, string section)
     {
         ShowHelp();

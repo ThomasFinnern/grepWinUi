@@ -24,7 +24,7 @@ public sealed partial class MainForm
     {
         if (ActiveMdiChild is ResultForm form)
         {
-            using CommandLineForm window = new(form.Query, CommandLineText.Words(form.Query, form.ViewOptions, NewCommandLineTarget()));
+            using CommandLineForm window = new(form.Query, CommandLineText.Words(form.Query, form.ViewOptions, NewCommandLineTarget())) { ShowHelp = ShowHelpSection };
             window.ShowDialog(this);
         }
     }

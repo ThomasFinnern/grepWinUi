@@ -1,3 +1,4 @@
+using GrepWinUi.Core.Help;
 using GrepWinUi.Core.Search;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
@@ -22,6 +23,7 @@ internal sealed class FileViewForm : Form
     private readonly ToolTip _toolTip = new();
     private readonly StorageFolders _cssFolders;
     private readonly Func<ExternalEditor> _editor;
+    private readonly Action<Form, string> _showHelp;
     private readonly Task<bool> _pageReady;
     private readonly PageLoader _loader = new("FileView");
     private CancellationTokenSource? _loading;
@@ -33,8 +35,11 @@ internal sealed class FileViewForm : Form
     /// <param name="webViewEnvironment">Shared WebView2 environment.</param>
     /// <param name="cssFolders">User and defaults folder of the style sheets.</param>
     /// <param name="editor">Gives the editor of the settings.</param>
-    public FileViewForm(Task<CoreWebView2Environment> webViewEnvironment, StorageFolders cssFolders, Func<ExternalEditor> editor)
+    /// <param name="showHelp">Opens the help from a window at a section.</param>
+    public FileViewForm(Task<CoreWebView2Environment> webViewEnvironment, StorageFolders cssFolders, Func<ExternalEditor> editor,
+        Action<Form, string> showHelp)
     {
+        _showHelp = showHelp;
         _editor = editor;
         _cssFolders = cssFolders;
         Text = "File view";
@@ -229,12 +234,13 @@ internal sealed class FileViewForm : Form
 
     /// <summary>
     /// Keys of the window, as in the main window: Ctrl+W closes the file view, Ctrl+N starts a new search,
-    /// F3 / Shift+F3 next / previous hit, Ctrl+F3 / Ctrl+Shift+F3 next / previous file. Null for other keys.
+    /// F3 / Shift+F3 next / previous hit, Ctrl+F3 / Ctrl+Shift+F3 next / previous file, F1 help about results. Null for other keys.
     /// </summary>
     private Action? KeyAction(Keys keys) => keys switch
     {
         Keys.Control | Keys.W => Close,
         Keys.Control | Keys.N => StartNewSearch,
+        Keys.F1 => () => _showHelp(this, HelpSections.Results),
         Keys.F3 => () => MoveHit(1),
         Keys.Shift | Keys.F3 => () => MoveHit(-1),
         Keys.Control | Keys.F3 => () => MoveFile(1),

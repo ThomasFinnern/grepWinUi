@@ -26,6 +26,7 @@ internal sealed partial class ResultForm : Form
     private readonly PageLoader _matchingLinesLoader = new("MatchingLines");
     private FileViewForm? _fileView;
     private readonly Func<ExternalEditor> _editor;
+    private readonly Action<Form, string> _showHelp;
     private bool _allLines;
     private int _linesPageNumber;
     private Task<bool> _panesReady = Task.FromResult(false);
@@ -40,10 +41,13 @@ internal sealed partial class ResultForm : Form
     /// <param name="webViewEnvironment">Shared WebView2 environment (user data in the user profile).</param>
     /// <param name="number">Running number, shown in front of the title.</param>
     /// <param name="cssFolders">User and defaults folder of the pane style sheets.</param>
+    /// <param name="editor">Gives the editor of the settings.</param>
+    /// <param name="showHelp">Opens the help from a window at a section (F1 in the file view).</param>
     public ResultForm(SearchQuery query, ResultViewOptions viewOptions, Task<CoreWebView2Environment> webViewEnvironment,
-        int number, StorageFolders cssFolders, Func<ExternalEditor> editor)
+        int number, StorageFolders cssFolders, Func<ExternalEditor> editor, Action<Form, string> showHelp)
     {
         _editor = editor;
+        _showHelp = showHelp;
         _cssFolders = cssFolders;
         Query = query;
         ViewOptions = viewOptions;
@@ -165,7 +169,7 @@ internal sealed partial class ResultForm : Form
         }
         if (_fileView is null || _fileView.IsDisposed)
         {
-            _fileView = new FileViewForm(_webViewEnvironment, _cssFolders, _editor);
+            _fileView = new FileViewForm(_webViewEnvironment, _cssFolders, _editor, _showHelp);
             _fileView.Show(MdiParent);
         }
         _fileView.ShowFile(result, index);

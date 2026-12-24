@@ -580,10 +580,11 @@ problems are ignored.
   `LineMatcher`), `InfoText`.
 - App `Help/`: `HelpPageForm` (WebView2, one window per page, web links open in the normal browser through `WebLink`), `InfoForm`;
   opened by `MainForm.Help.cs`. Title bar icon: `AppIcon.Shared`, set in every window with a sizable frame (also in new ones). `README.md` is embedded in the exe, so it always fits the version.
-- F1 in modal dialogs (steps 68, 69): the dialog derives from `DialogWithHelp` with its section (`HelpSections`, a test checks the headings
+- F1 in modal dialogs (steps 68–70): the dialog derives from `DialogWithHelp` with its section (`HelpSections`, a test checks the headings
   exist); who opens it sets `ShowHelp` (`MainForm.ShowHelpSection`; a dialog passes it on to its own dialogs) →
   `HelpPageForm.ShowFromDialog`. A modal dialog disables all open windows, so a help window opened before is enabled again;
   closing the help activates the dialog, or the one below it. `SearchTestForm` (not modal): F1 opens RegEx Info.
+  `FileViewForm` (not modal): F1 in its `KeyAction` calls the same `ShowHelpSection`.
 - Images in the README: Markdown only (no `<img>`), PNG in its final size (`doc/images/`). Each is also an `EmbeddedResource` in the
   App `.csproj` with its README path as `LogicalName`; `FromMarkdown` writes it into the page as `data:` address.
   Screenshots: `name-small.png` (300 px wide, embedded) links to the full `name.png` on GitHub (not embedded).
@@ -923,3 +924,4 @@ Steps 31–60 with their decisions:
 - **67:** Program icon in the title bar of all windows with a sizable frame (`AppIcon.Shared`)
 - **68:** F1 in the search properties dialog opens the help at "Searching"; keys of the dialog in the README
 - **69:** F1 also in replace properties, settings, the `...` windows of the search form (help section) and Test search string (RegEx Info)
+- **70:** F1 in the file view ("Results") and in Copy search as command line ("Command line")

@@ -38,10 +38,10 @@ internal sealed class HelpPageForm : Form
     }
 
     /// <summary>
-    /// F1 in a modal dialog: brings the window to the front, usable although the dialog blocks the other windows, and
+    /// F1 in a modal dialog (or the file view): brings the window to the front, usable although the dialog blocks the other windows, and
     /// scrolls to a heading. Closing the window goes back to the dialog.
     /// </summary>
-    /// <param name="dialog">The open modal dialog.</param>
+    /// <param name="dialog">The window where F1 was pressed.</param>
     /// <param name="section">Id of the heading.</param>
     public void ShowFromDialog(Form dialog, string section)
     {
